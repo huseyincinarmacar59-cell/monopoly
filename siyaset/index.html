@@ -2,176 +2,200 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Yeni Parti</title>
 <link rel="apple-touch-icon" href="icon2.png">
 <link rel="icon" type="image/png" href="icon2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, warm, a little playful
-   IDEA: a full-screen stage with a lectern, like a cosy mobile game
-   PICTURE: grey-haired leader at the lectern, sticker crowd, bunting
-   COLOUR and TYPE: peach and cream, party colour accent; Fredoka + Nunito
-   LAYOUT: full-bleed stage with floating HUD, one bubble, one button; five-tab dock */
-:root{color-scheme:light;--bg:#fbf1e4;--card:#fffaf3;--ink:#3b3347;--mute:#8b8197;--line:#efe2d2;--soft:#f6e8d6;--acc:#ef6f61;--ok:#3fa58a;--bad:#e0605a;--paper:#fff6e6;--dock:#fffaf3;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+/* VOICE: quiet, premium, Apple-like; the stage is the only drama
+   IDEA: an Apple Arcade title: a lit stage at dusk inside a native iOS shell
+   PICTURE: velvet curtains, a spotlight with drifting dust, grey-haired leader at a wooden lectern, backlit crowd
+   COLOUR and TYPE: iOS grouped greys and white, deep plum stage, party colour as the single accent; SF system font, Newsreader for the paper
+   LAYOUT: full-bleed stage with HUD, one bubble, one button; large-title grouped lists elsewhere; iOS tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
+--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));--acc:#ef6f61;--ok:#34c759;--bad:#ff3b30;--warn:#ff9500;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,"Helvetica Neue",Arial,sans-serif;
+--spring:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--dock);height:100%}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.45 'Nunito',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
-button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.fd{font-family:'Fredoka',system-ui,sans-serif}
-#app{position:fixed;left:0;right:0;top:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
-/* screens */
+html{height:100%;background:var(--card)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 17px/1.35 var(--f);letter-spacing:-.01em;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+#app{position:fixed;left:0;right:0;top:0;bottom:0;max-width:500px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .screens{position:relative;flex:1;min-height:0}
-.scr{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 18px) 16px 28px;animation:fade .25s ease}
+.scr{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 10px) 16px 32px}
 .scr[hidden]{display:none!important}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.ph{margin:0 0 14px}
-.ph h2{font:600 30px/1.05 'Fredoka',sans-serif;margin:0}
-.ph p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
-h2{font:600 24px/1.1 'Fredoka',sans-serif;margin:6px 0 4px}
-h3{font:600 17px/1.15 'Fredoka',sans-serif;margin:20px 0 10px;color:var(--mute)}
-.note{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.scr.enter{animation:scrIn .35s var(--spring)}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lt{font:700 34px/1.12 var(--f);letter-spacing:.01em;margin:6px 4px 2px}
+.ls{color:var(--mute);font-size:15px;margin:0 4px 18px}
+.sh{font:600 20px/1.2 var(--f);margin:22px 4px 8px}
+.ft{color:var(--mute);font-size:13px;margin:-14px 16px 22px;line-height:1.35}
+/* grouped list */
+.grp{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.row{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;min-height:52px;text-align:left}
+.row+.row::before{content:'';position:absolute;top:0;right:0;left:var(--inset,16px);height:.5px;background:var(--sep)}
+.row.ic{--inset:64px}.row.av{--inset:76px}
+button.row:active{background:var(--fill)}
+.row .t{flex:1;overflow:hidden}
+.row .t b{display:block;font-weight:600;font-size:17px;line-height:1.25}
+.row .t span{display:block;color:var(--mute);font-size:14.5px;line-height:1.3;margin-top:2px}
+.row .r{flex:none;color:var(--mute);font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chev{width:8px;height:13px;flex:none;opacity:.35}
+.tile{flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.tile svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avt{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden}
+.avt.l{width:60px;height:60px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--fill);color:var(--ink);margin-top:5px}
+.pill.urg{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.blue{color:var(--acc);font-weight:500}
+.red{color:var(--bad)}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--acc);color:#fff;font:600 17px var(--f);transition:transform .2s var(--spring),opacity .2s}
+.btn:active:not(:disabled){transform:scale(.97);opacity:.85}
+.btn:disabled{opacity:.5}
+.btn.sec{background:var(--fill);color:var(--acc)}
+.btn.plain{background:none;color:var(--acc);min-height:44px}
+.btn+.btn{margin-top:10px}
 /* home */
 #home{padding:0;overflow:hidden}
-.stage{position:absolute;inset:0;background:#f6d9bd}
+.stage{position:absolute;inset:0;background:#2a1f3d;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%}
-.hud{position:absolute;left:12px;right:12px;top:calc(var(--st) + 8px);z-index:2}
-.hrow{display:flex;align-items:center;gap:10px;background:rgba(255,250,243,.94);border-radius:18px;padding:8px 10px;box-shadow:0 4px 14px rgba(120,70,30,.12)}
-.badge{flex:none;height:38px;min-width:38px;padding:0 8px;border-radius:12px;display:grid;place-items:center;color:#fff;font:600 15px 'Fredoka',sans-serif}
-.hname{flex:1;overflow:hidden}
-.pnm{display:block;font:600 16px/1.1 'Fredoka',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pday{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-.pill{background:rgba(255,250,243,.94);border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px rgba(120,70,30,.1);display:flex;align-items:center;gap:8px}
-.pill svg{flex:none;width:22px;height:22px}
-.pill small{display:block;font-size:11px;color:var(--mute);font-weight:800;line-height:1.1}
-.pill b{display:block;font:600 16px/1.15 'Fredoka',sans-serif;white-space:nowrap}
-.pill.low b{color:var(--bad)}
-.hbot{position:absolute;left:14px;right:14px;bottom:16px;z-index:2}
-.bub{position:relative;background:#fff;border-radius:20px;padding:12px 16px;font-size:16px;line-height:1.4;box-shadow:0 6px 18px rgba(120,70,30,.14);margin-bottom:12px;max-height:132px;overflow:hidden}
-.bub::before{content:'';position:absolute;top:-10px;left:50%;margin-left:-11px;border:11px solid transparent;border-bottom-color:#fff;border-top:0}
-.bub[hidden]{display:none}
-.card{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 3px 0 var(--line)}
-.card+.card{margin-top:10px}
-.tag{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
-.tag.urg{background:#ffe0dc;color:#b13f36}
-textarea{width:100%;min-height:130px;resize:none;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:500 16px/1.45 'Nunito',sans-serif;padding:12px;margin-top:12px;-webkit-user-select:text;user-select:text}
-textarea:focus{border-color:var(--acc);outline:0}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:18px;background:var(--acc);color:#fff;font:600 17px 'Fredoka',sans-serif;margin-top:10px;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .1s}
-.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.btn:disabled{opacity:.6}
-.btn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line)}
-.hbot .btn{margin-top:0}
-.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:6px}
-.res{display:flex;gap:12px;align-items:center}
-.score{flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font:700 25px 'Fredoka',sans-serif;color:#fff}
-.dl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.dl span{font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;background:var(--soft)}
-.dl .p{background:#dcf3ea;color:#24745f}.dl .n{background:#ffe0dc;color:#b13f36}
-.adv{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px;background:var(--soft);border-radius:14px;padding:10px}
-.adv svg{flex:none;width:44px;height:44px}
-/* jobs */
-.job{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:12px;box-shadow:0 3px 0 var(--line);margin-bottom:10px;min-height:86px}
-.job svg{flex:none;width:58px;height:58px}
-.job b{display:block;font:600 17px/1.15 'Fredoka',sans-serif}
-.job span{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
-.job .tag{margin-top:6px;display:inline-block}
-.job:active{transform:scale(.99)}
-/* paper */
-.paper{background:var(--paper);border-radius:8px;padding:18px 16px;box-shadow:0 4px 0 #ecd9bd,0 10px 24px rgba(120,80,30,.1)}
-.mast{text-align:center;border-bottom:3px solid #e2c9a6;padding-bottom:8px}
-.mast b{display:block;font:700 30px/1 'Fredoka',sans-serif;color:#c0563f}
-.mast span{font-size:12.5px;color:#9a7f63;font-weight:700}
-.hl{font:700 26px/1.08 'Fredoka',sans-serif;margin:12px 0 10px;text-wrap:balance}
-.lede{display:flex;gap:12px;align-items:flex-start}
-.lede svg{flex:none;width:88px;height:88px}
-.quote{font-size:15px;font-style:italic;color:#5c4f63;border-left:4px solid #e8c79c;padding-left:10px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
-.box{background:#fdebd0;border-radius:12px;padding:10px;font-size:13.5px}
-.box b{display:block;font:600 14.5px 'Fredoka',sans-serif;margin-bottom:3px;color:#8a5a34}
-.col{display:flex;gap:10px;align-items:flex-start;margin-top:12px;background:#fff1dc;border-radius:12px;padding:10px;font-size:14px}
-.col svg{flex:none;width:50px;height:50px}
-.poll{margin-top:4px}.poll div{display:grid;grid-template-columns:40px minmax(0,1fr) 34px;gap:6px;align-items:center;font-size:12.5px;margin:4px 0;font-weight:700}
-.poll i{height:9px;border-radius:5px;display:block}
-.nav2{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.nav2 button{min-height:46px;padding:0 18px;border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--line);font:600 15px 'Fredoka',sans-serif}
-.nav2 button:disabled{opacity:.35}
-/* kadro */
-.cad{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px;box-shadow:0 3px 0 var(--line);margin-bottom:10px}
-.cad svg{flex:none;width:60px;height:60px}
-.cad b{display:block;font:600 16.5px 'Fredoka',sans-serif}
-.cad span{font-size:13px;color:var(--mute)}
-.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.slots button{min-height:36px;padding:0 11px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:800}
-.slots button.on{background:var(--ink);color:#fff}
-.slots button.x{background:#ffe0dc;color:#b13f36}
-/* settings */
-.set{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line);margin-bottom:10px;min-height:64px;width:100%;text-align:left}
-.set b{display:block;font:600 16px 'Fredoka',sans-serif}.set span{font-size:13px;color:var(--mute)}
-.tg{flex:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:.2s}
-.tg::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
-.tg.on{background:var(--ok)}.tg.on::after{left:25px}
-.in{width:100%;height:52px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:600 16px 'Nunito',sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
-.in:focus{border-color:var(--acc);outline:0}
-/* dock */
-.dock{position:relative;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px calc(var(--sb) + 6px);background:var(--dock);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px rgba(120,70,30,.10);z-index:5}
-.dock::after{content:'';position:absolute;left:0;right:0;top:100%;height:200px;background:var(--dock)}
-.dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;height:52px;padding-top:4px;font-size:11.5px;font-weight:800;color:var(--mute)}
-.dock .ic{width:26px;height:26px;display:grid;place-items:center}
-.dock svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dock button.on{color:var(--acc)}
-.dock .hm .ic{visibility:hidden}
-.dock .hm i{position:absolute;top:-24px;left:50%;margin-left:-29px;width:58px;height:58px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;border:4px solid var(--dock);box-shadow:0 4px 10px rgba(0,0,0,.15)}
-.dock .hm i svg{width:28px;height:28px}
-.dock .hm:not(.on) i{filter:saturate(.75) brightness(1.04)}
-.dock .dot::after{content:'';position:absolute;top:1px;left:50%;margin-left:8px;width:10px;height:10px;border-radius:50%;background:var(--bad);border:2px solid var(--dock)}
-/* sheet */
-.ov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(59,51,71,.38);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.ov[hidden]{display:none}
-.sheet{position:relative;width:min(480px,100%);max-height:90%;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:26px 16px calc(var(--sb) + 18px);animation:up .32s cubic-bezier(.2,.9,.25,1)}
-.sheet::before{content:'';position:absolute;top:9px;left:50%;margin-left:-20px;width:40px;height:5px;border-radius:3px;background:#e2d3c0}
-.sheet.full{max-height:none;height:100%;border-radius:0;padding-top:calc(var(--st) + 18px)}
-.sheet.full::before{display:none}
-@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
-.intro{display:flex;flex-direction:column;align-items:center;text-align:center}
-.intro svg.big{width:140px;height:140px}
-.intro p{font-size:16px;margin:8px 0 2px}
-.erow{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13.5px;font-weight:700;margin:7px 0;animation:fade .3s}
-.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e5d9c9}.stk i{display:block;height:100%}
-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}td{padding:8px 0;border-bottom:2px solid var(--line)}td+td{text-align:right;white-space:nowrap;font-weight:800}
-.sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
-.hemi{height:150px;position:relative}.hemi svg{position:absolute;inset:0;width:100%;height:100%}
-#toast{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:40;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-/* scene anim */
-.arm{transform-box:fill-box;transform-origin:85% 10%;transition:transform .4s}
-.talk .arm{animation:gest 1.1s ease-in-out infinite alternate}
-@keyframes gest{from{transform:rotate(0)}to{transform:rotate(38deg)}}
-.mo{display:none}.talk .mo{display:inline;animation:mouth .28s steps(2) infinite}.talk .mc{display:none}
+.hud{position:absolute;left:12px;right:12px;top:calc(var(--st) + 6px);z-index:2;display:flex;flex-direction:column;gap:8px}
+.hchip{display:flex;align-items:center;gap:10px;background:light-dark(rgba(255,255,255,.96),rgba(28,28,30,.96));border-radius:16px;padding:8px 12px 8px 8px;box-shadow:0 8px 24px rgba(10,5,20,.25)}
+.badge{flex:none;min-width:36px;height:36px;padding:0 7px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 14px var(--f);letter-spacing:0}
+.hchip .t{flex:1;overflow:hidden}
+.hchip .t b{display:block;font-weight:600;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .t span{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:light-dark(rgba(255,255,255,.96),rgba(28,28,30,.96));border-radius:16px;box-shadow:0 8px 24px rgba(10,5,20,.25);padding:8px 0}
+.stats div{padding:0 12px}.stats div+div{border-left:.5px solid var(--sep)}
+.stats small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.stats b{display:block;font:700 19px/1.2 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats .low b{color:var(--bad)}
+.hbot{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
+.bub{position:relative;background:light-dark(#fff,#1c1c1e);border-radius:20px;padding:13px 16px;font-size:17px;line-height:1.38;box-shadow:0 10px 30px rgba(10,5,20,.35);margin-bottom:12px;max-height:150px;overflow:hidden;animation:bubIn .4s var(--spring)}
+.bub::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:light-dark(#fff,#1c1c1e);border-top:0}
+@keyframes bubIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.hbot .btn{box-shadow:0 10px 30px rgba(10,5,20,.35)}
+/* scene animation */
+.ldr{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-2px) scaleY(1.006)}}
+.eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 5.5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.cone{animation:flick 7s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:1}40%{opacity:.86}60%{opacity:.95}}
+.dust circle{animation:dust var(--t) linear infinite;animation-delay:var(--dl)}
+@keyframes dust{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}85%{opacity:.6}100%{transform:translate(var(--dx),-170px);opacity:0}}
+.arm{transform-box:fill-box;transform-origin:88% 6%;transition:transform .5s var(--spring)}
+.talk .arm{animation:gest 1.15s ease-in-out infinite alternate}
+@keyframes gest{from{transform:rotate(0)}to{transform:rotate(40deg)}}
+.mo{display:none}.talk .mo{display:inline;animation:mouth .26s steps(2) infinite}.talk .mc{display:none}
 @keyframes mouth{50%{opacity:0}}
 .cp{transform-box:fill-box;transform-origin:50% 100%}
-.cheer .cp{animation:hop .45s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-.11s)}
-@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-14px)}}
-.boo .cp{animation:shk .25s linear infinite;animation-delay:calc(var(--d)*-.05s)}
-@keyframes shk{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.brw{transition:transform .4s}.happy .brw{transform:translateY(-4px)}.sad .brw{transform:translateY(3px) rotate(var(--r))}
+.cheer .cp{animation:hop .5s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-.09s)}
+@keyframes hop{to{transform:translateY(-16px)}}
+.boo .cp{animation:shk .28s linear infinite;animation-delay:calc(var(--d)*-.05s)}
+@keyframes shk{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.brw{transition:transform .5s var(--spring)}.happy .brw{transform:translateY(-5px)}.sad .brw{transform:translateY(3px) rotate(var(--r))}
+.px1,.px2,.px3{transition:transform .6s var(--spring)}
+/* sheet */
+.ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .35s}
+.ov.on{background:rgba(0,0,0,.4)}
+.ov[hidden]{display:none}
+.sheet{position:relative;width:min(500px,100%);max-height:calc(100% - var(--st) - 12px);overflow-y:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:22px 16px calc(var(--sb) + 18px);transform:translateY(100%);transition:transform .45s var(--spring)}
+.ov.on .sheet{transform:none}
+.sheet::before{content:'';position:absolute;top:6px;left:50%;margin-left:-18px;width:36px;height:5px;border-radius:3px;background:var(--sep)}
+.sheet.full{height:calc(100% - var(--st) - 12px)}
+.sht{font:700 22px/1.2 var(--f);margin:8px 0 6px;text-wrap:balance}
+.shp{color:var(--ink);font-size:16px;margin:0 0 12px;line-height:1.4}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px;font-size:15px;color:var(--mute);margin-bottom:12px}
+.hint svg{flex:none;width:20px;height:20px;margin-top:1px}
+.hint b{color:var(--ink);font-weight:600}
+textarea{display:block;width:100%;min-height:150px;resize:none;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:400 17px/1.45 var(--f);padding:14px;-webkit-user-select:text;user-select:text}
+textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.cnt{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:8px 4px 14px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.hero .tile{width:64px;height:64px;border-radius:16px}.hero .tile svg{width:34px;height:34px}
+.hero .avt{width:72px;height:72px}
+.ring{display:flex;align-items:center;gap:16px;margin:6px 0 14px}
+.ring svg{flex:none;width:84px;height:84px}
+.ring b{display:block;font:700 22px/1.2 var(--f)}
+.ring span{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chips span{font-size:14px;font-weight:600;padding:6px 11px;border-radius:9px;background:var(--fill)}
+.chips .p{background:color-mix(in srgb,var(--ok) 18%,transparent);color:light-dark(#1d7a3a,#30d158)}
+.chips .n{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+/* paper */
+.paper{background:light-dark(#fffdf8,#1c1c1e);border-radius:12px;padding:18px 18px 20px;margin-bottom:14px}
+.mast{text-align:center;border-bottom:1px solid var(--sep);padding-bottom:10px}
+.mast b{display:block;font:700 30px/1 'Newsreader',Georgia,serif;letter-spacing:0}
+.mast span{display:block;color:var(--mute);font-size:12.5px;margin-top:6px}
+.hl{font:700 28px/1.1 'Newsreader',Georgia,serif;letter-spacing:0;margin:14px 0 10px;text-wrap:balance}
+.lede{display:flex;gap:12px;align-items:flex-start}
+.quote{font:500 17px/1.4 'Newsreader',Georgia,serif;font-style:italic;color:var(--ink)}
+.lede p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.rule{height:1px;background:var(--sep);margin:14px 0}
+.colm{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.colm b{display:block;font-weight:600;margin-bottom:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;font-size:14px}
+.two h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.two p{margin:0 0 6px;line-height:1.35}
+.bar{display:grid;grid-template-columns:36px minmax(0,1fr) 30px;gap:6px;align-items:center;font-size:12.5px;font-weight:600;margin:5px 0}
+.bar i{display:block;height:8px;border-radius:4px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pager{display:flex;justify-content:space-between;align-items:center}
+.pager button{min-height:44px;padding:0 6px;color:var(--acc);font-size:17px}
+.pager button:disabled{color:var(--mute);opacity:.5}
+.pager span{color:var(--mute);font-size:15px}
+/* settings */
+.sw{flex:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;transition:background .25s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .3s var(--spring)}
+.sw.on{background:var(--ok)}.sw.on::after{transform:translateX(20px)}
+.in{flex:1;width:100%;height:44px;border:0;background:none;color:var(--ink);font:400 17px var(--f);padding:0;-webkit-user-select:text;user-select:text;text-align:right}
+.in:focus{outline:0}
+.in.l{text-align:left}
+/* tab bar */
+.tabs{position:relative;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 4px calc(var(--sb) + 2px);background:var(--card);border-top:.5px solid var(--sep);z-index:5}
+.tabs::after{content:'';position:absolute;left:0;right:0;top:100%;height:240px;background:var(--card)}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;height:48px;font-size:10.5px;font-weight:600;letter-spacing:0;color:light-dark(#8e8e93,#8e8e93);transition:color .2s}
+.tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
+.tabs button.on{color:var(--acc)}
+.tabs button.on svg{stroke-width:2.1}
+.tabs button:active svg{transform:scale(.88)}
+.tabs .dot::after{content:'';position:absolute;top:0;left:50%;margin-left:7px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+/* election */
+.erow{display:grid;grid-template-columns:100px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;padding:10px 16px;animation:scrIn .4s var(--spring)}
+.erow+.erow{border-top:.5px solid var(--sep)}
+.erow b{text-align:right;font-weight:600}
+.stk{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill)}.stk i{display:block;height:100%}
+.hemi{position:relative;height:150px;margin:6px 0 10px}.hemi svg{position:absolute;inset:0;width:100%;height:100%}
+.swt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+/* toast */
+#toast{position:fixed;left:50%;top:calc(var(--st) + 10px);transform:translate(-50%,-30px);background:light-dark(rgba(255,255,255,.98),rgba(44,44,46,.98));color:var(--ink);padding:11px 18px;border-radius:22px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transition:transform .45s var(--spring),opacity .3s;pointer-events:none;z-index:50;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 /* start */
-.start{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--st) + 24px) 18px calc(var(--sb) + 28px);background:var(--bg);z-index:10}
-.start .hd{text-align:center}
-.logo{display:block;width:112px;height:112px;margin:0 auto 12px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.1));animation:up .5s cubic-bezier(.2,.9,.25,1)}
-.start h1{font:700 38px/1.02 'Fredoka',sans-serif;margin:8px 0 6px;color:#c0563f}
-.start .lead{color:var(--mute);font-size:15.5px;margin:0 auto 6px;max-width:34ch}
-.fcard{background:var(--card);border-radius:22px;padding:4px 14px 16px;box-shadow:0 3px 0 var(--line);margin-top:16px}
-.chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.chips button{background:#fff;border-radius:16px;padding:10px 12px;text-align:left;border:2px solid var(--line)}
-.chips button.on{border-color:var(--ink)}
-.chips b{display:block;font:600 16px 'Fredoka',sans-serif}.chips span{font-size:12.5px;color:var(--mute)}
-.colr{display:flex;gap:14px}.colr button{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);box-shadow:0 0 0 2px transparent}.colr button.on{box-shadow:0 0 0 3px var(--ink)}
-label.f{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.start{position:absolute;inset:0;overflow-y:auto;background:var(--bg);z-index:10}
+.shero{position:relative;height:min(52vh,470px);overflow:hidden;background:#2a1f3d}
+.shero svg{position:absolute;inset:0;width:100%;height:100%}
+.shero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg))}
+.sbody{position:relative;margin-top:-56px;padding:0 16px calc(var(--sb) + 28px);z-index:1}
+.sbody h1{font:800 36px/1.08 var(--f);letter-spacing:-.01em;margin:0 4px 6px}
+.sbody .ls{margin-bottom:20px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px}
+.seg button{background:var(--fill);border-radius:10px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+.seg button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.seg b{display:block;font-weight:600;font-size:16px}.seg span{display:block;color:var(--mute);font-size:13px}
+.colr{display:flex;gap:14px;padding:12px 16px}
+.colr button{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 0 var(--card);transition:box-shadow .2s}
+.colr button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -246,46 +270,6 @@ const JOBIC={miting:'<path d="M20 70 L80 70 L72 96 L28 96Z" fill="#d6a477"/><rec
  hand:'<path d="M20 60 C30 46 44 48 50 54 C56 48 70 46 80 60 L66 74 C58 68 54 70 50 74 C46 70 42 68 34 74Z" fill="#f6d2b4"/><path d="M14 58 L26 50 L38 74 L26 80Z M86 58 L74 50 L62 74 L74 80Z" fill="#7aa7d9"/>',
  ribbon:'<rect x="16" y="40" width="68" height="40" rx="6" fill="#8fcf9f"/><path d="M10 60 L90 60" stroke="#ef6f61" stroke-width="6"/><circle cx="50" cy="60" r="10" fill="#ef6f61"/><path d="M44 66 L38 84 M56 66 L62 84" stroke="#ef6f61" stroke-width="5"/>'};
 function icSVG(k){const id='i'+(uidN++);return `<svg viewBox="0 0 100 100" aria-hidden="true" style="filter:drop-shadow(0 3px 0 rgba(0,0,0,.1))"><defs><g id="${id}">${JOBIC[k]}</g></defs><use href="#${id}" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><use href="#${id}"/></svg>`}
-
-/* ---------- stage ---------- */
-function leaderInner(L){const f=L.face,gray=L.age>=55,hc=gray?'#dcdce2':f.hc,sk=f.sk,col=S.party.color;
- return {body:`<path d="M-66 170 C-64 76 -42 54 0 54 C42 54 64 76 66 170Z" fill="#4d5a7c"/><rect x="-11" y="28" width="22" height="30" fill="${sk}"/><circle cx="-37" cy="4" r="9" fill="${sk}"/><circle cx="37" cy="4" r="9" fill="${sk}"/><ellipse cx="0" cy="0" rx="37" ry="41" fill="${sk}"/>
- ${gray?`<path d="M-39 10 C-46 -26 -26 -40 -16 -37 C-27 -24 -31 -8 -31 10Z M39 10 C46 -26 26 -40 16 -37 C27 -24 31 -8 31 10Z" fill="${hc}"/><path d="M-18 -37 C-8 -44 8 -44 18 -37 C8 -40 -8 -40 -18 -37Z" fill="${hc}"/>`:`<path d="M-37 2 C-40 -46 40 -46 37 2 C30 -22 -30 -22 -37 2Z" fill="${hc}"/>`}`,
- face:`<path d="M-16 56 L0 92 L16 56Z" fill="#fff" stroke="none"/><path d="M-6 62 L6 62 L9 98 L0 108 L-9 98Z" fill="${col}" stroke="none"/>
- <ellipse cx="-24" cy="-26" rx="10" ry="5" fill="#fff" opacity=".35" stroke="none"/>
- <g class="brw" style="--r:8deg"><path d="M-25 -12 L-8 -14" stroke="${hc==='#dcdce2'?'#b4b4bd':hc}" stroke-width="5" stroke-linecap="round" fill="none"/></g><g class="brw" style="--r:-8deg"><path d="M8 -14 L25 -12" stroke="${hc==='#dcdce2'?'#b4b4bd':hc}" stroke-width="5" stroke-linecap="round" fill="none"/></g>
- <ellipse cx="-14" cy="0" rx="3.4" ry="4" fill="#3b3347" stroke="none"/><ellipse cx="14" cy="0" rx="3.4" ry="4" fill="#3b3347" stroke="none"/>
- <rect x="-25" y="-9" width="20" height="17" rx="7" fill="none" stroke="#3b3347" stroke-width="2.6"/><rect x="5" y="-9" width="20" height="17" rx="7" fill="none" stroke="#3b3347" stroke-width="2.6"/><path d="M-5 -2 L5 -2" stroke="#3b3347" stroke-width="2.6"/>
- <path d="M-3 4 Q0 14 4 12" stroke="#c98a6a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
- <path d="M-19 19 C-11 13 -3 15 0 18 C3 15 11 13 19 19 C11 25 3 23 0 21 C-3 23 -11 25 -19 19Z" fill="${gray?'#c9c9d1':hc}" stroke="none"/>
- <path class="mc" d="M-8 28 Q0 32 8 28" stroke="#8a4b45" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="mo" cx="0" cy="29" rx="7" ry="5.5" fill="#8a4b45" stroke="none"/>
- <ellipse cx="-24" cy="14" rx="5" ry="3" fill="#f19c8f" opacity=".4" stroke="none"/><ellipse cx="24" cy="14" rx="5" ry="3" fill="#f19c8f" opacity=".4" stroke="none"/>`,
- arm:`<path d="M-50 64 C-74 80 -80 112 -72 128 L-54 130 C-60 110 -54 92 -40 82Z" fill="#4d5a7c"/><circle cx="-63" cy="134" r="11" fill="${sk}"/>`,
- hand:`<circle cx="48" cy="114" r="11" fill="${sk}"/>`}}
-function stageSVG(){
- const L=S.leader,parts=leaderInner(L),col=S.party.color,id='s'+(uidN++);
- const flags=Array.from({length:12},(_,i)=>{const x=i*40-10;return `<path d="M${x} 20 L${x+36} 20 L${x+18} 50Z" fill="${i%2?col:['#f8d68a','#a9dcc9','#f5b9c8','#bcd2f0'][i%4]}"/>`}).join('');
- const crowd=Array.from({length:10},(_,i)=>{const f=mkFace(1000+i*37+S.seedC),x=12+i*43+(i%2?6:0),y=i%2?372:384,fl=i%3===0;return `<g class="cp" style="--d:${i}"><g transform="translate(${x},${y}) scale(.62)"><use href="#cr${id}${i}"/></g>${fl?`<g transform="translate(${x+46},${y-6})"><path d="M0 0 L0 -40" stroke="#8a6a4a" stroke-width="3"/><path d="M0 -40 L24 -33 L0 -26Z" fill="${col}" stroke="#fff" stroke-width="2"/></g>`:''}</g>`}).join('');
- const crowdDefs=Array.from({length:10},(_,i)=>`<g id="cr${id}${i}"><use href="#crf${id}${i}" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><use href="#crf${id}${i}"/></g><g id="crf${id}${i}">${faceInner(mkFace(1000+i*37+S.seedC))}</g>`).join('');
- return `<svg viewBox="0 -170 440 810" preserveAspectRatio="xMidYMax slice" id="stg" aria-label="Kürsüdeki lider">
- <defs><radialGradient id="sp${id}" cx="50%" cy="35%" r="60%"><stop offset="0" stop-color="#fff7e8"/><stop offset="1" stop-color="#f6d9bd"/></radialGradient>
- <g id="b${id}">${parts.body}</g><g id="a${id}">${parts.arm}</g><g id="h${id}">${parts.hand}</g>
- <g id="k${id}"><rect x="-96" y="112" width="192" height="20" rx="7" fill="#b98559"/><path d="M-82 130 L82 130 L68 268 L-68 268Z" fill="#d6a477"/><circle cx="0" cy="196" r="32" fill="${col}"/></g>${crowdDefs}</defs>
- <rect y="-170" width="440" height="810" fill="url(#sp${id})"/>
- <path d="M0 -170 L74 -170 C62 0 46 190 0 330Z" fill="#ec9a8c"/><path d="M440 -170 L366 -170 C378 0 394 190 440 330Z" fill="#ec9a8c"/><path d="M0 -170 H440 V-118 C380 -96 300 -96 220 -110 C140 -96 60 -96 0 -118Z" fill="#e3877a"/>
- <g transform="translate(0 -60)"><path d="M-10 18 Q220 44 450 18" stroke="#c99a6e" stroke-width="3" fill="none"/>${flags}</g>
- <rect y="330" width="440" height="310" fill="#e7c49d"/><rect y="328" width="440" height="6" fill="#d6a477"/>
- <g id="ldr" class="ldr" transform="translate(220 160)">
-  <use href="#b${id}" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><use href="#b${id}"/>
-  <g>${parts.face}</g>
-  <g class="arm"><use href="#a${id}" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><use href="#a${id}"/></g>
-  <use href="#k${id}" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><use href="#k${id}"/>
-  <use href="#h${id}" stroke="#fff" stroke-width="8"/><use href="#h${id}"/>
-  <text x="0" y="205" text-anchor="middle" style="font:600 ${S.party.abbr.length>3?17:22}px Fredoka,sans-serif;fill:#fff">${esc(S.party.abbr)}</text>
-  <path d="M22 112 L14 70" stroke="#5b5560" stroke-width="4" stroke-linecap="round"/><ellipse cx="13" cy="64" rx="7" ry="9" fill="#5b5560"/>
- </g>
- <g id="crowd">${crowd}</g></svg>`;
-}
 
 /* ---------- helpers ---------- */
 function buildP(){P=[{n:S.party.name,a:S.party.abbr,col:S.party.color,ideo:S.party.ideo},...RIV,{n:'Kararsız',a:'Kararsız',col:'#d8ccbc'}]}
@@ -447,53 +431,175 @@ function nextDay(){
  refreshOffers();
 }
 
-/* ---------- UI shell ---------- */
-const DOCK=[['is','Yeni İş','<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/>'],['gundem','Gündem','<path d="M5 5h12v14H7a2 2 0 0 1-2-2zM17 9h2v8a2 2 0 0 1-2 2M8 9h6M8 12h6M8 15h4"/>'],['home','Kürsü','<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'],['kadro','Kadro','<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14c2.8 0 5 2.2 5 5"/>'],['ayar','Ayarlar','<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>']];
+function calcSeats(){
+ const v=REG.map((r,k)=>[0,1,2,3].map(i=>Math.max(0,S.regs[k][i]*(1+(R()-.5)*.06))));
+ const natV=[0,1,2,3].map(i=>REG.reduce((a,r,k)=>a+r.w*v[k][i],0)),tot=natV.reduce((a,b)=>a+b),pct=natV.map(x=>x/tot),pass=pct.map(x=>x>=.07);
+ const ns=REG.map(r=>Math.round(600*r.w));ns[2]+=600-ns.reduce((a,b)=>a+b);const seats=[0,0,0,0];
+ REG.forEach((r,k)=>{const got=[0,0,0,0];for(let s=0;s<ns[k];s++){let best=-1,bv=-1;for(let i=0;i<4;i++){if(!pass[i])continue;const q=v[k][i]/(got[i]+1);if(q>bv){bv=q;best=i}}if(best<0)break;got[best]++}got.forEach((g,i)=>seats[i]+=g)});
+ return{v,pct,seats};
+}
+function hemi(s){const rows=[16,20,24,28,32],rad=[50,62,74,86,98],pts=[];rows.forEach((n,r)=>{for(let j=0;j<n;j++){const a=Math.PI-(j/(n-1))*Math.PI;pts.push({a,x:110+rad[r]*Math.cos(a),y:108-rad[r]*Math.sin(a)})}});pts.sort((p,q)=>q.a-p.a);const cnt=s.map(x=>Math.round(x/5));cnt[s.indexOf(Math.max(...s))]+=120-cnt.reduce((a,b)=>a+b,0);const cols=[];[0,1,2,3].forEach(i=>{for(let j=0;j<cnt[i];j++)cols.push(P[i].col)});return `<svg viewBox="0 0 220 116">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${cols[i]||'#e5d9c9'}" stroke="#fff" stroke-width="1"/>`).join('')}<text x="110" y="104" text-anchor="middle" style="font:700 18px Fredoka,sans-serif;fill:#3b3347">${s[0]}</text></svg>`}
+function onPower(){S.promises.forEach(p=>{if(!p.due)p.due=S.day+8});S.pending.push('Hükümet kuruldu. Verilen sözlerin hesabı sorulacak.')}
+function finishJob(a){
+ const r=a.res;
+ const pp=a.paper||pick(PAPERS);
+ if(a.type==='koalisyon'){if(r.ok){if(a.junior){S.gov=3;S.govParty=a.r}else{S.gov=2;S.govParty=0;S.partner=a.r}bir(-3);onPower()}else{S.gov=0;S.govParty=a.junior?a.r:[1,2,3].filter(x=>x!==a.r).sort((x,y)=>S.lastSeats[y]-S.lastSeats[x])[0]}}
+ S.issues.push({day:S.day,no:S.issues.length+1,paper:pp,hl:r.manset||a.title,quote:a.text.slice(0,180),tep:r.tepki,yorum:r.yorum,cf:mkFace(ri(1,99999)),side:[...(S.pending||[]),...sideNews(2)],poll:[0,1,2,3].map(nat),kulis:S.seeds.filter(s=>s.h).map(s=>s.h),sc:r.final});
+ S.pending=[];if(S.issues.length>20)S.issues.shift();
+ S.active=null;S.unread=true;nextDay();curIssue=S.issues.length-1;sfx('paper');save();go('gundem');
+}
+
+
+/* ================= NEW UI ================= */
+const GL={
+ mic:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/>',
+ paper:'<path d="M5 4h11v16H7a2 2 0 0 1-2-2zM16 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 11.5h5M8 15h3"/>',
+ coin:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+ alert:'<path d="M12 4 21 19H3z"/><path d="M12 10v4M12 16.5v.5"/>',
+ cloud:'<path d="M7 17a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.5A3.5 3.5 0 0 1 17 17z"/><path d="m12 13-2 4h3l-2 4"/>',
+ bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+ col:'<path d="M3 9 12 4l9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>',
+ person:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ ribbon:'<path d="M4 10h16M12 10l-3 10M12 10l3 10"/><circle cx="12" cy="10" r="2.5"/>',
+ scale:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
+ hand:'<path d="M3 12l4-4 5 2 5-2 4 4-5 5-4-2-4 2z"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>'};
+const JT={miting:['mic','#ff9500'],roportaj:['person','#007aff'],bagis:['coin','#34c759'],ozur:['alert','#ff3b30'],kriz:['cloud','#5856d6'],rakip:['bolt','#af52de'],meclis:['col','#30b0c7'],kadro:['person','#ff2d55'],acilis:['ribbon','#34c759'],hesap:['scale','#ff9f0a'],karsilik:['coin','#a2845e'],koalisyon:['hand','#64d2ff']};
+const tile=(t,big)=>{const [g,c]=JT[t]||['paper','#8e8e93'];return `<span class="tile" style="background:${c}"><svg viewBox="0 0 24 24">${GL[g]}</svg></span>`};
+const CHEV='<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function avatar(f,cls){const id='a'+(uidN++);const bg=`color-mix(in srgb,${f.sh} 28%,#fff)`;return `<svg class="avt ${cls||''}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><circle cx="50" cy="50" r="50" style="fill:${bg}"/><g clip-path="url(#${id})" transform="translate(6 10) scale(.88)">${faceInner(f)}</g></svg>`}
+const lAv=()=>avatar(lFace());
+
+/* ---------- scene ---------- */
+function sceneSVG(demo){
+ const id='s'+(uidN++),col=demo?'#ef6f61':S.party.color,ab=demo?'':S.party.abbr,L=demo?{age:64,face:{sk:'#eebf98',hc:'#6b4630'}}:S.leader;
+ const sk=L.face.sk,gray=L.age>=55,hc=gray?'#dedee4':L.face.hc,skd=`color-mix(in srgb,${sk} 78%,#6b2f1f)`;
+ const val=Array.from({length:16},(_,i)=>{const x=(i-4)*55;return `Q${x+27.5} 86 ${x+55} 60`}).join(' ');
+ const fr=Array.from({length:16},(_,i)=>{const x=(i-4)*55;return `M${x} 60 Q${x+27.5} 86 ${x+55} 60`}).join(' ');
+ const planks=Array.from({length:13},(_,i)=>{const k=i-6;return `<path d="M${220+k*44} 600 L${220+k*110} 900" stroke="rgba(0,0,0,.14)" stroke-width="1.5"/>`}).join('');
+ const dust=Array.from({length:16},(_,i)=>{const x=150+((i*53)%140),y=260+((i*97)%330),r=(1+(i%3)*.7).toFixed(1);return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff6dc" style="--t:${6+(i%5)}s;--dl:${-(i*0.9).toFixed(1)}s;--dx:${(i%2?1:-1)*(6+i%7)}px"/>`}).join('');
+ const people=[];const rows=[{y:812,n:7,s:.9,c:'#2b1f3a'},{y:858,n:8,s:1,c:'#21182e'},{y:905,n:7,s:1.12,c:'#170f22'}];
+ let d=0;rows.forEach((rw,ri)=>{for(let j=0;j<rw.n;j++){const step=440/(rw.n-1),x=j*step+(ri%2?step/2:0)-(ri===1?step/2:0)+((j*37)%11-5),hr=22*rw.s,flag=(j+ri)%4===1,sign=(j+ri*3)%7===3;
+  people.push(`<g class="cp" style="--d:${d++}"><path d="M${x-44*rw.s} ${rw.y+70} C${x-42*rw.s} ${rw.y+8} ${x-24*rw.s} ${rw.y-4} ${x} ${rw.y-4} C${x+24*rw.s} ${rw.y-4} ${x+42*rw.s} ${rw.y+8} ${x+44*rw.s} ${rw.y+70}Z" fill="${rw.c}"/><circle cx="${x}" cy="${rw.y-30*rw.s}" r="${hr}" fill="${rw.c}"/><path d="M${x-hr*.8} ${rw.y-30*rw.s-hr*.55} A${hr} ${hr} 0 0 1 ${x+hr*.5} ${rw.y-30*rw.s-hr*.86}" stroke="rgba(255,214,170,.35)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${flag?`<path d="M${x+30*rw.s} ${rw.y+10} L${x+34*rw.s} ${rw.y-70}" stroke="#4a3a2a" stroke-width="3"/><path d="M${x+34*rw.s} ${rw.y-70} L${x+66*rw.s} ${rw.y-60} L${x+34*rw.s} ${rw.y-50}Z" fill="${col}"/>`:''}${sign?`<path d="M${x-24*rw.s} ${rw.y+6} L${x-26*rw.s} ${rw.y-56}" stroke="#4a3a2a" stroke-width="3"/><rect x="${x-50*rw.s}" y="${rw.y-96}" width="${50*rw.s}" height="${34*rw.s}" rx="4" fill="#f5efe4"/><rect x="${x-50*rw.s}" y="${rw.y-96}" width="${50*rw.s}" height="${9*rw.s}" rx="3" fill="${col}"/>`:''}</g>`)}});
+ return `<svg viewBox="-40 0 520 1100" preserveAspectRatio="xMidYMax meet" class="scn" style="overflow:visible" aria-label="Kürsüdeki lider">
+ <defs>
+  <linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a35"/><stop offset=".55" stop-color="#43294d"/><stop offset="1" stop-color="#5e3550"/></linearGradient>
+  <radialGradient id="g${id}" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="c${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".42"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+  <linearGradient id="v${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="34" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#5a1225"/><stop offset=".3" stop-color="#9c2639"/><stop offset=".55" stop-color="#b8344a"/><stop offset=".8" stop-color="#7a1a2e"/><stop offset="1" stop-color="#5a1225"/></linearGradient>
+  <linearGradient id="vs${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="f${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5704a"/><stop offset="1" stop-color="#4f2f1f"/></linearGradient>
+  <linearGradient id="wd${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c4a2c"/><stop offset=".45" stop-color="#c38a5a"/><stop offset=".6" stop-color="#b57c4f"/><stop offset="1" stop-color="#6e4026"/></linearGradient>
+  <linearGradient id="su${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#28314f"/><stop offset=".5" stop-color="#3f4d76"/><stop offset="1" stop-color="#26304d"/></linearGradient>
+  <linearGradient id="bn${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="color-mix(in srgb,${col} 70%,#000)"/></linearGradient>
+  <radialGradient id="sk${id}" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="color-mix(in srgb,${sk} 88%,#fff)"/><stop offset="1" stop-color="${skd}"/></radialGradient>
+  <pattern id="pt${id}" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M11 0V22" stroke="#fff" stroke-opacity=".035" stroke-width="2"/></pattern>
+ </defs>
+ <rect x="-400" y="-200" width="1240" height="1500" fill="url(#w${id})"/><rect x="-400" width="1240" height="660" fill="url(#pt${id})"/>
+ <g transform="translate(0 60)"><g class="px1">
+  <path d="M168 40 H272 V420 L220 392 L168 420Z" style="fill:url(#bn${id})"/><path d="M168 40 H180 V414 L168 420Z" fill="#000" opacity=".15"/>
+  <circle cx="220" cy="210" r="34" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>
+  <text x="220" y="${ab.length>3?216:219}" text-anchor="middle" style="font:700 ${ab.length>3?17:24}px -apple-system,Inter,sans-serif;fill:#fff">${esc(ab)}</text>
+  <ellipse cx="220" cy="380" rx="250" ry="290" fill="url(#g${id})"/>
+ </g>
+ <polygon class="cone" points="198,-60 242,-60 384,650 56,650" fill="url(#c${id})"/>
+ <rect x="-400" y="598" width="1240" height="800" fill="url(#f${id})"/>${planks}<rect x="-400" y="596" width="1240" height="5" fill="#d29a6a"/>
+ <ellipse cx="220" cy="650" rx="190" ry="44" fill="#ffe2b0" opacity=".22"/>
+ <g class="px2">
+ <g class="ldr" transform="translate(220 0)">
+  <g class="arm"><path d="M-88 470 C-114 506 -120 560 -108 604 L-82 606 C-90 568 -86 530 -66 504Z" fill="#2b3554"/><circle cx="-95" cy="608" r="14" style="fill:${skd}"/></g>
+  <path d="M-96 650 C-94 474 -62 432 0 430 C62 432 94 474 96 650Z" fill="url(#su${id})"/>
+  <path d="M-18 400 L18 400 L20 438 L-20 438Z" style="fill:${skd}"/>
+  <path d="M-24 432 L0 506 L24 432Z" fill="#f3efe8"/>
+  <path d="M-36 436 L0 512 L-16 446Z M36 436 L0 512 L16 446Z" fill="#1f2741"/>
+  <path d="M-8 442 L8 442 L12 502 L0 518 L-12 502Z" fill="${col}"/><path d="M-8 442 L8 442 L6 454 L-6 454Z" fill="#000" opacity=".2"/>
+  <ellipse cx="-51" cy="358" rx="10" ry="16" style="fill:${skd}"/><ellipse cx="51" cy="358" rx="10" ry="16" style="fill:${skd}"/>
+  <ellipse cx="0" cy="350" rx="51" ry="59" style="fill:url(#sk${id})"/>
+  ${gray?`<path d="M-54 366 C-62 302 -42 286 -26 290 C-42 306 -46 332 -43 370Z M54 366 C62 302 42 286 26 290 C42 306 46 332 43 370Z" fill="${hc}"/><path d="M-30 297 C-12 283 12 283 30 297 C14 290 -12 290 -30 297Z" fill="${hc}"/><ellipse cx="-14" cy="313" rx="17" ry="7" fill="#fff" opacity=".22"/>`:`<path d="M-52 352 C-56 280 56 280 52 352 C44 316 -44 316 -52 352Z" fill="${hc}"/>`}
+  <g class="brw" style="--r:7deg"><rect x="-36" y="326" width="24" height="6.5" rx="3.2" fill="${gray?'#b9b9c2':hc}"/></g><g class="brw" style="--r:-7deg"><rect x="12" y="326" width="24" height="6.5" rx="3.2" fill="${gray?'#b9b9c2':hc}"/></g>
+  <g class="eyes"><ellipse cx="-19" cy="348" rx="4.6" ry="5.6" fill="#241c2c"/><ellipse cx="19" cy="348" rx="4.6" ry="5.6" fill="#241c2c"/><circle cx="-17.5" cy="346" r="1.4" fill="#fff"/><circle cx="20.5" cy="346" r="1.4" fill="#fff"/></g>
+  <rect x="-37" y="336" width="30" height="23" rx="9" fill="#fff" fill-opacity=".08" stroke="#2e2638" stroke-width="3"/><rect x="7" y="336" width="30" height="23" rx="9" fill="#fff" fill-opacity=".08" stroke="#2e2638" stroke-width="3"/><path d="M-7 345 Q0 341 7 345" stroke="#2e2638" stroke-width="3" fill="none"/>
+  <path d="M-2 352 Q-9 372 1 375 Q8 374 7 367" style="fill:${skd}"/>
+  <ellipse cx="-28" cy="372" rx="9" ry="5" fill="#f08f80" opacity=".28"/><ellipse cx="28" cy="372" rx="9" ry="5" fill="#f08f80" opacity=".28"/>
+  <path d="M-27 385 C-15 374 -4 377 0 381 C4 377 15 374 27 385 C15 395 4 392 0 388 C-4 392 -15 395 -27 385Z" fill="${gray?'#cfcfd7':hc}"/>
+  <path class="mc" d="M-10 398 Q0 403 10 398" stroke="#7a3b3b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="mo" cx="0" cy="399" rx="8" ry="6" fill="#6e2f2f"/>
+  <circle cx="74" cy="520" r="14" style="fill:${skd}"/>
+ </g>
+ <g transform="translate(220 0)">
+  <ellipse cx="0" cy="764" rx="116" ry="13" fill="#000" opacity=".28"/>
+  <path d="M-106 526 L106 526 L90 762 L-90 762Z" fill="url(#wd${id})"/><path d="M-82 548 L82 548 L72 742 L-72 742Z" fill="#000" opacity=".1"/>
+  <rect x="-122" y="500" width="244" height="28" rx="9" fill="#6c4127"/><rect x="-122" y="500" width="244" height="7" rx="3.5" fill="#b07a50"/>
+  <circle cx="0" cy="636" r="44" fill="${col}"/><circle cx="0" cy="636" r="36" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
+  <text x="0" y="${ab.length>3?642:645}" text-anchor="middle" style="font:700 ${ab.length>3?17:24}px -apple-system,Inter,sans-serif;fill:#fff">${esc(ab)}</text>
+  <path d="M36 502 C42 470 32 446 24 432" stroke="#2a2430" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="425" rx="7.5" ry="10.5" fill="#3a3340"/><ellipse cx="20" cy="421" rx="2.5" ry="4" fill="#fff" opacity=".25"/>
+ </g>
+ </g>
+ <g class="dust">${dust}</g></g>
+ <path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/>
+ <g transform="translate(440 0) scale(-1 1)"><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/></g>
+ <path d="M-400 -200 H840 V0 H-400Z" fill="#5c1324"/><path d="M-400 0 H-220 V60 ${val} H840 V0Z" fill="#7a1b30"/><path d="M-400 0 H840 V22 H-400Z" fill="#5c1324"/><path d="${fr}" stroke="#e2b25a" stroke-width="3.5" fill="none"/>
+ <g class="px3" id="crowd">${people.join('')}</g>
+ </svg>`;
+}
+function parallax(el){if(!el)return;let raf=0;el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),dx=((e.clientX-r.left)/r.width-.5);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{el.querySelectorAll('.px1').forEach(g=>g.style.transform=`translateX(${dx*-6}px)`);el.querySelectorAll('.px3').forEach(g=>g.style.transform=`translateX(${dx*12}px)`)})});el.addEventListener('pointerleave',()=>el.querySelectorAll('.px1,.px3').forEach(g=>g.style.transform=''))}
+
+/* ---------- shell ---------- */
+const TABS=[['is','Yeni İş','<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>'],['gundem','Gündem','<path d="M5 4.5h11v15H7a2 2 0 0 1-2-2z"/><path d="M16 8.5h3v9a2 2 0 0 1-2 2M8 8.5h5M8 12h5M8 15.5h3"/>'],['home','Kürsü','<path d="M4 9h16M6 9l1.5 11h9L18 9M9 9V6a3 3 0 0 1 6 0v3"/>'],['kadro','Kadro','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14c2.7.2 4.5 2.4 4.5 5.5"/>'],['ayar','Ayarlar','<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>']];
 function shell(){
  document.documentElement.style.setProperty('--acc',S.party.color);
- $('#app').innerHTML=`<div class="screens"><section class="scr" id="home"></section><section class="scr" id="is" hidden></section><section class="scr" id="gundem" hidden></section><section class="scr" id="kadro" hidden></section><section class="scr" id="ayar" hidden></section></div>
- <nav class="dock" id="dock">${DOCK.map(([k,l,ic])=>`<button data-t="${k}" class="${k==='home'?'hm':''}" aria-label="${l}">${k==='home'?`<i><svg viewBox="0 0 24 24">${ic}</svg></i>`:''}<span class="ic"><svg viewBox="0 0 24 24">${ic}</svg></span>${l}</button>`).join('')}</nav>`;
- $('#dock').onclick=e=>{const b=e.target.closest('button');if(b){sfx('tap');vib(6);go(b.dataset.t)}};
+ $('#app').innerHTML=`<div class="screens">${['home','is','gundem','kadro','ayar'].map(k=>`<section class="scr" id="${k}" hidden></section>`).join('')}</div>
+ <nav class="tabs" id="tabs">${TABS.map(([k,l,ic])=>`<button data-t="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('')}</nav>`;
+ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==S.tab){sfx('tap');vib(6);go(b.dataset.t)}else if(b){const sc=$('#'+b.dataset.t);sc&&sc.scrollTo({top:0,behavior:'smooth'})}};
  document.title=S.party.name;
  go(S.tab||'home');fitVH();
 }
-function go(t){S.tab=t;$$('.scr').forEach(s=>s.hidden=s.id!==t);$$('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));({home:rHome,is:rIs,gundem:rGundem,kadro:rKadro,ayar:rAyar})[t]();renderDots()}
-function renderDots(){$$('#dock button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('dot',(t==='is'&&S.urgent.length>0)||(t==='gundem'&&S.unread))})}
-const PIC={d:'<svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1.5" fill="#3fa58a"/><rect x="10" y="7" width="4" height="13" rx="1.5" fill="#3fa58a"/><rect x="17" y="3" width="4" height="17" rx="1.5" fill="#3fa58a"/></svg>',k:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="8" ry="3.5" fill="#e5a83a"/><rect x="4" y="9" width="16" height="7" fill="#f2c46a"/><ellipse cx="12" cy="9" rx="8" ry="3.5" fill="#f8d68a"/></svg>',b:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5" fill="#8f7ce0"/><circle cx="16" cy="8" r="3.5" fill="#b3a6ee"/><path d="M2 20c0-4 3-6.5 6-6.5s6 2.5 6 6.5z" fill="#8f7ce0"/><path d="M10 20c0-4 3-6.5 6-6.5s6 2.5 6 6.5z" fill="#b3a6ee"/></svg>'};
-function renderTop(){
- const pd=$('#pday'),pl=$('#pills');if(!pd||!pl)return;
- const n=nat(0)*100;
+function go(t){S.tab=t;$$('.scr').forEach(s=>{const on=s.id===t;s.hidden=!on;s.classList.toggle('enter',on)});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));({home:rHome,is:rIs,gundem:rGundem,kadro:rKadro,ayar:rAyar})[t]();renderDots();const sc=$('#'+t);if(sc&&t!=='home')sc.scrollTop=0}
+function renderDots(){$$('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('dot',(t==='is'&&S.urgent.length>0)||(t==='gundem'&&!!S.unread))})}
+function renderTop(){const st=$('#hstats'),pd=$('#pday');if(!st)return;const n=nat(0)*100;
  pd.textContent=`Gün ${S.day} · ${S.elecDue?'Seçim günü':'Seçime '+toElec()+' gün'} · ${['Muhalefet','İktidar','Koalisyon','Koalisyon ortağı'][S.gov]}`;
- pl.innerHTML=`<div class="pill">${PIC.d}<div><small>Destek</small><b>%${n.toFixed(1)}</b></div></div><div class="pill ${S.kasa<0?'low':''}">${PIC.k}<div><small>Kasa</small><b>${S.kasa} mn</b></div></div><div class="pill ${S.birlik<30?'low':''}">${PIC.b}<div><small>Birlik</small><b>${S.birlik}</b></div></div>`;
-}
+ st.innerHTML=`<div><small>Destek</small><b>%${n.toFixed(1)}</b></div><div class="${S.kasa<0?'low':''}"><small>Kasa</small><b>${S.kasa} mn</b></div><div class="${S.birlik<30?'low':''}"><small>Birlik</small><b>${S.birlik}</b></div>`}
 
 /* ---------- home ---------- */
 function rHome(){
  const el=$('#home'),a=S.active;
- el.innerHTML=`<div class="stage" id="stage">${stageSVG()}</div><div class="hud"><div class="hrow"><span class="badge" style="background:${S.party.color}">${esc(S.party.abbr)}</span><div class="hname"><b class="pnm">${esc(S.party.name)}</b><span class="pday" id="pday"></span></div></div><div class="pills" id="pills"></div></div><div class="hbot"><div class="bub" id="bub"></div><button class="btn" id="hb"></button></div>`;renderTop();
+ el.innerHTML=`<div class="stage" id="stage">${sceneSVG()}</div>
+ <div class="hud"><div class="hchip"><span class="badge" style="background:${S.party.color}">${esc(S.party.abbr)}</span><div class="t"><b>${esc(S.party.name)}</b><span id="pday"></span></div></div><div class="stats" id="hstats"></div></div>
+ <div class="hbot"><div class="bub" id="bub"></div><button class="btn" id="hb"></button></div>`;
+ renderTop();parallax($('#stage'));
  let say,lbl,fn;
- if(S.elecDue&&!a){say=pick(['Bugün sandık günü. Halkın kararı başımızın üstünde.','Oylar sayılıyor. Heyecanlıyım, saklamayacağım.']);lbl='Seçim sonuçlarını izle';fn=runElection}
- else if(a&&(a.stage==='speak'||a.stage==='intro')){say=a.prompt+'…';lbl='Konuşmanı yaz';fn=()=>speakSheet(a)}
- else if(a&&a.stage==='result'){say=a.res.tepki;lbl='Sonucu gör';fn=()=>resultSheet(a);stageMood(a.res.final>=70?'happy':a.res.final>=45?'':'sad')}
- else{say=S.urgent.length?`Acil bir iş var: ${S.urgent[0].title}.`:pick(['Kürsü hazır. Bugün ne yapalım?','Halk bizden bir şey bekliyor.','Hadi, yeni bir iş seçelim.']);lbl=S.urgent.length?'Acil işe bak':'Yeni iş seç';fn=()=>go('is')}
- bubble(say);$('#hb').textContent=lbl;$('#hb').onclick=fn;
+ if(S.elecDue&&!a){say=pick(['Bugün sandık günü. Halkın kararı başımızın üstünde.','Oylar sayılıyor. Heyecanlıyım, saklamayacağım.']);lbl='Seçim Sonuçlarını İzle';fn=runElection}
+ else if(a&&(a.stage==='speak'||a.stage==='intro')){say=a.prompt+'…';lbl='Konuşmanı Yaz';fn=()=>speakSheet(a)}
+ else if(a&&a.stage==='result'){say=a.res.tepki;lbl='Sonucu Gör';fn=()=>resultSheet(a);stageMood(a.res.final>=70?'happy':a.res.final>=45?'':'sad')}
+ else{say=S.urgent.length?`Acil bir iş var: ${S.urgent[0].title}.`:pick(['Kürsü hazır. Bugün ne yapalım?','Halk bizden bir şey bekliyor.','Hadi, yeni bir iş seçelim.']);lbl=S.urgent.length?'Acil İşe Bak':'Yeni İş Seç';fn=()=>go('is')}
+ bubble(say);$('#hb').textContent=lbl;$('#hb').onclick=()=>{sfx('tap');fn()};
 }
-function bubble(t){const b=$('#bub');if(!b)return;b.hidden=false;b.textContent=t}
-function stageMood(m){const s=$('#stg');if(!s)return;s.classList.remove('talk','cheer','boo','happy','sad');m.split(' ').filter(Boolean).forEach(x=>s.classList.add(x))}
+function bubble(t){const b=$('#bub');if(b)b.textContent=t}
+function stageMood(m){const s=$('#stage svg');if(!s)return;s.classList.remove('talk','cheer','boo','happy','sad');m.split(' ').filter(Boolean).forEach(x=>s.classList.add(x))}
+
+/* ---------- sheets ---------- */
+let shClose=null;
+function openSheet(h,opt){opt=opt||{};const o=$('#ov');o.innerHTML=`<div class="sheet ${opt.full?'full':''}">${h}</div>`;o.hidden=false;shClose=opt.onClose||null;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')))}
+function closeSheet(cb){const o=$('#ov');if(o.hidden){cb&&cb();return}o.classList.remove('on');setTimeout(()=>{o.hidden=true;o.innerHTML='';cb&&cb()},300)}
+$('#ov').addEventListener('click',e=>{if(e.target.id!=='ov'||!shClose)return;const f=shClose;shClose=null;closeSheet(f)});
 function speakSheet(a){
  a.stage='speak';save();
- openSheet(`<span class="tag ${a.urgent?'urg':''}">${esc(a.title)}</span><p style="margin:8px 0 0;font-size:15px">${esc(a.intro)}</p>${slot('danisman')?`<p class="note" style="margin-top:6px"><b style="color:var(--ink)">Danışmanın fısıldıyor:</b> ${esc(a.goal)}</p>`:`<p class="note" style="margin-top:6px">Hedef: ${esc(a.goal)}</p>`}
- <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea><div class="row2"><span id="wc">0 kelime</span><span>${a.cost?a.cost+' mn':''}</span></div>
- <button class="btn" id="say">Kürsüden söyle</button><button class="btn alt" id="later">Sonra devam et</button>`);
+ const hint=slot('danisman')?`<b>${esc(slot('danisman').n.split(' ')[0])}:</b> ${esc(a.goal)}`:`<b>Hedef:</b> ${esc(a.goal)}`;
+ openSheet(`<div style="display:flex;gap:12px;align-items:center">${a.f&&['roportaj','kadro','rakip','koalisyon','suclanan'].includes(a.t)?avatar(a.f):tile(a.type)}<div style="flex:1"><div class="sht" style="margin:0">${esc(a.title)}</div>${a.urgent?'<span class="pill urg">Acil</span>':''}</div></div>
+ <p class="shp" style="margin-top:12px">${esc(a.intro)}</p>
+ <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL.bulb}</svg><div>${hint}</div></div>
+ <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea>
+ <div class="cnt"><span id="wc">0 kelime</span><span>${a.cost?a.cost+' mn':''}</span></div>
+ <button class="btn" id="say">Kürsüden Söyle</button><button class="btn plain" id="later">Sonra</button>`,{onClose:()=>{save();rHome()}});
  const tx=$('#tx'),wc=()=>{const w=tx.value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=w+' kelime';$('#say').disabled=w<3;a.draft=tx.value};wc();
  tx.oninput=wc;
  $('#say').onclick=()=>speak(tx.value.trim());
- $('#later').onclick=()=>{save();closeSheet();rHome()};
+ $('#later').onclick=()=>{save();shClose=null;closeSheet(()=>rHome())};
 }
 async function speak(text){
  const a=S.active;if(!a||!text)return;
  if(a.cost&&S.kasa<a.cost){toast('Kasada yeterli para yok');return}
- document.activeElement&&document.activeElement.blur();closeSheet();
+ document.activeElement&&document.activeElement.blur();shClose=null;
+ await new Promise(r=>closeSheet(r));
  if(S.tab!=='home')go('home');
  a.text=text;a.stage='eval';stageMood('talk');sfx('tap');
  const hb=$('#hb');if(hb){hb.disabled=true;hb.textContent=a.aud.charAt(0).toLocaleUpperCase('tr')+a.aud.slice(1)+' dinliyor…'}
@@ -504,119 +610,126 @@ async function speak(text){
  if(a.type==='koalisyon')a.res.ok=res.final>=55;
  save();
  const sc=res.final;
- if(S.tab==='home'){rHome();stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20);setTimeout(()=>{if(S.active===a&&S.tab==='home')resultSheet(a)},1600)}
+ if(S.tab==='home'){rHome();stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20);setTimeout(()=>{if(S.active===a&&S.tab==='home'&&$('#ov').hidden)resultSheet(a)},1700)}
 }
+function ringSVG(v,col){const r=36,c=2*Math.PI*r;return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--fill)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1s cubic-bezier(.32,.72,0,1)" data-to="${c*(1-v/100)}"/><text x="42" y="50" text-anchor="middle" style="font:700 24px -apple-system,Inter,sans-serif;fill:var(--ink)">${v}</text></svg>`}
 function resultSheet(a){
- const r=a.res,sc=r.final,col=sc>=70?'#3fa58a':sc>=45?'#e3a73f':'#e0605a';
+ const r=a.res,sc=r.final,col=sc>=70?'#34c759':sc>=45?'#ff9f0a':'#ff3b30';
  const d=r.d||{s:0,k:0,b:0},ch=[['Destek',d.s,1,'%'],['Kasa',d.k,0,' mn'],['Birlik',d.b,0,'']].filter(x=>Math.abs(x[1])>=(x[2]?.05:1)).map(x=>`<span class="${x[1]>0?'p':'n'}">${x[0]} ${x[1]>0?'+':'−'}${Math.abs(x[1]).toFixed(x[2])}${x[3]}</span>`).join('');
- const extra=a.type==='koalisyon'?`<p style="margin:10px 0 0;font-weight:800">${r.ok?'Anlaşma sağlandı!':'Masadan kalktılar.'}</p>`:a.type==='karsilik'?`<p style="margin:10px 0 0;font-weight:800">${r.kabul?'Teklifi kabul ettin. Kasa doldu.':'Teklifi reddettin.'}</p>`:'';
- openSheet(`<div class="res"><div class="score" style="background:${col}">${sc}</div><div><b class="fd" style="font-size:19px">${sc>=70?'Salon ayakta!':sc>=45?'Fena değil':'Tutmadı'}</b><div class="note" style="margin:2px 0 0">Ton: ${esc(r.ton||'-')}${r.local?' · hızlı değerlendirme':''}</div></div></div>
- <p style="margin:12px 0 0">${esc(r.tepki)}</p>${extra}<div class="dl">${ch||'<span>Etkisi küçük oldu</span>'}${r.vaatler.length&&!['acilis','hesap','karsilik','koalisyon','kadro'].includes(a.type)?`<span>${r.vaatler.length} yeni söz kaydedildi</span>`:''}</div>
- <div class="adv">${slot('danisman')?faceSVG(slot('danisman').face):''}<div><b>${slot('danisman')?esc(slot('danisman').n.split(' ')[0])+':':'Not:'}</b> ${esc(r.danisman||'')}</div></div>
- <button class="btn" id="np">Gazeteyi aç</button>`);
- $('#np').onclick=()=>{closeSheet();finishJob(a)};
-}
-function finishJob(a){
- const r=a.res;
- const pp=a.paper||pick(PAPERS);
- if(a.type==='koalisyon'){if(r.ok){if(a.junior){S.gov=3;S.govParty=a.r}else{S.gov=2;S.govParty=0;S.partner=a.r}bir(-3);onPower()}else{S.gov=0;S.govParty=a.junior?a.r:[1,2,3].filter(x=>x!==a.r).sort((x,y)=>S.lastSeats[y]-S.lastSeats[x])[0]}}
- S.issues.push({day:S.day,no:S.issues.length+1,paper:pp,hl:r.manset||a.title,quote:a.text.slice(0,180),tep:r.tepki,yorum:r.yorum,cf:mkFace(ri(1,99999)),side:[...(S.pending||[]),...sideNews(2)],poll:[0,1,2,3].map(nat),kulis:S.seeds.filter(s=>s.h).map(s=>s.h),sc:r.final});
- S.pending=[];if(S.issues.length>20)S.issues.shift();
- S.active=null;S.unread=true;nextDay();curIssue=S.issues.length-1;sfx('paper');save();go('gundem');
+ const extra=a.type==='koalisyon'?(r.ok?'Anlaşma sağlandı.':'Masadan kalktılar.'):a.type==='karsilik'?(r.kabul?'Teklifi kabul ettin, kasa doldu.':'Teklifi reddettin.'):'';
+ const adv=slot('danisman');
+ openSheet(`<div class="ring">${ringSVG(sc,col)}<div><b>${sc>=70?'Salon ayakta':sc>=45?'Fena değil':'Tutmadı'}</b><span>Ton: ${esc(r.ton||'-')}${r.local?' · hızlı değerlendirme':''}</span></div></div>
+ <div class="grp"><div class="row"><div class="t"><span style="margin:0;color:var(--ink);font-size:16px">${esc(r.tepki)}${extra?' '+esc(extra):''}</span></div></div></div>
+ <div class="chips" style="margin-top:-10px">${ch||'<span>Etkisi küçük oldu</span>'}${r.vaatler.length&&!['acilis','hesap','karsilik','koalisyon','kadro'].includes(a.type)?`<span>${r.vaatler.length} yeni söz kaydedildi</span>`:''}</div>
+ <div class="grp" style="margin-top:14px"><div class="row av">${adv?avatar(adv.face):tile('meclis')}<div class="t"><b>${adv?esc(adv.n):'Not'}</b><span>${esc(r.danisman||'')}</span></div></div></div>
+ <button class="btn" id="np">Gazeteyi Aç</button>`,{onClose:()=>rHome()});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('#ov circle[data-to]');if(c)c.style.strokeDashoffset=c.dataset.to}));
+ $('#np').onclick=()=>{shClose=null;closeSheet(()=>finishJob(a))};
 }
 
 /* ---------- yeni iş ---------- */
+function jobRow(j,src){const lead=j.f&&['roportaj','kadro','rakip','koalisyon'].includes(j.t)?avatar(j.f):tile(j.type);const isAv=lead.startsWith('<svg class="avt');return `<button class="row ${isAv?'av':'ic'}" data-id="${j.id}" data-src="${src}">${lead}<div class="t"><b>${esc(j.title)}</b><span>${esc(j.sub)}</span>${j.urgent?'<span class="pill urg">Acil · 2 gün</span>':''}</div><div class="r">${j.cost?j.cost+' mn':''}${CHEV}</div></button>`}
 function rIs(){
  const el=$('#is');
- if(S.elecDue){el.innerHTML=`<div class="ph"><h2>Seçim günü</h2><p>Bugün yeni iş başlatılmaz. Kürsüye dön ve sonuçları izle.</p></div><button class="btn" id="g">Kürsüye git</button>`;$('#g').onclick=()=>go('home');return}
- if(S.active){el.innerHTML=`<div class="ph"><h2>Yarım kalan iş</h2><p>Önce bunu bitir.</p></div>${jobCard(S.active,'cont')}`;el.querySelector('.job').onclick=()=>{go('home');if(S.active.stage==='result')resultSheet(S.active);else if(S.active.stage!=='eval')speakSheet(S.active)};return}
- el.innerHTML=`<div class="ph"><h2>Yeni iş</h2><p>Birini seç, hikaye oradan devam etsin.</p></div>${S.urgent.length?'<h3>Acil</h3>'+S.urgent.map(j=>jobCard(j,'u')).join(''):''}<h3>Bugünün işleri</h3>${S.offers.map(j=>jobCard(j,'o')).join('')}`;
- el.onclick=e=>{const b=e.target.closest('.job');if(!b)return;const src=b.dataset.src==='u'?S.urgent:S.offers,j=src.find(x=>x.id===+b.dataset.id);if(!j)return;if(j.cost&&S.kasa<j.cost){toast('Kasada yeterli para yok');return}sfx('tap');startJob(j,src)};
+ let h=`<div class="lt">Yeni İş</div><p class="ls">Birini seç, hikaye oradan devam etsin.</p>`;
+ if(S.elecDue){h+=`<div class="grp"><div class="row"><div class="t"><b>Bugün seçim günü</b><span>Yeni iş başlatılmaz. Kürsüye dön ve sonuçları izle.</span></div></div></div><button class="btn" id="g">Kürsüye Git</button>`;el.innerHTML=h;$('#g').onclick=()=>go('home');return}
+ if(S.active){h+=`<div class="sh">Yarım kalan</div><div class="grp">${jobRow(S.active,'a')}</div>`}
+ if(S.urgent.length)h+=`<div class="sh">Acil</div><div class="grp">${S.urgent.map(j=>jobRow(j,'u')).join('')}</div>`;
+ h+=`<div class="sh">Bugün</div><div class="grp">${S.offers.map(j=>jobRow(j,'o')).join('')}</div><p class="ft" style="margin-top:-12px">Her iş bir gün sürer. Seçime ${toElec()} gün var.</p>`;
+ el.innerHTML=h;
+ el.onclick=e=>{const b=e.target.closest('.row[data-id]');if(!b)return;sfx('tap');
+  if(b.dataset.src==='a'){go('home');const a=S.active;if(a.stage==='result')resultSheet(a);else if(a.stage!=='eval')speakSheet(a);return}
+  if(S.active){toast('Önce yarım kalan işi bitir');return}
+  const src=b.dataset.src==='u'?S.urgent:S.offers,j=src.find(x=>x.id===+b.dataset.id);if(!j)return;if(j.cost&&S.kasa<j.cost){toast('Kasada yeterli para yok');return}startJob(j,src)};
 }
-function jobCard(j,src){const ic=j.ic==='face'?faceSVG(j.f):icSVG(j.ic==='miting'?'miting':j.ic);return `<button class="job" data-id="${j.id}" data-src="${src}">${ic}<div><b>${esc(j.title)}</b><span>${esc(j.sub)}</span>${j.urgent?'<span class="tag urg">Acil · 2 gün içinde</span>':j.cost?`<span class="tag">${j.cost} mn</span>`:''}</div></button>`}
 function startJob(j,src){
  const i=src.indexOf(j);if(i>=0)src.splice(i,1);
  S.active=j;j.stage='intro';save();
- const pic=j.ic==='face'?faceSVG(j.f,'big'):icSVG(j.ic).replace('<svg','<svg class="big"');
- openSheet(`<div class="intro">${pic}<span class="tag ${j.urgent?'urg':''}" style="margin-top:6px">${esc(j.title)}</span><p>${esc(j.intro)}</p><p class="note">Hedef: ${esc(j.goal)}</p><button class="btn" id="go">Kürsüye çık</button></div>`);
- $('#go').onclick=()=>{closeSheet();go('home');speakSheet(j)};
+ const pic=j.f&&['roportaj','kadro','rakip','koalisyon'].includes(j.t)?avatar(j.f):tile(j.type);
+ openSheet(`<div class="hero">${pic}<div class="sht" style="margin-top:12px">${esc(j.title)}</div>${j.urgent?'<span class="pill urg">Acil</span>':''}<p class="shp" style="margin-top:8px">${esc(j.intro)}</p></div>
+ <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL.bulb}</svg><div><b>Hedef:</b> ${esc(j.goal)}</div></div>
+ <button class="btn" id="go">Kürsüye Çık</button>`,{onClose:()=>{S.active.stage='speak';save();go('home')}});
+ $('#go').onclick=()=>{shClose=null;closeSheet(()=>{go('home');speakSheet(j)})};
 }
-function openSheet(h,full){const o=$('#ov');o.innerHTML=`<div class="sheet ${full?'full':''}">${h}</div>`;o.hidden=false}
-function closeSheet(){const o=$('#ov');o.hidden=true;o.innerHTML=''}
-$('#ov').addEventListener('click',e=>{if(e.target.id!=='ov'||!S||!S.active)return;const st=S.active.stage;if(st==='intro'||st==='speak'||st==='result'){if(st==='intro')S.active.stage='speak';closeSheet();save();if(S.tab==='home')rHome()}});
 
 /* ---------- gündem ---------- */
 function rGundem(){
  S.unread=false;renderDots();
- const el=$('#gundem'),n=S.issues.length;if(!n){el.innerHTML='<p class="note">Henüz gazete çıkmadı.</p>';return}
+ const el=$('#gundem'),n=S.issues.length;
+ let h=`<div class="lt">Gündem</div><p class="ls">Her konuşmandan sonra yeni sayı çıkar.</p>`;
+ if(!n){el.innerHTML=h+'<p class="ls">Henüz gazete çıkmadı.</p>';return}
  curIssue=clamp(curIssue,0,n-1);const is=S.issues[curIssue];
- el.innerHTML=`<div class="ph"><h2>Gündem</h2><p>Her konuşmandan sonra yeni sayı çıkar.</p></div><div class="paper"><div class="mast"><b>${esc(is.paper)}</b><span>Sayı ${is.no} · Gün ${is.day} · Ardena</span></div>
+ h+=`<article class="paper"><div class="mast"><b>${esc(is.paper)}</b><span>Sayı ${is.no} · Gün ${is.day} · Ardena</span></div>
  <div class="hl">${esc(is.hl)}</div>
- <div class="lede">${faceSVG(lFace())}<div>${is.quote?`<div class="quote">“${esc(is.quote)}${is.quote.length>=180?'…':''}”</div>`:''}<p style="margin:6px 0 0;font-size:14.5px">${esc(is.tep)}</p></div></div>
- <div class="col">${faceSVG(is.cf)}<div><b class="fd">Köşe yazısı</b><br>${esc(is.yorum)}</div></div>
- <div class="cols"><div class="box"><b>Ülkeden</b>${is.side.map(s=>`<div style="margin-top:4px">${esc(s)}</div>`).join('')}</div>
- <div class="box"><b>Anket</b><div class="poll">${is.poll.map((v,i)=>`<div><span>${esc(P[i].a)}</span><i style="width:${Math.max(4,v*200)}%;max-width:100%;background:${P[i].col}"></i><span>%${Math.round(v*100)}</span></div>`).join('')}</div></div></div>
- ${is.kulis&&is.kulis.length?`<div class="box" style="margin-top:10px;background:#efe3f7"><b style="color:#6a4f8a">Kulis</b>${is.kulis.map(k=>`<div style="margin-top:4px">${esc(k)}…</div>`).join('')}</div>`:''}
- </div><div class="nav2"><button id="pv" ${curIssue===0?'disabled':''}>Önceki</button><span class="note" style="margin:0">${curIssue+1} / ${n}</span><button id="nx" ${curIssue>=n-1?'disabled':''}>Sonraki</button></div>`;
+ <div class="lede">${lAv().replace('class="avt ','class="avt l ')}<div style="flex:1">${is.quote?`<div class="quote">“${esc(is.quote)}${is.quote.length>=180?'…':''}”</div>`:''}<p>${esc(is.tep)}</p></div></div>
+ <div class="rule"></div>
+ <div class="colm">${avatar(is.cf)}<div><b>Köşe yazısı</b>${esc(is.yorum)}</div></div>
+ <div class="rule"></div>
+ <div class="two"><div><h4>Ülkeden</h4>${is.side.map(s=>`<p>${esc(s)}</p>`).join('')}</div><div><h4>Anket</h4>${is.poll.map((v,i)=>`<div class="bar"><span>${esc(P[i].a)}</span><i style="width:${Math.max(4,Math.min(100,v*220))}%;background:${P[i].col}"></i><span>%${Math.round(v*100)}</span></div>`).join('')}</div></div>
+ ${is.kulis&&is.kulis.length?`<div class="rule"></div><div class="two" style="grid-template-columns:1fr"><div><h4>Kulis</h4>${is.kulis.map(k=>`<p>${esc(k)}…</p>`).join('')}</div></div>`:''}
+ </article>
+ <div class="pager"><button id="pv" ${curIssue===0?'disabled':''}>‹ Önceki</button><span>${curIssue+1} / ${n}</span><button id="nx" ${curIssue>=n-1?'disabled':''}>Sonraki ›</button></div>`;
+ el.innerHTML=h;
  $('#pv').onclick=()=>{curIssue--;sfx('paper');rGundem()};$('#nx').onclick=()=>{curIssue++;sfx('paper');rGundem()};
 }
 
 /* ---------- kadro ---------- */
 function rKadro(){
  const el=$('#kadro'),L=S.leader;
- el.innerHTML=`<div class="ph"><h2>Kadro</h2><p>Üç göreve birer kişi ata. Doğru isim kürsüde fark yaratır.</p></div>
- <div class="cad" style="background:#fff1dc">${faceSVG(lFace())}<div><b>${esc(L.n)}</b><span>Genel başkan · ${L.age} yaşında · ${S.gen}. nesil</span></div></div>
- ${S.cadres.map(c=>`<div class="cad">${faceSVG(c.face)}<div style="flex:1"><b>${esc(c.n)}</b><span>${c.trait} · ${c.age} yaş${c.slot?' · '+SLOTS[c.slot].n:''}</span><div class="slots">${Object.keys(SLOTS).map(s=>`<button data-c="${c.id}" data-s="${s}" class="${c.slot===s?'on':''}">${SLOTS[s].n}</button>`).join('')}<button class="x" data-x="${c.id}">Çıkar</button></div></div></div>`).join('')}
- <button class="btn alt" id="rc" ${S.cadres.length>=6||S.kasa<8?'disabled':''}>${S.cadres.length>=6?'Kadro dolu':'Yeni isim bul · 8 mn'}</button>
- <h3>Görevler</h3>${Object.entries(SLOTS).map(([k,v])=>`<p class="note" style="margin:2px 0"><b style="color:var(--ink)">${v.n}:</b> ${v.d}${slot(k)?' · '+esc(slot(k).n):' · boş'}</p>`).join('')}
- <p class="note" style="margin-top:8px">Karizmatik isimler görevde daha etkili. Hırslılar istifa edebilir, riskliler skandal çıkarabilir.</p>`;
+ el.innerHTML=`<div class="lt">Kadro</div><p class="ls">Üç göreve birer kişi ata. Doğru isim kürsüde fark yaratır.</p>
+ <div class="grp"><div class="row av">${lAv().replace('class="avt ','class="avt l ')}<div class="t"><b>${esc(L.n)}</b><span>Genel başkan · ${L.age} yaşında · ${S.gen}. nesil</span></div></div></div>
+ <div class="sh">Görevler</div><div class="grp">${Object.entries(SLOTS).map(([k,v])=>{const c=slot(k);return `<div class="row"><div class="t"><b>${v.n}</b><span>${v.d}</span></div><div class="r">${c?esc(c.n.split(' ')[0]):'Boş'}</div></div>`}).join('')}</div>
+ <div class="sh">Ekip</div><div class="grp">${S.cadres.map(c=>`<button class="row av" data-c="${c.id}">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${c.trait} · ${c.age} yaş${c.slot?' · '+SLOTS[c.slot].n:''}</span></div><div class="r">${CHEV}</div></button>`).join('')}
+ <button class="row" id="rc" ${S.cadres.length>=6||S.kasa<8?'disabled':''}><div class="t"><b class="blue">${S.cadres.length>=6?'Kadro dolu':'Yeni İsim Bul'}</b></div><div class="r">${S.cadres.length>=6?'':'8 mn'}</div></button></div>
+ <p class="ft">Karizmatik isimler görevde daha etkili. Hırslılar istifa edebilir, riskliler skandal çıkarabilir.</p>`;
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.s){const c=cad(+b.dataset.c),s=b.dataset.s;if(c.slot===s)c.slot=null;else{const o=slot(s);if(o)o.slot=null;c.slot=s}sfx('tap');save();rKadro()}
-  else if(b.dataset.x){const c=cad(+b.dataset.x);S.cadres=S.cadres.filter(x=>x!==c);bir(c.trait==='Sadık'?-5:-2);toast(c.n+' kadrodan çıkarıldı');save();renderTop();rKadro()}
-  else if(b.id==='rc'){kas(-8);const c=genCad();S.cadres.push(c);toast(c.n+' kadroya katıldı');sfx('win');save();renderTop();rKadro()}};
+  if(b.dataset.c){sfx('tap');cadreSheet(cad(+b.dataset.c))}
+  else if(b.id==='rc'){if(S.cadres.length>=6||S.kasa<8)return;kas(-8);const c=genCad();S.cadres.push(c);toast(c.n+' kadroya katıldı');sfx('win');save();rKadro()}};
+}
+function cadreSheet(c){
+ openSheet(`<div class="hero">${avatar(c.face).replace('class="avt ','class="avt l ')}<div class="sht" style="margin-top:10px">${esc(c.n)}</div><p class="ls" style="margin:0 0 16px">${c.trait} · ${c.age} yaş</p></div>
+ <div class="grp">${[...Object.entries(SLOTS),['',{n:'Görevsiz',d:'Ekipte kalır, görev almaz'}]].map(([k,v])=>`<button class="row" data-s="${k}"><div class="t"><b>${v.n}</b><span>${v.d}</span></div><div class="r">${(c.slot||'')===k?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>':''}</div></button>`).join('')}</div>
+ <div class="grp"><button class="row" id="cx"><div class="t"><b class="red">Kadrodan Çıkar</b></div></button></div>`,{onClose:()=>rKadro()});
+ $('#ov .sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s!=null){const s=b.dataset.s;if(s){const o=slot(s);if(o&&o!==c)o.slot=null}c.slot=s||null;sfx('tap');save();shClose=null;closeSheet(()=>rKadro())}
+  else if(b.id==='cx'){S.cadres=S.cadres.filter(x=>x!==c);bir(c.trait==='Sadık'?-5:-2);toast(c.n+' kadrodan çıkarıldı');save();shClose=null;closeSheet(()=>rKadro())}};
 }
 
 /* ---------- ayarlar ---------- */
 function rAyar(){
- const el=$('#ayar');
- el.innerHTML=`<div class="ph"><h2>Ayarlar</h2><p>Ses, müzik ve parti bilgileri.</p></div>
- <button class="set" data-k="sfx"><div><b>Ses efektleri</b><span>Alkış, ıslık, gazete sesi</span></div><i class="tg ${S.sfx?'on':''}"></i></button>
- <button class="set" data-k="music"><div><b>Sakin müzik</b><span>Arka planda yumuşak bir melodi</span></div><i class="tg ${S.music?'on':''}"></i></button>
- <button class="set" data-k="ai"><div><b>Akıllı değerlendirme</b><span>${sampleFn?'Yazdıklarını yapay zeka okur':'Şu an kullanılamıyor, kelime analizi devrede'}</span></div><i class="tg ${S.ai&&sampleFn?'on':''}"></i></button>
- <h3>Parti</h3><label class="f" for="pn2">Parti adı</label><input class="in" id="pn2" maxlength="28" value="${esc(S.party.name)}"><button class="btn alt" id="sv">Adı kaydet</button>
- <h3>Oyun</h3><button class="btn alt" id="rs">Yeni parti kur</button><div id="cf"></div>
- <p class="note" style="margin-top:14px">Ülke, partiler ve kişiler hayalidir. İlerleme bu cihazda kaydedilir.</p>`;
+ const el=$('#ayar');if(!el||!S)return;
+ el.innerHTML=`<div class="lt">Ayarlar</div><p class="ls">Ses, müzik ve parti bilgileri.</p>
+ <div class="grp"><button class="row" data-k="sfx"><div class="t"><b>Ses efektleri</b></div><span class="sw ${S.sfx?'on':''}"></span></button>
+ <button class="row" data-k="music"><div class="t"><b>Sakin müzik</b></div><span class="sw ${S.music?'on':''}"></span></button>
+ <button class="row" data-k="ai"><div class="t"><b>Akıllı değerlendirme</b><span>${sampleFn?'Yazdıklarını yapay zeka okur':'Bu sürümde kelime analizi devrede'}</span></div><span class="sw ${S.ai&&sampleFn?'on':''}"></span></button></div>
+ <div class="sh">Parti</div><div class="grp"><div class="row"><div class="t"><b>Ad</b></div><input class="in" id="pn2" maxlength="28" value="${esc(S.party.name)}" enterkeyhint="done"></div></div>
+ <div class="grp"><button class="row" id="rs"><div class="t"><b class="red">Yeni Parti Kur</b></div></button></div><div id="cf"></div>
+ <p class="ft" style="margin-top:0">Ülke, partiler ve kişiler hayalidir. İlerleme bu cihazda kaydedilir.</p>`;
+ const inp=$('#pn2');inp.onchange=inp.onblur=()=>{const v=inp.value.trim();if(v&&v!==S.party.name){S.party.name=v;buildP();document.title=v;save();toast('Parti adı kaydedildi')}};
+ inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.k){const k=b.dataset.k;if(k==='ai'&&!sampleFn){toast('Akıllı değerlendirme bu görünümde kapalı');return}S[k]=!S[k];if(k==='music')music(S.music);sfx('tap');save();rAyar()}
-  if(b.id==='sv'){const v=$('#pn2').value.trim();if(v){S.party.name=v;buildP();save();shell();go('ayar');toast('Kaydedildi')}}
-  if(b.id==='rs')$('#cf').innerHTML=`<p class="note">Bu partinin bütün ilerlemesi silinecek.</p><button class="btn" id="rs2" style="background:var(--bad)">Evet, sıfırdan başla</button>`;
+  if(b.dataset.k){const k=b.dataset.k;if(k==='ai'&&!sampleFn){toast('Akıllı değerlendirme bu sürümde kapalı');return}S[k]=!S[k];if(k==='music')music(S.music);sfx('tap');save();rAyar()}
+  if(b.id==='rs')$('#cf').innerHTML=`<p class="ft" style="margin:-12px 16px 10px">Bu partinin bütün ilerlemesi silinecek.</p><button class="btn" id="rs2" style="background:var(--bad);margin-bottom:22px">Evet, Sıfırdan Başla</button>`;
   if(b.id==='rs2'){music(false);try{localStorage.removeItem(KEY)}catch(e){}S=null;start()}};
 }
 
 /* ---------- elections ---------- */
-function calcSeats(){
- const v=REG.map((r,k)=>[0,1,2,3].map(i=>Math.max(0,S.regs[k][i]*(1+(R()-.5)*.06))));
- const natV=[0,1,2,3].map(i=>REG.reduce((a,r,k)=>a+r.w*v[k][i],0)),tot=natV.reduce((a,b)=>a+b),pct=natV.map(x=>x/tot),pass=pct.map(x=>x>=.07);
- const ns=REG.map(r=>Math.round(600*r.w));ns[2]+=600-ns.reduce((a,b)=>a+b);const seats=[0,0,0,0];
- REG.forEach((r,k)=>{const got=[0,0,0,0];for(let s=0;s<ns[k];s++){let best=-1,bv=-1;for(let i=0;i<4;i++){if(!pass[i])continue;const q=v[k][i]/(got[i]+1);if(q>bv){bv=q;best=i}}if(best<0)break;got[best]++}got.forEach((g,i)=>seats[i]+=g)});
- return{v,pct,seats};
-}
 function runElection(){
  const res=calcSeats();sfx('tap');
- openSheet(`<h2>Seçim gecesi</h2><p class="note" id="en">Bölge sonuçları geliyor…</p><div id="er"></div><div id="eo"></div>`,true);
+ openSheet(`<div class="sht">Seçim gecesi</div><p class="ls" id="en" style="margin:0 0 14px">Bölge sonuçları geliyor…</p><div class="grp" id="er"></div><div id="eo"></div>`,{full:true});
  let i=0;const step=()=>{const box=$('#er');if(!box)return;if(i<7){const vv=res.v[i],t=vv.reduce((a,b)=>a+b),w=[0,1,2,3].sort((a,b)=>vv[b]-vv[a])[0];box.insertAdjacentHTML('beforeend',`<div class="erow"><span>${REG[i].n}</span><div class="stk">${vv.map((x,j)=>`<i style="width:${x/t*100}%;background:${P[j].col}"></i>`).join('')}</div><b>${esc(P[w].a)}</b></div>`);sfx('tap');i++;setTimeout(step,600)}else elecOutcome(res)};
- setTimeout(step,500);
+ setTimeout(step,600);
 }
-function hemi(s){const rows=[16,20,24,28,32],rad=[50,62,74,86,98],pts=[];rows.forEach((n,r)=>{for(let j=0;j<n;j++){const a=Math.PI-(j/(n-1))*Math.PI;pts.push({a,x:110+rad[r]*Math.cos(a),y:108-rad[r]*Math.sin(a)})}});pts.sort((p,q)=>q.a-p.a);const cnt=s.map(x=>Math.round(x/5));cnt[s.indexOf(Math.max(...s))]+=120-cnt.reduce((a,b)=>a+b,0);const cols=[];[0,1,2,3].forEach(i=>{for(let j=0;j<cnt[i];j++)cols.push(P[i].col)});return `<svg viewBox="0 0 220 116">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${cols[i]||'#e5d9c9'}" stroke="#fff" stroke-width="1"/>`).join('')}<text x="110" y="104" text-anchor="middle" style="font:700 18px Fredoka,sans-serif;fill:#3b3347">${s[0]}</text></svg>`}
 function elecOutcome(res){
  const s=res.seats,maj=301,ord=[0,1,2,3].sort((a,b)=>s[b]-s[a]),L=ord[0];let txt,btns='';
- if(s[0]>=maj){txt=`${s[0]} sandalyeyle tek başına iktidar!`;btns=`<button class="btn" data-g="win">Hükümeti kur</button>`;sfx('win')}
- else if(L===0){const ps=[1,2,3].filter(r=>s[0]+s[r]>=maj);txt=`Birinci partisin ama çoğunluk yok.`;btns=ps.map((r,i)=>`<button class="btn ${i?'alt':''}" data-g="co:${r}">${esc(P[r].n)} ile pazarlık</button>`).join('')+`<button class="btn alt" data-g="opp">Muhalefette kal</button>`}
- else if(s[L]>=maj){txt=`${esc(P[L].n)} tek başına iktidar oldu.`;btns=`<button class="btn" data-g="opp">Mücadeleye devam</button>`}
- else if(s[0]>0&&s[L]+s[0]>=maj){txt=`${esc(P[L].n)} birinci ama çoğunluk yok. Sana ortaklık teklif ediyorlar.`;btns=`<button class="btn" data-g="jr:${L}">Pazarlığa otur</button><button class="btn alt" data-g="opp">Muhalefette kal</button>`}
- else{txt=`${esc(P[L].n)} koalisyon kurdu.`;btns=`<button class="btn" data-g="opp">Mücadeleye devam</button>`}
+ if(s[0]>=maj){txt=`${s[0]} sandalyeyle tek başına iktidar!`;btns=`<button class="btn" data-g="win">Hükümeti Kur</button>`;sfx('win')}
+ else if(L===0){const ps=[1,2,3].filter(r=>s[0]+s[r]>=maj);txt='Birinci partisin ama çoğunluk yok.';btns=ps.map((r,i)=>`<button class="btn ${i?'sec':''}" data-g="co:${r}">${esc(P[r].n)} ile Pazarlık</button>`).join('')+`<button class="btn plain" data-g="opp">Muhalefette Kal</button>`}
+ else if(s[L]>=maj){txt=`${esc(P[L].n)} tek başına iktidar oldu.`;btns=`<button class="btn" data-g="opp">Mücadeleye Devam</button>`}
+ else if(s[0]>0&&s[L]+s[0]>=maj){txt=`${esc(P[L].n)} birinci ama çoğunluk yok. Sana ortaklık teklif ediyorlar.`;btns=`<button class="btn" data-g="jr:${L}">Pazarlığa Otur</button><button class="btn plain" data-g="opp">Muhalefette Kal</button>`}
+ else{txt=`${esc(P[L].n)} koalisyon kurdu.`;btns=`<button class="btn" data-g="opp">Mücadeleye Devam</button>`}
  $('#en').textContent='Bütün sandıklar açıldı.';
- $('#eo').innerHTML=`<div class="hemi">${hemi(s)}</div><table>${ord.map(i=>`<tr><td><span class="sw" style="background:${P[i].col}"></span>${esc(P[i].n)}</td><td>%${(res.pct[i]*100).toFixed(1)}</td><td>${s[i]}</td></tr>`).join('')}</table><p class="note">Çoğunluk için 301 sandalye gerekir. %7 barajı var.</p><h2 style="margin-top:12px">${txt}</h2>${btns}`;
+ $('#eo').innerHTML=`<div class="hemi">${hemi(s)}</div><div class="grp">${ord.map(i=>`<div class="row"><div class="t"><b style="font-weight:500"><span class="swt" style="background:${P[i].col}"></span>${esc(P[i].n)}</b></div><div class="r">%${(res.pct[i]*100).toFixed(1)}</div><div class="r" style="color:var(--ink);font-weight:600;min-width:34px;justify-content:flex-end">${s[i]}</div></div>`).join('')}</div>
+ <p class="ft">Çoğunluk için 301 sandalye gerekir. %7 barajı var.</p><div class="sht" style="margin-bottom:14px">${txt}</div>${btns}`;
  $('#eo').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;const was=inPow();
   S.lastSeats=s;S.elections++;S.best=Math.max(S.best,res.pct[0]*100);S.elecDue=false;S.nextElec=S.day+12;S.leader.age+=4;
   if(g==='win'){S.gov=1;S.govParty=0;if(!was)onPower()}
@@ -624,34 +737,37 @@ function elecOutcome(res){
   else{const r=+g.split(':')[1],jr=g.startsWith('jr');S.gov=0;S.govParty=jr?r:L;const j=mkJob('koalisyon',{r,junior:jr});j.urgent=1;S.urgent.unshift(j)}
   if(was&&!inPow())S.pending.push('İktidar dönemi sona erdi.');
   S.issues.push({day:S.day,no:S.issues.length+1,paper:'Ardena Postası',hl:`Seçim sonuçları: ${P[0].a} %${(res.pct[0]*100).toFixed(1)}`,quote:'',tep:`${P[0].n} ${s[0]} sandalye kazandı. ${P[L].n} birinci parti.`,yorum:s[0]>=maj?'Tarihi bir zafer. Şimdi asıl sınav başlıyor: verilen sözler.':'Sandıktan çıkan mesaj net: halk henüz tam ikna olmadı.',cf:mkFace(ri(1,99999)),side:sideNews(1),poll:[0,1,2,3].map(nat),kulis:[]});
-  closeSheet();save();
-  if(S.leader.age>=76)succession();else{refreshOffers();go(g.includes(':')?'is':'home')}
+  save();
+  closeSheet(()=>{if(S.leader.age>=76)succession();else{refreshOffers();go(g.includes(':')?'is':'home')}});
  };
 }
-function onPower(){S.promises.forEach(p=>{if(!p.due)p.due=S.day+8});S.pending.push('Hükümet kuruldu. Verilen sözlerin hesabı sorulacak.')}
 function succession(){
  const pool=S.cadres.length?S.cadres:[genCad(),genCad()];
- openSheet(`<div class="intro">${faceSVG(lFace(),'big')}<h2>${esc(S.leader.n)} veda ediyor</h2><p>${S.leader.age} yaşındaki genel başkan, kürsüyü yeni nesle bırakıyor. Partinin geleceğini kim taşıyacak?</p></div>${pool.map(c=>`<button class="job" data-c="${c.id}">${faceSVG(c.face)}<div><b>${esc(c.n)}</b><span>${c.trait} · ${c.age} yaş</span></div></button>`).join('')}`);
- $('#ov').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=pool.find(x=>x.id===+b.dataset.c);S.leader={n:c.n,age:Math.max(c.age,52),face:c.face};S.cadres=S.cadres.filter(x=>x!==c);S.gen++;bir(c.trait==='Sadık'?3:-3);S.pending.push(`${c.n} partinin yeni genel başkanı oldu.`);$('#ov').onclick=null;closeSheet();save();refreshOffers();go('home')};
+ openSheet(`<div class="hero">${lAv().replace('class="avt ','class="avt l ')}<div class="sht" style="margin-top:10px">${esc(S.leader.n)} veda ediyor</div><p class="shp">${S.leader.age} yaşındaki genel başkan kürsüyü yeni nesle bırakıyor. Partiyi kim taşıyacak?</p></div>
+ <div class="grp">${pool.map(c=>`<button class="row av" data-c="${c.id}">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${c.trait} · ${c.age} yaş</span></div><div class="r">${CHEV}</div></button>`).join('')}</div>`);
+ $('#ov .sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=pool.find(x=>x.id===+b.dataset.c);S.leader={n:c.n,age:Math.max(c.age,52),face:c.face};S.cadres=S.cadres.filter(x=>x!==c);S.gen++;bir(c.trait==='Sadık'?3:-3);S.pending.push(`${c.n} partinin yeni genel başkanı oldu.`);save();closeSheet(()=>{refreshOffers();go('home')})};
 }
 
 /* ---------- start ---------- */
 function start(){
  const sv=load();let ideo=0,col=COLS[0];
- $('#app').innerHTML=`<div class="start"><div class="hd"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><defs><g id="lgS"><rect x="8" y="8" width="104" height="104" rx="30" fill="#fde3cf"/></g><g id="lgK"><rect x="30" y="70" width="60" height="9" rx="4" fill="#b98559"/><path d="M35 78 L85 78 L80 108 L40 108Z" fill="#d6a477"/><circle cx="60" cy="92" r="9" fill="var(--acc)"/></g><g id="lgH"><rect x="51" y="58" width="18" height="14" fill="#4d5a7c"/><path d="M36 76 C36 62 46 56 60 56 C74 56 84 62 84 76Z" fill="#4d5a7c"/><ellipse cx="60" cy="42" rx="15" ry="17" fill="#eebf98"/><path d="M44 46 C41 30 50 25 54 27 C49 32 48 38 48 47Z M76 46 C79 30 70 25 66 27 C71 32 72 38 72 47Z" fill="#dcdce2"/></g></defs><use href="#lgS" stroke="#fff" stroke-width="8"/><use href="#lgS"/><path d="M16 26 Q60 40 104 26" stroke="#c99a6e" stroke-width="2" fill="none"/><path d="M24 29 L34 31 L28 41Z" fill="var(--acc)"/><path d="M42 33 L52 34 L47 44Z" fill="#f8d68a"/><path d="M68 34 L78 33 L73 44Z" fill="#a9dcc9"/><path d="M86 31 L96 29 L92 41Z" fill="var(--acc)"/><use href="#lgH" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><use href="#lgH"/><circle cx="55" cy="41.5" r="1.6" fill="#3b3347"/><circle cx="65" cy="41.5" r="1.6" fill="#3b3347"/><rect x="51" y="38" width="8" height="7" rx="3" fill="none" stroke="#3b3347" stroke-width="1.6"/><rect x="61" y="38" width="8" height="7" rx="3" fill="none" stroke="#3b3347" stroke-width="1.6"/><path d="M53 50 C57 47 63 47 67 50 C63 53 57 53 53 50Z" fill="#c9c9d1"/><use href="#lgK" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><use href="#lgK"/><path d="M68 70 L72 56" stroke="#5b5560" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="72.5" cy="54" rx="3" ry="4" fill="#5b5560"/></svg><span class="tag">Ardena Cumhuriyeti</span><h1>Kürsü senin</h1><p class="lead">Yeni partini kur, kürsüye çık, kendi sözlerinle halkı ikna et. Acele yok, hikaye sen konuştukça ilerler.</p></div>
- ${sv?`<button class="btn" id="ct">${esc(sv.party.name)} ile devam et</button><p class="note" style="text-align:center">Gün ${sv.day} · ${esc(sv.leader.n)}</p>`:''}
- <div class="fcard"><label class="f" for="pn">Partinin adı</label><input class="in" id="pn" maxlength="28" placeholder="Örnek: Halkın Sesi Partisi" autocomplete="off">
- <label class="f" for="ln">Senin adın (genel başkan)</label><input class="in" id="ln" maxlength="24" value="${esc(nm())}" autocomplete="off">
- <label class="f">Siyasi çizgi</label><div class="chips" id="ch">${IDEO.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}"><b>${x.n}</b><span>${x.d}</span></button>`).join('')}</div>
- <label class="f">Parti rengi</label><div class="colr" id="cl">${COLS.map((c,i)=>`<button data-c="${c}" class="${i?'':'on'}" style="background:${c}" aria-label="Renk ${i+1}"></button>`).join('')}</div>
- </div><button class="btn" id="go" style="margin-top:18px">Partiyi kur</button><p class="note" style="margin-top:12px;text-align:center">Ülke, partiler ve kişiler hayalidir.</p></div>`;
+ document.documentElement.style.setProperty('--acc',col);
+ $('#app').innerHTML=`<div class="start"><div class="shero">${sceneSVG(true)}</div><div class="sbody">
+ <h1>Kürsü senin.</h1><p class="ls">Yeni partini kur, kürsüye çık, kendi sözlerinle halkı ikna et. Acele yok; hikaye sen konuştukça ilerler.</p>
+ ${sv?`<div class="grp"><button class="row" id="ct"><span class="badge" style="background:${sv.party.color}">${esc(sv.party.abbr)}</span><div class="t"><b>${esc(sv.party.name)} ile devam et</b><span>Gün ${sv.day} · ${esc(sv.leader.n)}</span></div><div class="r">${CHEV}</div></button></div><div class="sh">Ya da yeni parti kur</div>`:''}
+ <div class="grp"><div class="row"><div class="t"><b>Parti adı</b></div><input class="in" id="pn" maxlength="28" placeholder="Halkın Sesi" autocomplete="off" enterkeyhint="next"></div>
+ <div class="row"><div class="t"><b>Genel başkan</b></div><input class="in" id="ln" maxlength="24" value="${esc(nm())}" autocomplete="off" enterkeyhint="done"></div></div>
+ <div class="sh">Siyasi çizgi</div><div class="grp"><div class="seg" id="ch">${IDEO.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}"><b>${x.n}</b><span>${x.d}</span></button>`).join('')}</div></div>
+ <div class="sh">Parti rengi</div><div class="grp"><div class="colr" id="cl">${COLS.map((c,i)=>`<button data-c="${c}" class="${i?'':'on'}" style="background:${c}" aria-label="Renk ${i+1}"></button>`).join('')}</div></div>
+ <button class="btn" id="go">Partiyi Kur</button><p class="ft" style="margin:14px 0 0;text-align:center">Ülke, partiler ve kişiler hayalidir.</p></div></div>`;
+ {const hs=$('.shero svg');hs.setAttribute('viewBox','0 250 440 520');hs.setAttribute('preserveAspectRatio','xMidYMid slice');hs.style.overflow='hidden'}parallax($('.shero'));
  $('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;ideo=+b.dataset.i;$$('#ch button').forEach(x=>x.classList.toggle('on',x===b))};
  $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;document.documentElement.style.setProperty('--acc',col);$$('#cl button').forEach(x=>x.classList.toggle('on',x===b))};
- if(sv)$('#ct').onclick=()=>{S=sv;if(S.active&&S.active.stage==='eval')S.active.stage='speak';S.pending=S.pending||[];buildP();ac();if(S.music)music(true);shell()};
- $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();$('#pn').style.borderColor='var(--bad)';return}ac();newGame(n,ideo,col,l);S.pending=[];vib(20);shell()};
+ if(sv)$('#ct').onclick=()=>{S=sv;S.pending=S.pending||[];if(S.active&&S.active.stage==='eval')S.active.stage='speak';buildP();ac();if(S.music)music(true);shell()};
+ $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();toast('Partine bir ad ver');return}ac();newGame(n,ideo,col,l);S.pending=S.pending||[];vib(20);shell()};
 }
-function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height;const o=$('#ov');if(o){o.style.bottom=kb>120?kb+'px':'0';o.style.top=kb>120?v.offsetTop+'px':'0'}const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(kb>120){a.style.height='';a.style.bottom=kb+'px';a.style.top=v.offsetTop+'px'}else{a.style.top='0';a.style.height='';a.style.bottom='0'}}
-if(window.visualViewport){window.visualViewport.addEventListener('resize',fitVH);window.visualViewport.addEventListener('scroll',fitVH)}window.addEventListener('resize',fitVH);fitVH();
+function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height,o=$('#ov');if(kb>120){a.style.bottom=kb+'px';a.style.top=v.offsetTop+'px';if(o){o.style.bottom=kb+'px';o.style.top=v.offsetTop+'px'}}else{a.style.bottom='0';a.style.top='0';if(o){o.style.bottom='0';o.style.top='0'}}}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitVH);window.visualViewport.addEventListener('scroll',fitVH)}window.addEventListener('resize',fitVH);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
 start();
 }
