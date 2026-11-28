@@ -18,7 +18,7 @@
    LAYOUT: 440x956 phone: stat pills, stage, action card, five-tab dock */
 :root{color-scheme:light;--bg:#fdf3e7;--card:#fffaf3;--ink:#3b3347;--mute:#8b8197;--line:#efe2d2;--soft:#f7e9d8;--acc:#ef6f61;--wood:#d6a477;--wood2:#b98559;--ok:#3fa58a;--bad:#e0605a;--paper:#fff6e6;--vh:100dvh}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:#fdf3e7}
+html{background:#fffaf3}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.45 'Nunito',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -51,11 +51,11 @@ h3{font:600 18px/1.15 'Fredoka',sans-serif;margin:16px 0 8px}
 .bub{position:relative;background:#fff;border-radius:18px;padding:11px 14px;font-size:15.5px;line-height:1.4;box-shadow:0 3px 0 var(--line);margin:4px 0 12px}
 .bub::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
 .bub[hidden]{display:none}
-.act{flex:1;min-height:0;padding:12px 14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.act{flex:1;min-height:0;padding:12px 14px 34px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .speak .stage{height:32%}
 .idle .stage{height:auto;flex:1}.idle .act{flex:none}
 .top[hidden],.pills[hidden]{display:none}
-.scr:not(#home){padding-top:14px}
+.scr:not(#home){padding-top:14px;padding-bottom:40px}
 .kb .stage{height:22%}
 .card{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 3px 0 var(--line)}
 .card+.card{margin-top:10px}
@@ -118,14 +118,14 @@ textarea:focus{border-color:var(--acc);outline:0}
 .tg.on{background:var(--ok)}.tg.on::after{left:25px}
 .in{width:100%;height:50px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:600 16px 'Nunito',sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
 /* dock */
-.dock{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 8px max(env(safe-area-inset-bottom),10px);background:var(--card);border-top:1.5px solid var(--line)}
-.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;font-size:11.5px;font-weight:800;color:var(--mute);position:relative}
-.dock .ib{display:grid;place-items:center;width:56px;height:32px;border-radius:16px;transition:background .2s}
-.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 8px max(env(safe-area-inset-bottom),8px);background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -3px 0 var(--line)}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:var(--mute);min-height:54px;justify-content:center;position:relative}
+.dock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dock button.on{color:var(--ink)}
-.dock button.on .ib{background:color-mix(in srgb,var(--acc) 22%,#fff)}
-.dock button.on svg{stroke:var(--acc);stroke-width:2.3}
-.dock .dot .ib::after{content:'';position:absolute;top:4px;margin-left:24px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.dock .hm{margin-top:-26px}
+.dock .hm i{width:64px;height:64px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);border:4px solid var(--card)}
+.dock .hm i svg{width:30px;height:30px}
+.dock .dot::after{content:'';position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
 /* sheet */
 .ov{position:fixed;inset:0;background:rgba(59,51,71,.35);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .ov[hidden]{display:none}
@@ -446,7 +446,7 @@ function shell(){
  $('#app').innerHTML=`<div class="top"><div class="pb"><span class="badge" style="background:${S.party.color}">${esc(S.party.abbr)}</span><div><div class="pnm">${esc(S.party.name)}</div><div class="pday" id="pday"></div></div></div></div>
  <div class="pills" id="pills"></div>
  <div class="screens"><section class="scr" id="home"></section><section class="scr" id="is" hidden></section><section class="scr" id="gundem" hidden></section><section class="scr" id="kadro" hidden></section><section class="scr" id="ayar" hidden></section></div>
- <nav class="dock" id="dock">${DOCK.map(([k,l,ic])=>`<button data-t="${k}"><span class="ib"><svg viewBox="0 0 24 24">${ic}</svg></span>${l}</button>`).join('')}</nav>`;
+ <nav class="dock" id="dock">${DOCK.map(([k,l,ic])=>`<button data-t="${k}" class="${k==='home'?'hm':''}">${k==='home'?`<i><svg viewBox="0 0 24 24">${ic}</svg></i>`:`<svg viewBox="0 0 24 24">${ic}</svg>`}${l}</button>`).join('')}</nav>`;
  $('#dock').onclick=e=>{const b=e.target.closest('button');if(b){sfx('tap');vib(6);go(b.dataset.t)}};
  document.title=S.party.name;
  go(S.tab||'home');fitVH();
@@ -460,56 +460,54 @@ function renderTop(){
 }
 
 /* ---------- home ---------- */
-let hState='idle';
 function rHome(){
- const el=$('#home');
- el.classList.remove("speak","kb","idle");el.innerHTML=`<div class="stage" id="stage">${stageSVG()}</div><div class="act"><div class="bub" id="bub" hidden></div><div id="act"></div></div>`;
- const a=S.active;
- if(S.elecDue&&!a){bubble(pick(['Bugün sandık günü. Ne olursa olsun, halkın kararı başımızın üstünde.','Oylar sayılıyor. Heyecanlıyım, saklamayacağım.']));$('#act').innerHTML=`<div class="card"><span class="tag urg">Seçim günü</span><h2>Sandıklar kapandı</h2><p class="note">${S.elections?S.elections+1+'. seçimin':'İlk seçimin'} sonuçları geliyor. Kürsünün başında bekliyorsun.</p><button class="btn" id="eb">Sonuçları izle</button></div>`;$('#eb').onclick=runElection;return}
- if(a&&a.stage==='speak'){
-  el.classList.add('speak');$('#stg').setAttribute('preserveAspectRatio','xMidYMin slice');
-  $('#act').innerHTML=`<div class="card"><span class="tag ${a.urgent?'urg':''}">${esc(a.title)}</span><p style="margin:8px 0 0;font-size:15px">${esc(a.intro)}</p>${slot('danisman')?`<p class="note" style="margin-top:6px"><b style="color:var(--ink)">Danışmanın fısıldıyor:</b> ${esc(a.goal)}</p>`:''}
-  <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea><div class="row2"><span id="wc">0 kelime</span><span>${a.cost?a.cost+' mn':''}</span></div>
-  <button class="btn" id="say">Kürsüden söyle</button><button class="btn alt" id="later">Sonra devam et</button></div>`;
-  const tx=$('#tx'),wc=()=>{const w=tx.value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=w+' kelime';$('#say').disabled=w<3;a.draft=tx.value};wc();
-  tx.oninput=wc;tx.onfocus=()=>{$('#home').classList.add('kb');setTimeout(()=>tx.scrollIntoView({block:'center',behavior:'smooth'}),250)};tx.onblur=()=>setTimeout(()=>$('#home')&&$('#home').classList.remove('kb'),120);
-  $('#say').onclick=()=>speak(tx.value.trim());
-  $('#later').onclick=()=>{save();go('is')};
-  return;
- }
- if(a&&a.stage==='result'){showResult(a);return}
- const tip=S.urgent.length?`Acil bir iş var: ${S.urgent[0].title}.`:pick(['Kürsü hazır. Bugün ne yapalım?','Halk bizden bir şey bekliyor.','Hadi, yeni bir iş seçelim.']);
- el.classList.add('idle');bubble(tip);
- $('#act').innerHTML=`<button class="btn" id="nj" style="margin-top:0">${S.urgent.length?'Acil işe bak':'Yeni iş seç'}</button>`;
- $('#nj').onclick=()=>go('is');
+ const el=$('#home'),a=S.active;
+ el.classList.add('idle');
+ el.innerHTML=`<div class="stage" id="stage">${stageSVG()}</div><div class="act"><div class="bub" id="bub"></div><div id="act"><button class="btn" id="hb" style="margin-top:0"></button></div></div>`;
+ let say,lbl,fn;
+ if(S.elecDue&&!a){say=pick(['Bugün sandık günü. Halkın kararı başımızın üstünde.','Oylar sayılıyor. Heyecanlıyım, saklamayacağım.']);lbl='Seçim sonuçlarını izle';fn=runElection}
+ else if(a&&(a.stage==='speak'||a.stage==='intro')){say=a.prompt+'…';lbl='Konuşmanı yaz';fn=()=>speakSheet(a)}
+ else if(a&&a.stage==='result'){say=a.res.tepki;lbl='Sonucu gör';fn=()=>resultSheet(a);stageMood(a.res.final>=70?'happy':a.res.final>=45?'':'sad')}
+ else{say=S.urgent.length?`Acil bir iş var: ${S.urgent[0].title}.`:pick(['Kürsü hazır. Bugün ne yapalım?','Halk bizden bir şey bekliyor.','Hadi, yeni bir iş seçelim.']);lbl=S.urgent.length?'Acil işe bak':'Yeni iş seç';fn=()=>go('is')}
+ bubble(say);$('#hb').textContent=lbl;$('#hb').onclick=fn;
 }
 function bubble(t){const b=$('#bub');if(!b)return;b.hidden=false;b.textContent=t}
 function stageMood(m){const s=$('#stg');if(!s)return;s.classList.remove('talk','cheer','boo','happy','sad');m.split(' ').filter(Boolean).forEach(x=>s.classList.add(x))}
+function speakSheet(a){
+ a.stage='speak';save();
+ openSheet(`<span class="tag ${a.urgent?'urg':''}">${esc(a.title)}</span><p style="margin:8px 0 0;font-size:15px">${esc(a.intro)}</p>${slot('danisman')?`<p class="note" style="margin-top:6px"><b style="color:var(--ink)">Danışmanın fısıldıyor:</b> ${esc(a.goal)}</p>`:`<p class="note" style="margin-top:6px">Hedef: ${esc(a.goal)}</p>`}
+ <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea><div class="row2"><span id="wc">0 kelime</span><span>${a.cost?a.cost+' mn':''}</span></div>
+ <button class="btn" id="say">Kürsüden söyle</button><button class="btn alt" id="later">Sonra devam et</button>`);
+ const tx=$('#tx'),wc=()=>{const w=tx.value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=w+' kelime';$('#say').disabled=w<3;a.draft=tx.value};wc();
+ tx.oninput=wc;
+ $('#say').onclick=()=>speak(tx.value.trim());
+ $('#later').onclick=()=>{save();closeSheet();rHome()};
+}
 async function speak(text){
  const a=S.active;if(!a||!text)return;
  if(a.cost&&S.kasa<a.cost){toast('Kasada yeterli para yok');return}
- document.activeElement&&document.activeElement.blur();$('#home').classList.remove('kb','speak');
- a.text=text;stageMood('talk');sfx('tap');
- $('#act').innerHTML=`<div class="card" style="text-align:center"><div class="think"><i></i><i></i><i></i></div><p class="note" style="margin-top:8px">${esc(a.aud.charAt(0).toLocaleUpperCase('tr')+a.aud.slice(1))} dinliyor…</p></div>`;
- const words=text.split(/\s+/);let i=0;const iv=setInterval(()=>{const b=$('#bub');if(!b){clearInterval(iv);return}i+=2;b.hidden=false;b.textContent=words.slice(Math.max(0,i-26),i).join(' ');if(i>=words.length+2)clearInterval(iv)},170);
+ document.activeElement&&document.activeElement.blur();closeSheet();
+ if(S.tab!=='home')go('home');
+ a.text=text;a.stage='eval';stageMood('talk');sfx('tap');
+ const hb=$('#hb');if(hb){hb.disabled=true;hb.textContent=a.aud.charAt(0).toLocaleUpperCase('tr')+a.aud.slice(1)+' dinliyor…'}
+ const words=text.split(/\s+/);let i=0;const iv=setInterval(()=>{const b=$('#bub');if(!b){clearInterval(iv);return}i+=2;b.textContent=words.slice(Math.max(0,i-22),i).join(' ');if(i>=words.length+2)clearInterval(iv)},170);
  const t0=Date.now(),res=await evaluate(a,text),wait=Math.max(0,Math.min(words.length*85,5000)-(Date.now()-t0));
  await new Promise(r=>setTimeout(r,wait+400));clearInterval(iv);
  applyResult(a,res,text);a.res=res;a.stage='result';
  if(a.type==='koalisyon')a.res.ok=res.final>=55;
- save();if(S.tab==='home')showResult(a,true);else rHome();
+ save();
+ const sc=res.final;
+ if(S.tab==='home'){rHome();stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20);setTimeout(()=>{if(S.active===a&&S.tab==='home')resultSheet(a)},1600)}
 }
-function showResult(a,fresh){
+function resultSheet(a){
  const r=a.res,sc=r.final,col=sc>=70?'#3fa58a':sc>=45?'#e3a73f':'#e0605a';
- stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');
- if(fresh){sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20)}
- bubble(r.tepki);
  const d=r.d||{s:0,k:0,b:0},ch=[['Destek',d.s,1,'%'],['Kasa',d.k,0,' mn'],['Birlik',d.b,0,'']].filter(x=>Math.abs(x[1])>=(x[2]?.05:1)).map(x=>`<span class="${x[1]>0?'p':'n'}">${x[0]} ${x[1]>0?'+':'−'}${Math.abs(x[1]).toFixed(x[2])}${x[3]}</span>`).join('');
- const extra=a.type==='kadro'?'':a.type==='koalisyon'?`<p style="margin:10px 0 0;font-weight:800">${r.ok?'Anlaşma sağlandı!':'Masadan kalktılar.'}</p>`:a.type==='karsilik'?`<p style="margin:10px 0 0;font-weight:800">${r.kabul?'Teklifi kabul ettin. Kasa doldu.':'Teklifi reddettin.'}</p>`:'';
- $('#act').innerHTML=`<div class="card"><div class="res"><div class="score" style="background:${col}">${sc}</div><div><b class="fd" style="font-size:19px">${sc>=70?'Salon ayakta!':sc>=45?'Fena değil':'Tutmadı'}</b><div class="note" style="margin:2px 0 0">Ton: ${esc(r.ton||'-')}${r.local?' · hızlı değerlendirme':''}</div></div></div>
- ${extra}<div class="dl">${ch||'<span>Etkisi küçük oldu</span>'}${r.vaatler.length&&!['acilis','hesap','karsilik','koalisyon','kadro'].includes(a.type)?`<span>${r.vaatler.length} yeni söz kaydedildi</span>`:''}</div>
+ const extra=a.type==='koalisyon'?`<p style="margin:10px 0 0;font-weight:800">${r.ok?'Anlaşma sağlandı!':'Masadan kalktılar.'}</p>`:a.type==='karsilik'?`<p style="margin:10px 0 0;font-weight:800">${r.kabul?'Teklifi kabul ettin. Kasa doldu.':'Teklifi reddettin.'}</p>`:'';
+ openSheet(`<div class="res"><div class="score" style="background:${col}">${sc}</div><div><b class="fd" style="font-size:19px">${sc>=70?'Salon ayakta!':sc>=45?'Fena değil':'Tutmadı'}</b><div class="note" style="margin:2px 0 0">Ton: ${esc(r.ton||'-')}${r.local?' · hızlı değerlendirme':''}</div></div></div>
+ <p style="margin:12px 0 0">${esc(r.tepki)}</p>${extra}<div class="dl">${ch||'<span>Etkisi küçük oldu</span>'}${r.vaatler.length&&!['acilis','hesap','karsilik','koalisyon','kadro'].includes(a.type)?`<span>${r.vaatler.length} yeni söz kaydedildi</span>`:''}</div>
  <div class="adv">${slot('danisman')?faceSVG(slot('danisman').face):''}<div><b>${slot('danisman')?esc(slot('danisman').n.split(' ')[0])+':':'Not:'}</b> ${esc(r.danisman||'')}</div></div>
- <button class="btn" id="np">Gazeteyi aç</button></div>`;
- $('#np').onclick=()=>finishJob(a);
+ <button class="btn" id="np">Gazeteyi aç</button>`);
+ $('#np').onclick=()=>{closeSheet();finishJob(a)};
 }
 function finishJob(a){
  const r=a.res;
@@ -524,7 +522,7 @@ function finishJob(a){
 function rIs(){
  const el=$('#is');
  if(S.elecDue){el.innerHTML=`<h2>Seçim günü</h2><p class="note">Bugün yeni iş başlatılmaz. Kürsüye dön ve sonuçları izle.</p><button class="btn" id="g">Kürsüye git</button>`;$('#g').onclick=()=>go('home');return}
- if(S.active){el.innerHTML=`<h2>Yarım kalan iş</h2><p class="note">Önce bunu bitir.</p>${jobCard(S.active,'cont')}`;el.querySelector('.job').onclick=()=>go('home');return}
+ if(S.active){el.innerHTML=`<h2>Yarım kalan iş</h2><p class="note">Önce bunu bitir.</p>${jobCard(S.active,'cont')}`;el.querySelector('.job').onclick=()=>{go('home');if(S.active.stage==='result')resultSheet(S.active);else if(S.active.stage!=='eval')speakSheet(S.active)};return}
  el.innerHTML=`<h2>Yeni iş</h2><p class="note">Birini seç. Hikaye oradan devam edecek.</p>${S.urgent.length?'<h3>Acil</h3>'+S.urgent.map(j=>jobCard(j,'u')).join(''):''}<h3>Bugünün işleri</h3>${S.offers.map(j=>jobCard(j,'o')).join('')}`;
  el.onclick=e=>{const b=e.target.closest('.job');if(!b)return;const src=b.dataset.src==='u'?S.urgent:S.offers,j=src.find(x=>x.id===+b.dataset.id);if(!j)return;if(j.cost&&S.kasa<j.cost){toast('Kasada yeterli para yok');return}sfx('tap');startJob(j,src)};
 }
@@ -534,11 +532,11 @@ function startJob(j,src){
  S.active=j;j.stage='intro';save();
  const pic=j.ic==='face'?faceSVG(j.f,'big'):icSVG(j.ic).replace('<svg','<svg class="big"');
  openSheet(`<div class="intro">${pic}<span class="tag ${j.urgent?'urg':''}" style="margin-top:6px">${esc(j.title)}</span><p>${esc(j.intro)}</p><p class="note">Hedef: ${esc(j.goal)}</p><button class="btn" id="go">Kürsüye çık</button></div>`);
- $('#go').onclick=()=>{j.stage='speak';closeSheet();save();go('home');setTimeout(()=>{const t=$('#tx');if(t)t.focus()},450)};
+ $('#go').onclick=()=>{closeSheet();go('home');speakSheet(j)};
 }
 function openSheet(h,full){const o=$('#ov');o.innerHTML=`<div class="sheet ${full?'full':''}">${h}</div>`;o.hidden=false}
 function closeSheet(){const o=$('#ov');o.hidden=true;o.innerHTML=''}
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&S&&S.active&&S.active.stage==='intro'){S.active.stage='speak';closeSheet();go('home')}});
+$('#ov').addEventListener('click',e=>{if(e.target.id!=='ov'||!S||!S.active)return;const st=S.active.stage;if(st==='intro'||st==='speak'||st==='result'){if(st==='intro')S.active.stage='speak';closeSheet();save();if(S.tab==='home')rHome()}});
 
 /* ---------- gündem ---------- */
 function rGundem(){
@@ -642,10 +640,10 @@ function start(){
  <button class="btn" id="go" style="margin-top:22px">Partiyi kur</button><p class="note" style="margin-top:12px">Ülke, partiler ve kişiler hayalidir.</p></div>`;
  $('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;ideo=+b.dataset.i;$$('#ch button').forEach(x=>x.classList.toggle('on',x===b))};
  $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;document.documentElement.style.setProperty('--acc',col);$$('#cl button').forEach(x=>x.classList.toggle('on',x===b))};
- if(sv)$('#ct').onclick=()=>{S=sv;S.pending=S.pending||[];buildP();ac();if(S.music)music(true);shell()};
+ if(sv)$('#ct').onclick=()=>{S=sv;if(S.active&&S.active.stage==='eval')S.active.stage='speak';S.pending=S.pending||[];buildP();ac();if(S.music)music(true);shell()};
  $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();$('#pn').style.borderColor='var(--bad)';return}ac();newGame(n,ideo,col,l);S.pending=[];vib(20);shell()};
 }
-function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height;const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(kb>120){a.style.height='';a.style.bottom=kb+'px';a.style.top=v.offsetTop+'px'}else{a.style.top='0';if(sa){a.style.bottom='auto';a.style.height=Math.max(window.innerHeight,screen.height)+'px'}else{a.style.height='';a.style.bottom='0'}}}
+function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height;const o=$('#ov');if(o){o.style.bottom=kb>120?kb+'px':'0';o.style.top=kb>120?v.offsetTop+'px':'0'}const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(kb>120){a.style.height='';a.style.bottom=kb+'px';a.style.top=v.offsetTop+'px'}else{a.style.top='0';a.style.height='';a.style.bottom='0'}}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',fitVH);window.visualViewport.addEventListener('scroll',fitVH)}window.addEventListener('resize',fitVH);fitVH();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
 start();
