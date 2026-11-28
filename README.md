@@ -17,3 +17,6 @@ Klasik kurallar geçerli: maaş, satın alma, açık artırma, renk grubu tamaml
 
 ## Yayınlama (GitHub Pages)
 Repo → Settings → Pages → Branch: `main` / root → Save. Birkaç dakika sonra oyun `https://KULLANICI.github.io/monopoly/` adresinde açılır.
+
+## Ek oyun: Parti yönetme oyunu
+`siyaset/` klasöründe ayrı bir oyun var: kürsüden kendi yazdığın konuşmalarla parti yönettiğin, sonu olmayan bir siyaset oyunu. Adres: `https://KULLANICI.github.io/monopoly/siyaset/`
