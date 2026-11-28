@@ -23,17 +23,17 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.45 'Nunito',system-ui
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fd{font-family:'Fredoka',system-ui,sans-serif}
-#app{position:relative;height:var(--vh);max-width:440px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top)}
+#app{position:fixed;left:0;right:0;top:0;bottom:0;max-width:440px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top)}
 /* top */
 .top{display:flex;align-items:center;gap:8px;padding:8px 12px 6px;flex:none}
 .pb{display:flex;align-items:center;gap:8px;flex:1;overflow:hidden}
 .badge{flex:none;height:36px;min-width:36px;padding:0 8px;border-radius:12px;display:grid;place-items:center;color:#fff;font:600 15px 'Fredoka',sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .pnm{font:600 17px/1.1 'Fredoka',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pday{font-size:12.5px;color:var(--mute);white-space:nowrap}
-.pills{display:flex;gap:6px;padding:0 12px 8px;flex:none}
-.pill{flex:1;background:var(--card);border-radius:14px;padding:6px 10px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column}
+.pills{display:flex;gap:6px;padding:0 12px 10px;flex:none}
+.pill{flex:1;background:var(--card);border-radius:14px;padding:5px 10px 6px;box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column}
 .pill small{font-size:11.5px;color:var(--mute);font-weight:700}
-.pill b{font:600 18px/1.1 'Fredoka',sans-serif;white-space:nowrap}
+.pill b{font:600 17px/1.1 'Fredoka',sans-serif;white-space:nowrap}
 .pill i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.pill i s{display:block;height:100%;background:var(--ok);border-radius:3px;transition:width .5s}
 .pill.low b{color:var(--bad)}
 /* screens */
@@ -46,13 +46,14 @@ h3{font:600 18px/1.15 'Fredoka',sans-serif;margin:16px 0 8px}
 .note{color:var(--mute);font-size:14px;margin:2px 0 10px}
 /* home */
 #home{padding:0;display:flex;flex-direction:column;overflow:hidden}
-.stage{position:relative;flex:1 1 52%;min-height:220px;max-height:500px;overflow:hidden;border-radius:0 0 28px 28px;transition:flex-basis .3s}
+.stage{position:relative;flex:none;height:min(50%,440px);overflow:hidden;border-radius:0 0 28px 28px;transition:height .35s ease;background:#f6d9bd}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%}
-.bub{position:absolute;left:14px;right:14px;top:10px;background:#fff;border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.35;box-shadow:0 3px 0 rgba(0,0,0,.08);max-height:42%;overflow:hidden;transition:opacity .3s}
-.bub::after{content:'';position:absolute;bottom:-9px;left:58%;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub{position:relative;background:#fff;border-radius:18px;padding:11px 14px;font-size:15.5px;line-height:1.4;box-shadow:0 3px 0 var(--line);margin:4px 0 12px}
+.bub::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
 .bub[hidden]{display:none}
-.act{flex:none;padding:12px 14px 14px;max-height:58%;overflow-y:auto}
-.kb .stage{flex-basis:26%;min-height:150px}.kb .bub{display:none}.kb .act{max-height:none;flex:1}
+.act{flex:1;min-height:0;padding:12px 14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.speak .stage{height:32%}
+.kb .stage{height:22%}
 .card{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 3px 0 var(--line)}
 .card+.card{margin-top:10px}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:10px;background:var(--soft);color:var(--ink)}
@@ -255,7 +256,7 @@ function stageSVG(){
  const flags=Array.from({length:12},(_,i)=>{const x=i*40-10;return `<path d="M${x} 20 L${x+36} 20 L${x+18} 50Z" fill="${i%2?col:['#f8d68a','#a9dcc9','#f5b9c8','#bcd2f0'][i%4]}"/>`}).join('');
  const crowd=Array.from({length:10},(_,i)=>{const f=mkFace(1000+i*37+S.seedC),x=12+i*43+(i%2?6:0),y=i%2?372:384,fl=i%3===0;return `<g class="cp" style="--d:${i}"><g transform="translate(${x},${y}) scale(.62)"><use href="#cr${id}${i}"/></g>${fl?`<g transform="translate(${x+46},${y-6})"><path d="M0 0 L0 -40" stroke="#8a6a4a" stroke-width="3"/><path d="M0 -40 L24 -33 L0 -26Z" fill="${col}" stroke="#fff" stroke-width="2"/></g>`:''}</g>`}).join('');
  const crowdDefs=Array.from({length:10},(_,i)=>`<g id="cr${id}${i}"><use href="#crf${id}${i}" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><use href="#crf${id}${i}"/></g><g id="crf${id}${i}">${faceInner(mkFace(1000+i*37+S.seedC))}</g>`).join('');
- return `<svg viewBox="0 0 440 440" preserveAspectRatio="xMidYMax slice" id="stg" aria-label="Kürsüdeki lider">
+ return `<svg viewBox="0 50 440 390" preserveAspectRatio="xMidYMid slice" id="stg" aria-label="Kürsüdeki lider">
  <defs><radialGradient id="sp${id}" cx="50%" cy="35%" r="60%"><stop offset="0" stop-color="#fff7e8"/><stop offset="1" stop-color="#f6d9bd"/></radialGradient>
  <g id="b${id}">${parts.body}</g><g id="a${id}">${parts.arm}</g><g id="h${id}">${parts.hand}</g>
  <g id="k${id}"><rect x="-96" y="112" width="192" height="20" rx="7" fill="#b98559"/><path d="M-82 130 L82 130 L68 268 L-68 268Z" fill="#d6a477"/><circle cx="0" cy="196" r="32" fill="${col}"/></g>${crowdDefs}</defs>
@@ -459,11 +460,11 @@ function renderTop(){
 let hState='idle';
 function rHome(){
  const el=$('#home');
- el.innerHTML=`<div class="stage" id="stage">${stageSVG()}<div class="bub" id="bub" hidden></div></div><div class="act" id="act"></div>`;
+ el.classList.remove("speak","kb");el.innerHTML=`<div class="stage" id="stage">${stageSVG()}</div><div class="act"><div class="bub" id="bub" hidden></div><div id="act"></div></div>`;
  const a=S.active;
  if(S.elecDue&&!a){bubble(pick(['Bugün sandık günü. Ne olursa olsun, halkın kararı başımızın üstünde.','Oylar sayılıyor. Heyecanlıyım, saklamayacağım.']));$('#act').innerHTML=`<div class="card"><span class="tag urg">Seçim günü</span><h2>Sandıklar kapandı</h2><p class="note">${S.elections?S.elections+1+'. seçimin':'İlk seçimin'} sonuçları geliyor. Kürsünün başında bekliyorsun.</p><button class="btn" id="eb">Sonuçları izle</button></div>`;$('#eb').onclick=runElection;return}
  if(a&&a.stage==='speak'){
-  bubble(a.prompt+'…');
+  el.classList.add('speak');$('#stg').setAttribute('preserveAspectRatio','xMidYMin slice');
   $('#act').innerHTML=`<div class="card"><span class="tag ${a.urgent?'urg':''}">${esc(a.title)}</span><p style="margin:8px 0 0;font-size:15px">${esc(a.intro)}</p>${slot('danisman')?`<p class="note" style="margin-top:6px"><b style="color:var(--ink)">Danışmanın fısıldıyor:</b> ${esc(a.goal)}</p>`:''}
   <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea><div class="row2"><span id="wc">0 kelime</span><span>${a.cost?a.cost+' mn':''}</span></div>
   <button class="btn" id="say">Kürsüden söyle</button><button class="btn alt" id="later">Sonra devam et</button></div>`;
@@ -485,7 +486,7 @@ function stageMood(m){const s=$('#stg');if(!s)return;s.classList.remove('talk','
 async function speak(text){
  const a=S.active;if(!a||!text)return;
  if(a.cost&&S.kasa<a.cost){toast('Kasada yeterli para yok');return}
- document.activeElement&&document.activeElement.blur();$('#home').classList.remove('kb');
+ document.activeElement&&document.activeElement.blur();$('#home').classList.remove('kb','speak');
  a.text=text;stageMood('talk');sfx('tap');
  $('#act').innerHTML=`<div class="card" style="text-align:center"><div class="think"><i></i><i></i><i></i></div><p class="note" style="margin-top:8px">${esc(a.aud.charAt(0).toLocaleUpperCase('tr')+a.aud.slice(1))} dinliyor…</p></div>`;
  const words=text.split(/\s+/);let i=0;const iv=setInterval(()=>{const b=$('#bub');if(!b){clearInterval(iv);return}i+=2;b.hidden=false;b.textContent=words.slice(Math.max(0,i-26),i).join(' ');if(i>=words.length+2)clearInterval(iv)},170);
@@ -643,8 +644,8 @@ function start(){
  if(sv)$('#ct').onclick=()=>{S=sv;S.pending=S.pending||[];buildP();ac();if(S.music)music(true);shell()};
  $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();$('#pn').style.borderColor='var(--bad)';return}ac();newGame(n,ideo,col,l);S.pending=[];vib(20);shell()};
 }
-function fitVH(){const h=window.visualViewport?window.visualViewport.height:window.innerHeight;document.documentElement.style.setProperty('--vh',h+'px')}
-if(window.visualViewport)window.visualViewport.addEventListener('resize',fitVH);window.addEventListener('resize',fitVH);fitVH();
+function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height;a.style.bottom=kb>120?kb+'px':'0';a.style.top=kb>120?v.offsetTop+'px':'0'}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitVH);window.visualViewport.addEventListener('scroll',fitVH)}window.addEventListener('resize',fitVH);fitVH();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
 start();
 }
