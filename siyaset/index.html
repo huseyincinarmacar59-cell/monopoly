@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#fdf3e7">
 <title>Yeni Parti</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -149,6 +151,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}td{pad
 @keyframes shk{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .brw{transition:transform .4s}.happy .brw{transform:translateY(-4px)}.sad .brw{transform:translateY(3px) rotate(var(--r))}
 .start{position:absolute;inset:0;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:var(--bg);z-index:10}
+.logo{display:block;width:118px;height:118px;margin:4px 0 14px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.1));animation:up .5s cubic-bezier(.2,.9,.25,1)}
 .start h1{font:700 40px/1 'Fredoka',sans-serif;margin:8px 0 6px;color:#c0563f}
 .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .chips button{background:var(--card);border-radius:16px;padding:10px 12px;text-align:left;box-shadow:0 3px 0 var(--line);border:2px solid transparent}
@@ -628,7 +631,7 @@ function succession(){
 /* ---------- start ---------- */
 function start(){
  const sv=load();let ideo=0,col=COLS[0];
- $('#app').innerHTML=`<div class="start"><span class="tag">Ardena Cumhuriyeti</span><h1>Kürsü senin</h1><p class="note" style="font-size:16px">Gri saçlı, tecrübeli bir siyasetçisin. Yeni partini kur, kürsüye çık, kendi sözlerinle halkı ikna et. Zaman yok, acele yok. Hikaye sen konuştukça ilerler.</p>
+ $('#app').innerHTML=`<div class="start"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><defs><g id="lgS"><rect x="8" y="8" width="104" height="104" rx="30" fill="#fde3cf"/></g><g id="lgK"><rect x="30" y="70" width="60" height="9" rx="4" fill="#b98559"/><path d="M35 78 L85 78 L80 108 L40 108Z" fill="#d6a477"/><circle cx="60" cy="92" r="9" fill="var(--acc)"/></g><g id="lgH"><rect x="51" y="58" width="18" height="14" fill="#4d5a7c"/><path d="M36 76 C36 62 46 56 60 56 C74 56 84 62 84 76Z" fill="#4d5a7c"/><ellipse cx="60" cy="42" rx="15" ry="17" fill="#eebf98"/><path d="M44 46 C41 30 50 25 54 27 C49 32 48 38 48 47Z M76 46 C79 30 70 25 66 27 C71 32 72 38 72 47Z" fill="#dcdce2"/></g></defs><use href="#lgS" stroke="#fff" stroke-width="8"/><use href="#lgS"/><path d="M16 26 Q60 40 104 26" stroke="#c99a6e" stroke-width="2" fill="none"/><path d="M24 29 L34 31 L28 41Z" fill="var(--acc)"/><path d="M42 33 L52 34 L47 44Z" fill="#f8d68a"/><path d="M68 34 L78 33 L73 44Z" fill="#a9dcc9"/><path d="M86 31 L96 29 L92 41Z" fill="var(--acc)"/><use href="#lgH" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><use href="#lgH"/><circle cx="55" cy="41.5" r="1.6" fill="#3b3347"/><circle cx="65" cy="41.5" r="1.6" fill="#3b3347"/><rect x="51" y="38" width="8" height="7" rx="3" fill="none" stroke="#3b3347" stroke-width="1.6"/><rect x="61" y="38" width="8" height="7" rx="3" fill="none" stroke="#3b3347" stroke-width="1.6"/><path d="M53 50 C57 47 63 47 67 50 C63 53 57 53 53 50Z" fill="#c9c9d1"/><use href="#lgK" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><use href="#lgK"/><path d="M68 70 L72 56" stroke="#5b5560" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="72.5" cy="54" rx="3" ry="4" fill="#5b5560"/></svg><span class="tag">Ardena Cumhuriyeti</span><h1>Kürsü senin</h1><p class="note" style="font-size:16px">Gri saçlı, tecrübeli bir siyasetçisin. Yeni partini kur, kürsüye çık, kendi sözlerinle halkı ikna et. Zaman yok, acele yok. Hikaye sen konuştukça ilerler.</p>
  ${sv?`<button class="btn" id="ct">${esc(sv.party.name)} ile devam et</button><p class="note" style="text-align:center">Gün ${sv.day} · ${esc(sv.leader.n)}</p>`:''}
  <label class="f" for="pn">Partinin adı</label><input class="in" id="pn" maxlength="28" placeholder="Örnek: Halkın Sesi Partisi" autocomplete="off">
  <label class="f" for="ln">Senin adın (genel başkan)</label><input class="in" id="ln" maxlength="24" value="${esc(nm())}" autocomplete="off">
