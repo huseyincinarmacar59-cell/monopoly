@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="tc" content="#f2f2f7">
+<title>Yeni Parti</title>
+<link rel="apple-touch-icon" href="../icon2.png">
+<link rel="icon" type="image/png" href="../icon2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, premium, Apple-like; the stage is the only drama
+   IDEA: an Apple Arcade title: a lit stage at dusk inside a native iOS shell
+   PICTURE: velvet curtains, a spotlight with drifting dust, grey-haired leader at a wooden lectern, backlit crowd
+   COLOUR and TYPE: iOS grouped greys and white, deep plum stage, party colour as the single accent; SF system font, Newsreader for the paper
+   LAYOUT: full-bleed stage with HUD, one bubble, one button; large-title grouped lists elsewhere; iOS tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));
+--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));--acc:#ef6f61;--ok:#34c759;--bad:#ff3b30;--warn:#ff9500;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,"Helvetica Neue",Arial,sans-serif;
+--spring:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 17px/1.35 var(--f);letter-spacing:-.01em;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+#app{position:fixed;left:0;right:0;top:0;bottom:0;max-width:500px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.screens{position:relative;flex:1;min-height:0}
+.scr{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 10px) max(16px,env(safe-area-inset-right)) calc(max(var(--sb),12px) + 96px) max(16px,env(safe-area-inset-left))}
+.scr[hidden]{display:none!important}
+.scr.enter{animation:scrIn .35s var(--spring)}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lt{font:700 34px/1.12 var(--f);letter-spacing:.01em;margin:6px 4px 2px}
+.ls{color:var(--mute);font-size:15px;margin:0 4px 18px}
+.sh{font:600 20px/1.2 var(--f);margin:22px 4px 8px}
+.ft{color:var(--mute);font-size:13px;margin:-14px 16px 22px;line-height:1.35}
+/* grouped list */
+.grp{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.row{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;min-height:52px;text-align:left}
+.row+.row::before{content:'';position:absolute;top:0;right:0;left:var(--inset,16px);height:.5px;background:var(--sep)}
+.row.ic{--inset:64px}.row.av{--inset:76px}
+button.row:active{background:var(--fill)}
+.row .t{flex:1;overflow:hidden}
+.row .t b{display:block;font-weight:600;font-size:17px;line-height:1.25}
+.row .t span{display:block;color:var(--mute);font-size:14.5px;line-height:1.3;margin-top:2px}
+.row .r{flex:none;color:var(--mute);font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chev{width:8px;height:13px;flex:none;opacity:.35}
+.tile{flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.tile svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avt{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden}
+.avt.l{width:60px;height:60px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--fill);color:var(--ink);margin-top:5px}
+.pill.urg{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.blue{color:var(--acc);font-weight:500}
+.red{color:var(--bad)}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--acc);color:#fff;font:600 17px var(--f);transition:transform .2s var(--spring),opacity .2s}
+.btn:active:not(:disabled){transform:scale(.97);opacity:.85}
+.btn:disabled{opacity:.5}
+.btn.sec{background:var(--fill);color:var(--acc)}
+.btn.plain{background:none;color:var(--acc);min-height:44px}
+.btn+.btn{margin-top:10px}
+/* home */
+#home{padding:0;overflow:hidden}
+.stage{position:absolute;inset:0;background:#2a1f3d;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:12px;right:12px;top:calc(var(--st) + 6px);z-index:2;display:flex;flex-direction:column;gap:8px}
+.hchip{display:flex;align-items:center;gap:10px;background:light-dark(rgba(255,255,255,.96),rgba(28,28,30,.96));border-radius:16px;padding:8px 12px 8px 8px;box-shadow:0 8px 24px rgba(10,5,20,.25)}
+.badge{flex:none;min-width:36px;height:36px;padding:0 7px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 14px var(--f);letter-spacing:0}
+.hchip .t{flex:1;overflow:hidden}
+.hchip .t b{display:block;font-weight:600;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .t span{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:light-dark(rgba(255,255,255,.96),rgba(28,28,30,.96));border-radius:16px;box-shadow:0 8px 24px rgba(10,5,20,.25);padding:8px 0}
+.stats div{padding:0 12px}.stats div+div{border-left:.5px solid var(--sep)}
+.stats small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.stats b{display:block;font:700 19px/1.2 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats .low b{color:var(--bad)}
+.stats b.up{color:#34c759}.stats b.down{color:#ff3b30}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.cf i{position:absolute;top:-20px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+.hbot{position:absolute;left:14px;right:14px;bottom:calc(max(calc(var(--sb) - 8px),12px) + 78px);z-index:2}
+.bub{position:relative;background:light-dark(#fff,#1c1c1e);border-radius:20px;padding:13px 16px;font-size:17px;line-height:1.38;box-shadow:0 10px 30px rgba(10,5,20,.35);margin-bottom:12px;max-height:150px;overflow:hidden;animation:bubIn .4s var(--spring)}
+.bub::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:light-dark(#fff,#1c1c1e);border-top:0}
+@keyframes bubIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.hbot .btn{box-shadow:0 10px 30px rgba(10,5,20,.35)}
+/* scene animation */
+.ldr{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-2px) scaleY(1.006)}}
+.eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 5.5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.cone{animation:flick 7s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:1}40%{opacity:.86}60%{opacity:.95}}
+.dust circle{animation:dust var(--t) linear infinite;animation-delay:var(--dl)}
+@keyframes dust{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}85%{opacity:.6}100%{transform:translate(var(--dx),-170px);opacity:0}}
+.arm{transform-box:fill-box;transform-origin:88% 6%;transition:transform .5s var(--spring)}
+.talk .arm{animation:gest 1.15s ease-in-out infinite alternate}
+@keyframes gest{from{transform:rotate(0)}to{transform:rotate(40deg)}}
+.mo{display:none}.talk .mo{display:inline;animation:mouth .26s steps(2) infinite}.talk .mc{display:none}
+@keyframes mouth{50%{opacity:0}}
+.cp{transform-box:fill-box;transform-origin:50% 100%}
+.cheer .cp{animation:hop .5s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-.09s)}
+@keyframes hop{to{transform:translateY(-16px)}}
+.boo .cp{animation:shk .28s linear infinite;animation-delay:calc(var(--d)*-.05s)}
+@keyframes shk{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.brw{transition:transform .5s var(--spring)}.happy .brw{transform:translateY(-5px)}.sad .brw{transform:translateY(3px) rotate(var(--r))}
+.px1,.px2,.px3{transition:transform .6s var(--spring)}
+/* sheet */
+.ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .35s}
+.ov.on{background:rgba(0,0,0,.4)}
+.ov[hidden]{display:none}
+.sheet{position:relative;width:min(500px,100%);max-height:calc(100% - var(--st) - 12px);overflow-y:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:22px 16px calc(var(--sb) + 18px);transform:translateY(100%);transition:transform .45s var(--spring)}
+.ov.on .sheet{transform:none}
+.sheet::before{content:'';position:absolute;top:6px;left:50%;margin-left:-18px;width:36px;height:5px;border-radius:3px;background:var(--sep)}
+.sheet.full{height:calc(100% - var(--st) - 12px)}
+.dots{display:flex;gap:7px;justify-content:center;margin:6px 0 18px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sep)}.dots i.on{background:var(--acc);width:20px;border-radius:4px}
+.shx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;z-index:2}.shx svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2.6;stroke-linecap:round}
+.sht{font:700 22px/1.2 var(--f);margin:8px 0 6px;text-wrap:balance}
+.shp{color:var(--ink);font-size:16px;margin:0 0 12px;line-height:1.4}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px;font-size:15px;color:var(--mute);margin-bottom:12px}
+.hint svg{flex:none;width:20px;height:20px;margin-top:1px}
+.hint b{color:var(--ink);font-weight:600}
+textarea{display:block;width:100%;min-height:150px;resize:none;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:400 17px/1.45 var(--f);padding:14px;-webkit-user-select:text;user-select:text}
+textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.cnt{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:8px 4px 14px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.hero .tile{width:64px;height:64px;border-radius:16px}.hero .tile svg{width:34px;height:34px}
+.hero .avt{width:72px;height:72px}
+.ring{display:flex;align-items:center;gap:16px;margin:6px 0 14px}
+.ring svg{flex:none;width:84px;height:84px}
+.ring b{display:block;font:700 22px/1.2 var(--f)}
+.ring span{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chips span{font-size:14px;font-weight:600;padding:6px 11px;border-radius:9px;background:var(--fill)}
+.chips .p{background:color-mix(in srgb,var(--ok) 18%,transparent);color:light-dark(#1d7a3a,#30d158)}
+.chips .n{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+/* paper */
+.paper{background:light-dark(#fffdf8,#1c1c1e);border-radius:12px;padding:18px 18px 20px;margin-bottom:14px}
+.mast{text-align:center;border-bottom:1px solid var(--sep);padding-bottom:10px}
+.mast b{display:block;font:700 30px/1 'Newsreader',Georgia,serif;letter-spacing:0}
+.mast span{display:block;color:var(--mute);font-size:12.5px;margin-top:6px}
+.hl{font:700 28px/1.1 'Newsreader',Georgia,serif;letter-spacing:0;margin:14px 0 10px;text-wrap:balance}
+.lede{display:flex;gap:12px;align-items:flex-start}
+.quote{font:500 17px/1.4 'Newsreader',Georgia,serif;font-style:italic;color:var(--ink)}
+.lede p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.rule{height:1px;background:var(--sep);margin:14px 0}
+.colm{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.colm b{display:block;font-weight:600;margin-bottom:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;font-size:14px}
+.two h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.two p{margin:0 0 6px;line-height:1.35}
+.bar{display:grid;grid-template-columns:36px minmax(0,1fr) 30px;gap:6px;align-items:center;font-size:12.5px;font-weight:600;margin:5px 0}
+.bar i{display:block;height:8px;border-radius:4px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pager{display:flex;justify-content:space-between;align-items:center}
+.pager button{min-height:44px;padding:0 6px;color:var(--acc);font-size:17px}
+.pager button:disabled{color:var(--mute);opacity:.5}
+.pager span{color:var(--mute);font-size:15px}
+/* settings */
+.sw{flex:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;transition:background .25s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .3s var(--spring)}
+.sw.on{background:var(--ok)}.sw.on::after{transform:translateX(20px)}
+.in{flex:1;width:100%;height:44px;border:0;background:none;color:var(--ink);font:400 17px var(--f);padding:0;-webkit-user-select:text;user-select:text;text-align:right}
+.in:focus{outline:0}
+.in.l{text-align:left}
+
+.avt svg{display:block;width:100%;height:100%}
+.lcard{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:22px}
+.lpor{position:relative;height:250px;background:#241a35}
+.lpor svg{position:absolute;inset:0;width:100%;height:100%}
+.lname{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;background:linear-gradient(transparent,rgba(20,12,30,.85));color:#fff}
+.lname b{display:block;font:700 22px/1.2 var(--f)}.lname span{font-size:14px;opacity:.85}
+.lstat{padding:12px 16px 14px}
+.mt{display:grid;grid-template-columns:86px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14.5px;margin:6px 0}
+.mt i{display:block;height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.mt i s{display:block;height:100%;border-radius:4px;transition:width .6s var(--spring)}
+.mt b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mood{display:flex!important;align-items:center;gap:6px;font-weight:600;font-size:13px!important}
+.mood i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.cand{display:block;width:100%;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px;text-align:left}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.cand p{margin:10px 0 8px;font-size:15px;color:var(--mute)}
+.cand:active{transform:scale(.99)}
+/* tab bar */
+.tabs{position:absolute;left:14px;right:14px;bottom:max(calc(var(--sb) - 8px),12px);z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:64px;padding:6px;border-radius:32px;max-width:520px;margin:0 auto;
+ background:light-dark(rgba(255,255,255,.58),rgba(40,40,44,.55));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:.5px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));
+ box-shadow:0 12px 32px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),inset 0 -1px 0 rgba(0,0,0,.04)}
+.tabs::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%);pointer-events:none}
+.lens{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);border-radius:26px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));box-shadow:0 2px 10px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.8);transform:translateX(calc(var(--i,2)*100%));transition:transform .5s var(--spring)}
+.kb .tabs{display:none}
+.tabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;letter-spacing:0;color:light-dark(#3c3c43,#c7c7cc);transition:color .25s}
+.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
+.tabs button.on{color:var(--acc)}
+.tabs button.on svg{stroke-width:2.2;transform:scale(1.06)}
+.tabs button:active svg{transform:scale(.86)}
+.tabs .dot::after{content:'';position:absolute;top:4px;left:50%;margin-left:7px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+/* election */
+.erow{display:grid;grid-template-columns:100px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px;padding:10px 16px;animation:scrIn .4s var(--spring)}
+.erow+.erow{border-top:.5px solid var(--sep)}
+.erow b{text-align:right;font-weight:600}
+.stk{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill)}.stk i{display:block;height:100%}
+.hemi{position:relative;height:150px;margin:6px 0 10px}.hemi svg{position:absolute;inset:0;width:100%;height:100%}
+.swt,.row .t .swt{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 8px 0 0;vertical-align:0}
+/* top edge blur under the status bar (only when content runs under it) */
+.topfade{position:fixed;left:0;right:0;top:0;height:calc(var(--st) * 1.3);z-index:25;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);background:light-dark(rgba(242,242,247,.35),rgba(0,0,0,.3))}
+@media (display-mode: standalone){html{height:100lvh}body{height:100lvh}#app{bottom:auto;height:100lvh}.ov{bottom:auto;height:100lvh}}
+/* toast */
+#toast{position:fixed;left:50%;top:calc(var(--st) + 10px);transform:translate(-50%,-30px);background:light-dark(rgba(255,255,255,.98),rgba(44,44,46,.98));color:var(--ink);padding:11px 18px;border-radius:22px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transition:transform .45s var(--spring),opacity .3s;pointer-events:none;z-index:50;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* start */
+.start{position:absolute;inset:0;overflow-y:auto;background:var(--bg);z-index:10}
+.shero{position:relative;height:min(52vh,470px);overflow:hidden;background:#2a1f3d}
+.shero svg{position:absolute;inset:0;width:100%;height:100%}
+.shero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg))}
+.sbody{position:relative;margin-top:-56px;padding:0 16px calc(var(--sb) + 28px);z-index:1}
+.sbody h1{font:800 36px/1.08 var(--f);letter-spacing:-.01em;margin:0 4px 6px}
+.sbody .ls{margin-bottom:20px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px}
+.seg button{background:var(--fill);border-radius:10px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+.seg button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.seg b{display:block;font-weight:600;font-size:16px}.seg span{display:block;color:var(--mute);font-size:13px}
+.colr{display:flex;gap:14px;padding:12px 16px}
+.colr button{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 0 var(--card);transition:box-shadow .2s}
+.colr button.on{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--ink)}
+@media (orientation:landscape) and (max-height:600px){
+ #app{max-width:none}
+ .scr{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+ .scr:not(#home)>*{max-width:680px;margin-left:auto;margin-right:auto}
+ .lt,.ls,.sh{max-width:680px;margin-left:auto!important;margin-right:auto!important}
+ .hud{left:max(14px,env(safe-area-inset-left));right:auto;width:340px;top:10px;gap:6px}
+ .hchip{padding:6px 10px 6px 6px}.badge{min-width:32px;height:32px}
+ .stats{padding:6px 0}.stats b{font-size:17px}
+ .hbot{left:auto;right:max(14px,env(safe-area-inset-right));width:380px;bottom:calc(max(calc(var(--sb) - 8px),10px) + 74px)}
+ .bub{max-height:96px;font-size:16px;padding:10px 14px}
+ .tabs{height:58px;bottom:max(calc(var(--sb) - 10px),8px)}
+ .sheet{width:min(560px,100%)}
+ .shero{height:60vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" class="ov" hidden></div>
+<div id="toast"></div>
+<div class="topfade" aria-hidden="true"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=Math.random,rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const KEY='kursu_v2';
+
+/* ---------- data ---------- */
+const IDEO=[{n:'Emek',d:'Sendika, ücret, sosyal devlet'},{n:'Muhafazakâr',d:'Gelenek, aile, düzen'},{n:'Liberal',d:'Piyasa, özgürlük, girişim'},{n:'Yeşil',d:'Çevre, iklim, yerel yaşam'}];
+const COLS=['#ef6f61','#3fb39a','#8f7ce0','#f08cb8'];
+const RIV=[{n:'Yarın Hareketi',a:'YH',col:'#5b9ee6',ideo:2,ld:'Nevzat Ilgaz'},{n:'Toprak ve Düzen Partisi',a:'TDP',col:'#d9a93c',ideo:1,ld:'Hülya Bozdağ'},{n:'Kent Sosyal Parti',a:'KSP',col:'#b0628f',ideo:0,ld:'Orhan Tezcan'}];
+const REG=[
+{n:'Kuzey Kıyı',loc:'Kuzey Kıyı’da',w:.14,aff:[1,.9,1.2,1.3],iss:['balıkçılar mazot fiyatından şikâyetçi','sahil yolu yıllardır bitmedi','gençler iş bulamayıp göçüyor']},
+{n:'Batı Ovası',loc:'Batı Ovası’nda',w:.18,aff:[.9,1.2,1.1,.8],iss:['çiftçi ürününü maliyetine satamıyor','sulama kanalı hâlâ yok','fabrika kapanınca yüzlerce kişi işsiz kaldı']},
+{n:'Başkent',loc:'Başkent’te',w:.20,aff:[1.1,.9,1.3,1.1],iss:['kiralar maaşları geçti','trafik çekilmez halde','öğrenciler yurt bulamıyor']},
+{n:'Orta Yayla',loc:'Orta Yayla’da',w:.14,aff:[.8,1.4,.9,.7],iss:['köylerde doktor yok','hayvancılık bitme noktasında','yollar kışın kapanıyor']},
+{n:'Doğu Dağları',loc:'Doğu Dağları’nda',w:.09,aff:[1,1.2,.7,.8],iss:['köy okulları kapatıldı','kış yolları bakımsız','yatırım hep başka bölgelere gidiyor']},
+{n:'Sınır Boyu',loc:'Sınır Boyu’nda',w:.09,aff:[1.2,1.1,.7,.6],iss:['gümrük kapısı kapalı, esnaf zor durumda','üniversite sözü tutulmadı','işsizlik ülke ortalamasının iki katı']},
+{n:'Güney Körfez',loc:'Güney Körfez’de',w:.16,aff:[1.3,.9,1.1,1],iss:['körfez kirliliği turizmi vuruyor','tersane işçileri maaş alamıyor','sezonluk işçiler kışın işsiz']}];
+const PAPERS=['Ardena Postası','Sabah Kurye','Meydan Gazetesi','Kıyı Haber'];
+const FN=['Selim','Nevin','Kadir','Ayten','Murat','Filiz','Orhan','Sevgi','Cem','Leyla','Tuncay','Derya','Halil','Gönül','Erkan','Melek','Levent','Pınar','Sinan','Esra','Oya','Barış','Nurten','Ufuk'];
+const SN=['Aksoylu','Karaduman','Tezer','Ergüven','Özkara','Kuyucu','Alpagut','Erenler','Tanyeri','Gökbel','Yazgan','Durukan','Emirli','Sönmezer','Taşkıran','Akdoğan'];
+const nm=()=>pick(FN)+' '+pick(SN);
+const TRAITS=['Karizmatik','Sadık','Hırslı','Riskli','Çalışkan'];
+const SLOTS={danisman:{n:'Danışman',d:'Tecrübesi kadar konuşma puanı ekler, ipucu verir'},sozcu:{n:'Sözcü',d:'Karizması kadar basın işlerinde puan ekler'},teskilat:{n:'Teşkilatçı',d:'Tecrübesi kadar miting puanı ekler, birliği korur'}};
+const SCANDALS=[
+ {t:'İl başkanının lüks tatil fotoğrafları',d:'Partinin il başkanı, kriz günlerinde yatta çekilmiş fotoğraflarla gündemde.'},
+ {t:'Sözcünün canlı yayın çıkışı',d:'Parti sözcüsü canlı yayında bir yorumcuya bağırdı. Görüntüler milyonlarca kez izlendi.'},
+ {t:'Belediye ihalesi iddiası',d:'Partili bir belediye başkanının ihaleyi yakınına verdiği iddia ediliyor.'},
+ {t:'Yıllar önceki bir paylaşım',d:'Gençlik kolları başkanının eski ve kırıcı paylaşımları ortaya çıktı.'},
+ {t:'Unutulan bir vaat',d:'Geçen yıl verdiğin bir sözün hiç tutulmadığı haberleri yayıldı.'}];
+const QUESTIONS=['Ekonomi kötüye giderken sizin somut planınız ne?','Partinizde ciddi bir bölünme olduğu konuşuluyor. Doğru mu?','Gençler neden size oy versin?','Rakipleriniz sizi “dünün siyasetçisi” olarak tanımlıyor. Ne diyorsunuz?','İktidara gelirseniz ilk yüz günde ne yapacaksınız?','Vergiler artacak mı, azalacak mı? Net cevap istiyoruz.'];
+const ATTACKS=['“Bu parti sadece konuşuyor, icraat yok.”','“Onların lideri dünün siyasetçisi, yorgun ve eskimiş.”','“Vaatleri hesapsız, kasaları boş.”','“Meydanlarda bağırmak siyaset değildir.”'];
+const CRISES=[{t:'Sel felaketi',d:'saatlerce süren yağış evleri su altında bıraktı'},{t:'Deprem',d:'gece yarısı yaşanan depremde köyler zarar gördü'},{t:'Orman yangını',d:'yangın ormanları ve köyleri sarmış durumda'}];
+
+let S=null,P=[],curIssue=0,sampleFn=null,aCtx=null,musicNodes=null;
+{let tries=0;const hook=()=>{try{if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sampleFn=s||null;if(S&&S.tab==='ayar')rAyar()}).catch(()=>{});return}}catch(e){}if(++tries<40)setTimeout(hook,250)};hook()}
+
+/* ---------- faces ---------- */
+let uidN=0;
+const PRNG=seed=>{let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}};
+const SK=['#f6d2b4','#eebf98','#d9a07a','#b97d58','#8d5a3c'],HC=['#3b2c2a','#6b4630','#a8743f','#d9d9de','#e8c26a','#2a2a33'],SH=['#7aa7d9','#e98a7e','#8fcf9f','#c7a4e8','#f2c46a','#6fc2c9','#f39bb6'];
+function mkFace(seed){const r=PRNG(seed);const f={sk:SK[Math.floor(r()*5)],hc:HC[Math.floor(r()*6)],hs:Math.floor(r()*4),gl:r()<.3,br:r()<.25,sh:SH[Math.floor(r()*7)]};if(f.hs===2)f.br=false;return f}
+function faceInner(f){
+ let back='',hair='';
+ if(f.hs===2)back=`<path d="M24 46 C22 20 78 20 76 46 L80 84 L20 84Z" fill="${f.hc}"/>`;
+ if(f.hs===0)hair=`<path d="M27 42 C26 18 74 18 73 42 C66 30 34 30 27 42Z" fill="${f.hc}"/>`;
+ if(f.hs===1)hair=`<path d="M27 46 C24 30 30 26 34 28 C31 34 31 40 31 48Z M73 46 C76 30 70 26 66 28 C69 34 69 40 69 48Z" fill="${f.hc}"/>`;
+ if(f.hs===2)hair=`<path d="M27 40 C28 20 72 20 73 40 C62 28 40 26 27 40Z" fill="${f.hc}"/>`;
+ if(f.hs===3)hair=`<circle cx="50" cy="18" r="9" fill="${f.hc}"/><path d="M27 42 C26 20 74 20 73 42 C66 30 34 30 27 42Z" fill="${f.hc}"/>`;
+ return `${back}<path d="M12 100 C14 78 32 70 50 70 C68 70 86 78 88 100Z" fill="${f.sh}"/><rect x="43" y="58" width="14" height="16" fill="${f.sk}"/><circle cx="28" cy="46" r="5" fill="${f.sk}"/><circle cx="72" cy="46" r="5" fill="${f.sk}"/><ellipse cx="50" cy="44" rx="22" ry="24" fill="${f.sk}"/>${hair}
+ <circle cx="42" cy="45" r="2.6" fill="#3b3347" stroke="none"/><circle cx="58" cy="45" r="2.6" fill="#3b3347" stroke="none"/>
+ <path d="M37 38 L46 37 M54 37 L63 38" stroke="${f.hs===1?'#b9b9c2':f.hc}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+ ${f.gl?'<circle cx="42" cy="45" r="6.5" fill="none" stroke="#3b3347" stroke-width="2"/><circle cx="58" cy="45" r="6.5" fill="none" stroke="#3b3347" stroke-width="2"/><path d="M48.5 45 L51.5 45" stroke="#3b3347" stroke-width="2"/>':''}
+ ${f.br?`<path d="M34 52 C36 70 64 70 66 52 C60 60 40 60 34 52Z" fill="${f.hc}"/>`:''}
+ <path d="M43 56 Q50 61 57 56" stroke="#8a4b45" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <ellipse cx="36" cy="52" rx="3.5" ry="2" fill="#f19c8f" opacity=".45" stroke="none"/><ellipse cx="64" cy="52" rx="3.5" ry="2" fill="#f19c8f" opacity=".45" stroke="none"/>`;
+}
+function faceSVG(f,cls){const id='f'+(uidN++);return `<svg viewBox="-6 -4 112 108" class="${cls||''}" aria-hidden="true" style="filter:drop-shadow(0 3px 0 rgba(0,0,0,.1))"><defs><g id="${id}">${faceInner(f)}</g><clipPath id="c${id}"><rect x="-6" y="-4" width="112" height="104"/></clipPath></defs><g clip-path="url(#c${id})"><use href="#${id}" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><use href="#${id}"/></g></svg>`}
+const JOBIC={miting:'<path d="M20 70 L80 70 L72 96 L28 96Z" fill="#d6a477"/><rect x="14" y="62" width="72" height="10" rx="4" fill="#b98559"/><circle cx="50" cy="83" r="7" fill="var(--acc)"/><path d="M58 62 L62 30" stroke="#555" stroke-width="3"/><ellipse cx="62" cy="27" rx="6" ry="8" fill="#666"/>',
+ paper:'<rect x="18" y="20" width="64" height="72" rx="6" fill="#fff6e6"/><rect x="26" y="30" width="48" height="10" rx="3" fill="#e08a6e"/><rect x="26" y="46" width="22" height="20" rx="3" fill="#f2c46a"/><path d="M54 48h20M54 56h20M54 64h14M26 74h48M26 82h36" stroke="#b9a58c" stroke-width="4" stroke-linecap="round"/>',
+ coin:'<ellipse cx="50" cy="74" rx="28" ry="10" fill="#e5a83a"/><rect x="22" y="56" width="56" height="18" fill="#f2c46a"/><ellipse cx="50" cy="56" rx="28" ry="10" fill="#f8d68a"/><ellipse cx="50" cy="44" rx="28" ry="10" fill="#f2c46a"/><ellipse cx="50" cy="40" rx="28" ry="10" fill="#f8d68a"/>',
+ storm:'<path d="M28 58 C14 58 14 36 30 38 C32 22 56 20 60 34 C76 30 84 50 70 58Z" fill="#9fb3cc"/><path d="M48 60 L40 78 L50 78 L44 94" stroke="#f2c46a" stroke-width="5" fill="none" stroke-linejoin="round"/>',
+ hand:'<path d="M20 60 C30 46 44 48 50 54 C56 48 70 46 80 60 L66 74 C58 68 54 70 50 74 C46 70 42 68 34 74Z" fill="#f6d2b4"/><path d="M14 58 L26 50 L38 74 L26 80Z M86 58 L74 50 L62 74 L74 80Z" fill="#7aa7d9"/>',
+ ribbon:'<rect x="16" y="40" width="68" height="40" rx="6" fill="#8fcf9f"/><path d="M10 60 L90 60" stroke="#ef6f61" stroke-width="6"/><circle cx="50" cy="60" r="10" fill="#ef6f61"/><path d="M44 66 L38 84 M56 66 L62 84" stroke="#ef6f61" stroke-width="5"/>'};
+function icSVG(k){const id='i'+(uidN++);return `<svg viewBox="0 0 100 100" aria-hidden="true" style="filter:drop-shadow(0 3px 0 rgba(0,0,0,.1))"><defs><g id="${id}">${JOBIC[k]}</g></defs><use href="#${id}" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><use href="#${id}"/></svg>`}
+
+/* ---------- helpers ---------- */
+function buildP(){P=[{n:S.party.name,a:S.party.abbr,col:S.party.color,ideo:S.party.ideo},...RIV,{n:'Kararsız',a:'Kararsız',col:'#d8ccbc'}]}
+const nat=i=>REG.reduce((s,r,k)=>s+r.w*S.regs[k][i],0);
+const inPow=()=>S.gov>0;
+function addShare(k,i,d){const sh=S.regs[k],cur=sh[i],nv=clamp(cur+d,.004,.9),dl=nv-cur,o=1-cur;if(o<=0)return;for(let j=0;j<5;j++)if(j!==i)sh[j]=Math.max(.001,sh[j]-dl*sh[j]/o);sh[i]=nv;const t=sh.reduce((a,b)=>a+b);for(let j=0;j<5;j++)sh[j]/=t}
+const sup=x=>{for(let k=0;k<7;k++)addShare(k,0,x/100)};
+const regS=(k,x)=>addShare(k,0,x/100);
+const rv=(i,x)=>{for(let k=0;k<7;k++)addShare(k,i,x/100)};
+const kas=x=>{S.kasa=Math.round(S.kasa+x)};
+const bir=x=>{S.birlik=clamp(Math.round(S.birlik+x),0,100)};
+const slot=s=>S.cadres.find(c=>c.slot===s);
+const cad=id=>S.cadres.find(c=>c.id===id);
+const BIOS=['Eski bir lise öğretmeni; mahallede herkes onu tanır.','Sendikacılıktan gelme, sert ama dürüst.','Genç bir avukat; dava dosyalarını ezbere bilir.','Yıllarca belediyede çalıştı, bürokrasiyi iyi bilir.','Gazetecilikten siyasete geçti, kalemi kuvvetli.','Çiftçi ailesinden; köylerde sözü dinlenir.','Esnaf odası başkanlığı yaptı, çarşının nabzını tutar.','Ekonomist; rakamlarla konuşmayı sever.','Sosyal medyada çok takipçisi var, gençler sever.','Emekli bir doktor; sakin ve güven veren biri.'];
+const SPECS=['Basın','Saha','Ekonomi','Hukuk','Gençlik','Kırsal','Esnaf','Sağlık'];
+function genCad(){const t=pick(TRAITS),c={id:S.cid++,n:nm(),face:mkFace(ri(1,99999)),trait:t,slot:null,age:ri(28,62),bio:pick(BIOS),spec:pick(SPECS),kar:t==='Karizmatik'?5:ri(1,4),exp:t==='Çalışkan'?ri(4,5):ri(1,5),sad:t==='Sadık'?ri(85,95):ri(45,80),risk:t==='Riskli'?5:ri(1,3),rank:0,hist:[]};c.sal=Math.round((1+c.kar*.35+c.exp*.3)*10)/10;c.hist.push({d:S.day,t:'Partiye katıldı'});return c}
+function ensureCad(c){if(c.kar==null){c.bio=c.bio||pick(BIOS);c.spec=c.spec||pick(SPECS);c.kar=c.trait==='Karizmatik'?5:ri(1,4);c.exp=ri(1,5);c.sad=c.trait==='Sadık'?90:ri(50,80);c.risk=c.trait==='Riskli'?5:ri(1,3);c.rank=0;c.hist=[{d:S.day,t:'Partiye katıldı'}];c.sal=Math.round((1+c.kar*.35+c.exp*.3)*10)/10}return c}
+function ensureLeader(){const L=S.leader;if(L.kar==null){L.kar=55;L.tec=45;L.bag=50;L.speeches=0}}
+const mood=c=>c.sad>=70?['Memnun','#34c759']:c.sad>=45?['Kararsız','#ff9f0a']:['Kırgın','#ff3b30'];
+const slotBonus=k=>{const c=slot(k);if(!c)return 0;return k==='sozcu'?2+c.kar*1.4:2+c.exp*1.4};
+const hist=(c,t)=>{c.hist=c.hist||[];c.hist.unshift({d:S.day,t});if(c.hist.length>12)c.hist.pop()};
+const salSum=()=>S.cadres.reduce((a,c)=>a+(c.sal||1),0);
+let tT=0;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+const toElec=()=>S.nextElec-S.day;
+const lFace=()=>S.leader.age>=55?Object.assign({},S.leader.face,{hc:'#dcdce2',hs:1,gl:true,br:false}):S.leader.face;
+
+/* ---------- sound ---------- */
+function ac(){if(!aCtx){try{aCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(aCtx&&aCtx.state==='suspended')aCtx.resume();return aCtx}
+function noise(dur,f,q,g){const c=ac();if(!c)return;const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/c.sampleRate;d[i]=(R()*2-1)*(.5+.5*Math.sin(t*90+R()))}const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const gn=c.createGain();gn.gain.setValueAtTime(0,c.currentTime);gn.gain.linearRampToValueAtTime(g,c.currentTime+.15);gn.gain.linearRampToValueAtTime(0,c.currentTime+dur);s.connect(fl).connect(gn).connect(c.destination);s.start()}
+function tone(fr,dur,type,g,slide){const c=ac();if(!c)return;const o=c.createOscillator(),gn=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,c.currentTime);if(slide)o.frequency.linearRampToValueAtTime(slide,c.currentTime+dur);gn.gain.setValueAtTime(g||.08,c.currentTime);gn.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(gn).connect(c.destination);o.start();o.stop(c.currentTime+dur)}
+function sfx(k){if(!S||!S.sfx)return;try{if(k==='tap')tone(660,.08,'sine',.05);if(k==='cheer'){noise(1.8,2200,.6,.22);setTimeout(()=>noise(1.2,1600,.5,.15),300)}if(k==='meh')noise(.8,700,1,.08);if(k==='boo'){tone(180,1.1,'sawtooth',.05,140);noise(1,400,1,.1)}if(k==='paper')noise(.35,3500,.8,.12);if(k==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.08),i*140))}}catch(e){}}
+function music(on){const c=ac();if(!c)return;
+ if(!on){if(musicNodes){musicNodes.g.gain.linearRampToValueAtTime(0,c.currentTime+1);const m=musicNodes;setTimeout(()=>{clearInterval(m.iv);try{m.pad.forEach(o=>o.stop())}catch(e){}},1100);musicNodes=null}return}
+ if(musicNodes)return;
+ const g=c.createGain();g.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;g.connect(lp).connect(c.destination);g.gain.linearRampToValueAtTime(.06,c.currentTime+2.5);
+ const dl=c.createDelay();dl.delayTime.value=.38;const fb=c.createGain();fb.gain.value=.32;dl.connect(fb).connect(dl);dl.connect(g);
+ const CH=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+ const pad=[0,1].map(i=>{const o=c.createOscillator(),pg=c.createGain();o.type='sine';o.frequency.value=CH[0][i]/2;pg.gain.value=.18;o.connect(pg).connect(g);o.start();return o});
+ let ci=0,st=0;
+ const note=(f,t)=>{const o=c.createOscillator(),e=c.createGain();o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.22,t+.02);e.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(e);e.connect(g);e.connect(dl);o.start(t);o.stop(t+1.7)};
+ const tick=()=>{const t=c.currentTime+.05,ch=CH[ci],seq=[0,2,1,3,2,1];note(ch[seq[st%6]]*(st%12>5?2:1),t);st++;if(st%12===0){ci=(ci+1)%4;pad.forEach((o,i)=>o.frequency.linearRampToValueAtTime(CH[ci][i]/2,c.currentTime+1.2))}};
+ const iv=setInterval(tick,520);musicNodes={g,pad,iv}}
+/* ---------- new game ---------- */
+function newGame(name,ideo,col,ln){
+ const ab=name.trim().split(/\s+/).map(w=>w[0]).join('').toLocaleUpperCase('tr').slice(0,4)||'P';
+ S={v:2,party:{name,abbr:ab,ideo,color:col},leader:{n:ln,age:64,face:mkFace(ri(1,99999)),kar:55,tec:45,bag:50,speeches:0},day:1,kasa:40,birlik:66,
+ regs:REG.map(r=>{const a=[.06*r.aff[ideo],.29*r.aff[2],.28*r.aff[1],.22*r.aff[0],.15];const t=a.reduce((x,y)=>x+y);return a.map(x=>x/t)}),
+ cadres:[],cid:1,offers:[],urgent:[],active:null,issues:[],promises:[],pid:1,seeds:[],gov:0,govParty:1,partner:0,nextElec:12,elections:0,gen:1,lastSeats:[0,0,0,0],best:0,
+ sfx:true,music:false,ai:true,tab:'home',seedC:ri(1,9999),elecDue:false,flags:{},pending:[]};
+ buildP();
+ for(let i=0;i<4;i++)S.cadres.push(genCad());
+ S.cadres[0].slot='danisman';
+ S.govParty=[1,2,3].sort((a,b)=>nat(b)-nat(a))[0];
+ refreshOffers(true);
+ S.issues.push({day:1,no:1,paper:PAPERS[0],hl:`${name} kuruldu`,quote:'',tep:`Genel başkan ${ln}, partisinin ilk toplantısında kürsüye çıktı.`,yorum:'Yeni bir hareket doğuyor. Bakalım halk ne diyecek?',cf:mkFace(ri(1,9999)),side:sideNews(2),poll:[0,1,2,3].map(nat),kulis:[]});
+ save();
+}
+
+/* ---------- jobs ---------- */
+const JOB={
+ miting:o=>{const k=o&&o.reg!=null?o.reg:ri(0,6),r=REG[k],iss=pick(r.iss);return{type:'miting',ic:'miting',reg:k,cost:5,title:`${r.n} mitingi`,sub:`Meydan doldu. Dert belli: ${iss}.`,intro:`${r.n} meydanı tıklım tıklım. Bölgenin derdi belli: ${iss}. Kalabalık senden bir şey duymak istiyor.`,prompt:`${r.n} halkına seslen`,goal:'Bölgenin derdine değin, umut ver, coşku yarat.',aud:'meydandaki kalabalık',ctx:`${r.n} bölgesinde miting. Bölgenin sorunu: ${iss}.`,ph:`${r.n}! Sevgili kardeşlerim...`,mag:2.4}},
+ ozur:o=>{const sc=o&&o.sc||pick(SCANDALS);return{type:'ozur',ic:'paper',title:'Açıklama yap: '+sc.t,sub:sc.d,intro:sc.d+' Gazeteciler parti binasının önünde bekliyor.',prompt:'Kamuoyuna açıklama yap',goal:'Sorumluluk al, samimi ol, suçu başkasına atma.',aud:'basın ve kamuoyu',ctx:`Skandal: ${sc.t}. ${sc.d}`,ph:'Değerli basın mensupları...',mag:1.6,press:1,f:mkFace(ri(1,9999))}},
+ roportaj:o=>{const pp=pick(PAPERS),q=o&&o.q||pick(QUESTIONS),f=mkFace(ri(1,9999));return{type:'roportaj',ic:'face',f,title:`${pp} röportajı`,sub:`“${q}”`,intro:`${pp} muhabiri kayıt cihazını masaya koydu ve sordu: “${q}”`,prompt:q,goal:'Soruyu net cevapla, kaçamak yapma.',aud:`${pp} muhabiri ve okurları`,ctx:`Röportaj sorusu: ${q}`,ph:'Bakın, size açıkça söyleyeyim...',mag:1.2,press:1,paper:pp}},
+ kadro:o=>{let c=o&&o.cid?cad(o.cid):null;if(!c){const pool=S.cadres.filter(x=>x.trait!=='Sadık');c=pool.length?pick(pool):null}if(!c)return null;const why=pick(['başka bir partiden teklif aldığını','emeğinin görülmediğini','parti yönetimine kırgın olduğunu','ailesine zaman ayıramadığını']);return{type:'kadro',ic:'face',f:c.face,cid:c.id,title:`${c.n} istifa etmek istiyor`,sub:`${c.trait} · ${why} söylüyor`,intro:`${c.n} odana geldi, kapıyı kapattı. İstifa etmek istiyor; ${why} söylüyor.`,prompt:`${c.n}’i ikna et`,goal:'Dinle, değer ver, somut bir teklif sun.',aud:`kadro üyesi ${c.n} (${c.trait})`,ctx:`Kadro üyesi ${c.n} istifa etmek istiyor, gerekçesi: ${why}.`,ph:`${c.n.split(' ')[0]}, otur lütfen...`,mag:0}},
+ gorusme:o=>{const c=cad(o.cid);if(!c)return null;return{type:'kadro',t:'gorusme',ic:'face',f:c.face,cid:c.id,gor:1,title:`${c.n} ile baş başa`,sub:`${mood(c)[0]} · ${c.spec}`,intro:`${c.n} odana geldi. ${c.bio} Ona ne söyleyeceksin?`,prompt:`${c.n.split(' ')[0]}’e içini aç`,goal:'Samimi ol, emeğini takdir et, ondan beklentini net söyle.',aud:`kadro üyesi ${c.n} (${c.trait}, ${c.spec})`,ctx:`Lider, kadro üyesi ${c.n} ile baş başa görüşüyor. Ruh hali: ${mood(c)[0]}.`,ph:`${c.n.split(' ')[0]}, seninle konuşmak istedim...`,mag:0}},
+ bagis:()=>({type:'bagis',ic:'coin',title:'İş dünyası yemeği',sub:'Bağışçılar seni dinlemeye geldi',intro:'Şık bir otelin salonunda iş insanları yemekte. Kasayı doldurmak için iyi bir konuşma lazım. Ama ne vaat ettiğine dikkat et.',prompt:'Bağışçılara konuş',goal:'Güven ver, ama kimseye özel ayrıcalık sözü verme.',aud:'zengin iş insanları',ctx:'Parti için bağış toplama yemeği.',ph:'Değerli misafirler...',mag:.3}),
+ kriz:o=>{const c=pick(CRISES),k=ri(0,6);return{type:'kriz',ic:'storm',reg:k,title:`${REG[k].n}: ${c.t}`,sub:`Bölgede ${c.d}`,intro:`${REG[k].loc} ${c.d}. Bütün ülke liderlerin ne diyeceğine bakıyor.`,prompt:'Ulusa sesleniş',goal:'Empati kur, somut yardım açıkla, siyaset yapma.',aud:'bütün ülke, özellikle afetzedeler',ctx:`${REG[k].n} bölgesinde ${c.t.toLowerCase()}: ${c.d}.`,ph:'Sevgili yurttaşlarım...',mag:2.6}},
+ rakip:o=>{const r=o&&o.r!=null?o.r:ri(0,2),q=o&&o.q||pick(ATTACKS),R0=RIV[r];return{type:'rakip',ic:'face',f:mkFace(500+r*77),r,title:`${R0.ld}’a cevap`,sub:`${R0.a} lideri: ${q}`,intro:`${R0.n} lideri ${R0.ld} bugün seni hedef aldı: ${q} Kameralar senin cevabını bekliyor.`,prompt:'Cevabını ver',goal:'Sakin ve zekice karşılık ver, hakarete girme.',aud:'televizyon izleyicileri',ctx:`Rakip lider ${R0.ld} (${R0.n}) şöyle dedi: ${q}`,ph:'Sayın '+R0.ld.split(' ')[1]+'...',mag:1.3,press:1}},
+ munazara:o=>{const r=o&&o.r!=null?o.r:[0,1,2].sort((a,b)=>nat(b+1)-nat(a+1))[0],R0=RIV[r],q=pick(['Ekonomi nasıl düzelecek?','Gençlere ne vaat ediyorsunuz?','Neden size güvenelim?','Rakibinizin en büyük hatası ne?']);return{type:'roportaj',t:'munazara',ic:'face',f:mkFace(500+r*77),r,press:1,title:`Canlı münazara: ${R0.ld}`,sub:'Seçim öncesi büyük yayın · milyonlar izliyor',intro:`Stüdyo ışıkları yandı. Karşında ${R0.n} lideri ${R0.ld} var. Sunucu sordu: “${q}”`,prompt:q,goal:'Net ve sakin ol, rakibe değil halka konuş, akılda kalan bir cümle kur.',aud:'canlı yayını izleyen milyonlar',ctx:`Seçimden önce ${R0.ld} ile canlı televizyon münazarası. Soru: ${q}`,ph:'Sayın seyirciler...',mag:2.4,paper:'Sabah Kurye'}},
+ kampus:()=>({type:'miting',t:'kampus',ic:'miting',reg:2,cost:3,title:'Üniversite kampüsü',sub:'Gençler amfide seni bekliyor',intro:'Başkent Üniversitesi’nin büyük amfisi dolu. Gençler iş, kira ve gelecek kaygısını soruyor. Kalıp sözlere tahammülleri yok.',prompt:'Gençlere seslen',goal:'Samimi ol, onların dilinden konuş, somut bir şey söyle.',aud:'üniversite öğrencileri',ctx:'Başkent bölgesinde bir üniversitede öğrencilere konuşma. Gençlerin derdi: iş, kira, gelecek.',ph:'Arkadaşlar...',mag:2.2}),
+ esnaf:o=>{const k=o&&o.reg!=null?o.reg:ri(0,6);return{type:'miting',t:'esnaf',ic:'coin',reg:k,cost:2,title:`${REG[k].n} çarşı ziyareti`,sub:'Esnaf kepenk indirmek üzere',intro:`${REG[k].loc} çarşıda dükkân dükkân geziyorsun. Esnaf kira, vergi ve kredi derdinde. Kahvede herkes etrafına toplandı.`,prompt:'Esnafa söz ver ya da dert dinle',goal:'Dinlediğini göster, yapabileceğin şeyi söyle, abartma.',aud:'çarşı esnafı',ctx:`${REG[k].n} bölgesinde çarşı esnafıyla sohbet. Dertleri: kira, vergi, kredi.`,ph:'Esnaf kardeşlerim...',mag:1.6}},
+ meclis:()=>({type:'meclis',ic:'miting',title:'Meclis kürsüsü: bütçe',sub:inPow()?'Bütçeyi savunacaksın':'Hükümetin bütçesini eleştireceksin',intro:inPow()?'Meclis dolu. Muhalefet sıralarından laf atılıyor. Hükümetin bütçesini savunma sırası sende.':'Meclis dolu. Hükümet sıraları sessiz. Bütçeye itirazlarını anlatma sırası sende.',prompt:inPow()?'Bütçeyi savun':'Bütçeyi eleştir',goal:inPow()?'Bütçenin halka faydasını anlat, rakamlarla konuş.':'Eksikleri göster, alternatif sun.',aud:'milletvekilleri ve televizyon izleyicileri',ctx:inPow()?'Hükümetin yıllık bütçesinin mecliste savunulması.':'Hükümet bütçesinin muhalefet tarafından eleştirilmesi.',ph:'Sayın Başkan, değerli milletvekilleri...',mag:1.2}),
+ hesap:o=>{const p=S.promises.find(x=>x.id===o.pid);if(!p)return null;return{type:'hesap',ic:'paper',pid:p.id,urgent:1,reg:p.reg,title:`Hesap soruluyor: ${p.t}`,sub:'Verdiğin söz tutulmadı',intro:`Bir zamanlar “${p.t}” diye söz vermiştin. Süre doldu, ortada bir şey yok. ${p.reg!=null?REG[p.reg].n+' halkı':'Halk'} açıklama bekliyor.`,prompt:'Neden yapılmadı? Açıkla',goal:'Dürüst ol, bahane üretme, yeni ve gerçekçi bir tarih ver.',aud:'sözü bekleyen seçmenler',ctx:`Tutulmayan vaat: ${p.t}`,ph:'Size söz vermiştim, biliyorum...',mag:1.6,press:1}},
+ acilis:o=>{const p=S.promises.find(x=>x.id===o.pid);if(!p)return null;return{type:'acilis',ic:'ribbon',pid:p.id,cost:p.cost,reg:p.reg,title:`Açılış: ${p.t}`,sub:`Sözünü tut · ${p.cost} mn`,intro:`“${p.t}” sözü tutuldu! Kurdele kesilecek, kalabalık toplandı.`,prompt:'Açılış konuşması yap',goal:'Sevinci paylaş, emeği geçenlere teşekkür et.',aud:'açılışa gelen halk',ctx:`Vaat edilen ${p.t} tamamlandı, açılış töreni.`,ph:'Bugün sözümüzü tutmanın gururunu yaşıyoruz...',mag:2.2}},
+ karsilik:o=>({type:'karsilik',ic:'coin',urgent:1,title:'Bağışçı karşılık istiyor',sub:'Büyük bir ihale istiyor',intro:'Yemekte konuştuğun iş insanı kapında. “O gün bize çok şey söylediniz. Köprü ihalesini istiyoruz” diyor. Karşılığında kasaya büyük bağış teklif ediyor.',prompt:'Cevabını ver',goal:'Kabul edersen kasa dolar ama ileride skandal çıkabilir. Reddedersen nazik ol.',aud:'bağışçı iş insanı',ctx:'Bir iş insanı bağış karşılığında ihale istiyor. Oyuncu kabul ya da ret edecek.',ph:'Bakın, size açık konuşacağım...',mag:0,offer:1}),
+ tepki:o=>({type:'ozur',ic:'paper',urgent:1,title:'Sözlerin tepki çekti',sub:'Kürsüdeki sözlerin olay oldu',intro:`Geçen konuşmandaki sözlerin büyük tepki çekti: “${o.q}”. Herkes özür bekliyor.`,prompt:'Kamuoyuna açıklama yap',goal:'Sorumluluk al, özür dile, savunmaya geçme.',aud:'öfkeli kamuoyu',ctx:`Liderin şu sözleri tepki çekti: "${o.q}"`,ph:'Dün kullandığım ifadeler...',mag:1.8,press:1,f:mkFace(ri(1,9999))}),
+ suclanan:o=>({type:'roportaj',ic:'face',f:mkFace(ri(1,9999)),urgent:1,title:'Suçladığın kişi konuştu',sub:'Açıklamandaki suçlamaya cevap geldi',intro:'Önceki açıklamanda suçu başkasına atmıştın. O kişi bugün televizyona çıkıp “Bütün talimatları genel başkan verdi” dedi. Muhabirler sana soruyor.',prompt:'Bu iddiaya ne diyorsunuz?',goal:'Tutarlı ve dürüst ol.',aud:'muhabirler',ctx:'Liderin daha önce suçladığı kişi, asıl sorumlunun lider olduğunu iddia etti.',ph:'Bu iddialar...',mag:1.5,press:1}),
+ koalisyon:o=>({type:'koalisyon',ic:'hand',urgent:1,r:o.r,junior:o.junior,title:`${P[o.r].n} ile pazarlık`,sub:o.junior?'Sana ortaklık teklif ettiler':'Çoğunluk için ortak lazım',intro:`${RIV[o.r-1].ld} karşında oturuyor. ${o.junior?'Seni hükümete ortak almak istiyorlar, şartları konuşacaksınız.':'Hükümeti kurmak için onların desteğine ihtiyacın var.'}`,prompt:`${RIV[o.r-1].ld}’a teklifini yaz`,goal:'Ortak noktaları göster, adil bir paylaşım öner, karşı tarafı küçümseme.',aud:`rakip lider ${RIV[o.r-1].ld} (${P[o.r].n})`,ctx:`Seçim sonrası koalisyon pazarlığı. Oyuncu ${o.junior?'küçük ortak olarak katılmayı':'koalisyon kurmayı'} müzakere ediyor.`,ph:'Sayın '+RIV[o.r-1].ld.split(' ')[1]+', ülkenin istikrara ihtiyacı var...',mag:0,f:mkFace(500+(o.r-1)*77)})
+};
+function mkJob(t,o){const j=JOB[t](o||{});if(j){j.id=ri(1,1e9);j.t=t}return j}
+function refreshOffers(first){
+ const pool=['miting','miting','roportaj','bagis','meclis','rakip','kadro','ozur','kampus','esnaf'];if(toElec()<=4&&toElec()>0)pool.push('munazara','munazara','munazara');
+ if(R()<.18)pool.push('kriz');
+ const out=[],used=new Set();
+ if(first){out.push(mkJob('miting',{reg:2}),mkJob('roportaj'),mkJob('bagis'))}
+ else while(out.length<3){const t=pick(pool);if(used.has(t)&&t!=='miting')continue;used.add(t);const j=mkJob(t);if(j)out.push(j)}
+ if(inPow())S.promises.filter(p=>!p.done).slice(0,2).forEach(p=>{const j=mkJob('acilis',{pid:p.id});if(j)out.push(j)});
+ S.offers=out;
+}
+
+/* ---------- evaluation ---------- */
+const KW={ozur:['özür','affınıza','affet','hata','yanlış yaptı','üzgünüm','sorumluluğ','kusur'],suc:['yüzünden','iftira','komplo','onlar yaptı','suçlu onlar','hain','karalama','onların suçu'],vaat:['söz veriyorum','söz','yapacağız','getireceğiz','açacağız','kuracağız','vereceğiz','artıracağız','düşüreceğiz','çözeceğiz','yatırım'],duygu:['kardeş','sevgili','halkım','yürekten','gönül','birlikte','beraber','umut','sizinle','canım'],kibir:['asla','hesap vermem','umurumda','haddini','beni kimse'],hak:['aptal','salak','gerizekalı','şerefsiz','alçak','geri zekalı','pislik','haysiyetsiz'],tes:['teşekkür','sağ olun','minnettar','emeği geçen'],ret:['kabul edemem','hayır','reddediyorum','mümkün değil','olmaz'],kab:['kabul','anlaştık','olur','tamam']};
+const has=(t,a)=>a.filter(w=>t.includes(w)).length;
+const STOP=new Set('bir bu şu ile için gibi daha çok kadar olan olarak veya ama fakat çünkü hiç her şey diye değil sizin bizim onun benim siz biz ben sen o mi mı mu mü ve de da ki ne nasıl neden niçin'.split(' '));
+const stem=w=>w.replace(/[^a-zçğıöşü0-9]/g,'').slice(0,5);
+const toks=x=>x.toLocaleLowerCase('tr').split(/[^a-zçğıöşü0-9]+/).filter(w=>w.length>=4&&!STOP.has(w)).map(stem);
+function localEval(job,text){
+ const t=text.toLocaleLowerCase('tr'),wl=t.split(/\s+/).filter(Boolean),words=wl.length;
+ const c={};for(const k in KW)c[k]=has(t,KW[k]);
+ const topic=new Set(toks((job.ctx||'')+' '+(job.prompt||'')+' '+(job.sub||'')));const mine=toks(text);const hit=new Set(mine.filter(w=>topic.has(w))).size;
+ const uniq=new Set(wl).size/Math.max(1,words),shout=(text.match(/!/g)||[]).length>4||(text.replace(/[^A-ZÇĞİÖŞÜ]/g,'').length>text.length*.5&&words>3);
+ const lo=job.type==='rakip'?12:20,hi=job.type==='rakip'?90:170;
+ let s=28+Math.min(18,words*.45)-(words>hi?8:0)-(words<lo?6:0);
+ s+=Math.min(18,hit*6)+Math.min(12,c.duygu*4)+Math.min(6,c.tes*3)-c.kibir*8-c.hak*25-(uniq<.5&&words>12?10:0)-(shout?6:0);
+ if(/\d/.test(t))s+=4;
+ if(job.type==='ozur'||job.type==='hesap'){s+=c.ozur?16:-12;s-=c.suc*10}
+ if(job.type==='miting'){const r=REG[job.reg];if(r&&t.includes(r.n.toLocaleLowerCase('tr').split(' ')[0]))s+=8;s+=Math.min(10,c.vaat*3)}
+ if(job.type==='kriz'){s+=c.duygu?6:0;s-=c.suc*8;s+=c.vaat?6:0}
+ if(job.type==='rakip'){s-=c.hak*10}
+ if(job.type==='kadro'||job.type==='koalisyon'){s+=c.duygu*3+(/teklif|görev|bakan|terfi|söz veriyorum|değer/.test(t)?10:0)}
+ if(job.type==='bagis'&&c.vaat>2)s-=4;
+ if(words<6)s=Math.min(s,18);
+ s=clamp(Math.round(s+rnd(-5,5)),3,97);
+ const vaatler=c.vaat?text.split(/[.!?\n]+/).filter(x=>KW.vaat.some(w=>x.toLocaleLowerCase('tr').includes(w))).slice(0,2).map(x=>x.trim().slice(0,60)).filter(x=>x.length>6):[];
+ const ton=c.hak?'sert':shout?'bağıran':c.kibir?'kibirli':c.duygu>1?'samimi':c.vaat>2?'coşkulu':words<12?'soğuk':'ölçülü';
+ const reg=job.reg!=null?REG[job.reg]:null,ab=S.party.abbr;
+ const band=s>75?3:s>55?2:s>35?1:0;
+ const TEP={miting:['Meydan sessizliğe gömüldü, bazıları dağılmaya başladı.','Kalabalık kararsız; alkışlar cılız kaldı.','Kalabalık başını sallayarak alkışladı.','Meydan coştu, sloganlar dakikalarca sürdü.'],press:['Gazeteciler birbirine bakıp not almayı bıraktı.','Muhabirler ikna olmuş görünmüyordu.','Basın mensupları cevabını dikkatle not aldı.','Salondakiler cevabının ardından alkışladı.'],kadro:['Karşındaki kişi soğuk bir şekilde dinledi.','Pek ikna olmuş görünmüyor.','Gözlerinde bir yumuşama vardı.','Elini sıktı ve gülümsedi.']};
+ const grp=(job.type==='miting'||job.type==='kriz')?'miting':(job.type==='kadro'||job.type==='koalisyon'||job.type==='karsilik')?'kadro':'press';
+ const tep=TEP[grp][band];
+ const MS=[[`${ab} lideri zor anlar yaşadı`,`${ab} liderine soğuk karşılama`,`${ab} lideri ikna edemedi`],[`${ab} liderinden ölçülü sözler`,`${ab} lideri karışık tepki aldı`,`Kararsız bir konuşma`],[`${ab} lideri güven verdi`,`${ab} liderinden net mesajlar`,reg?`${reg.n} ${ab} liderini dinledi`:`${ab} lideri dikkat çekti`],[`${ab} lideri salonu fethetti`,reg?`${reg.n} ${ab} liderine kucak açtı`:`${ab} liderinden tarihi konuşma`,`Herkes bu konuşmayı konuşuyor`]];
+ const YR=[['Bu konuşma akılda kalmayacak. Dinleyicinin derdine hiç dokunmadı.','Kalıp cümleler, boş vaatler. Daha fazlası beklenirdi.'],['Doğru yerlere değindi ama heyecan yaratamadı.','Fena değil; ama ikna etmek için daha somut olmalıydı.'],['Sözlerinde bir sıcaklık vardı. Dinleyenlerin derdini bildiği belliydi.','Net ve anlaşılır bir dil. Uzun zamandır böylesini duymamıştık.'],['Uzun zamandır böyle bir konuşma dinlememiştik. Hem içten hem somut.','Bu konuşma partisinin kaderini değiştirebilir.']];
+ let tip=job.goal;if(!hit)tip=reg?`${reg.n} halkının derdine doğrudan değinmedin.`:'Asıl konuya, sorulan soruya doğrudan değinmedin.';else if(words<lo)tip='Biraz daha uzun ve ayrıntılı konuşabilirsin.';else if(c.hak||c.kibir)tip='Sert ve kibirli ifadeler seni yıpratır.';else if(!c.duygu&&grp!=='press')tip='Dinleyenlere daha sıcak hitap et.';else if(!/\d/.test(t)&&band<3)tip='Bir rakam ya da somut bir örnek sözlerini güçlendirir.';
+ return{puan:s,ton,ozur:c.ozur>0,suclama:c.suc>0,kabul:job.offer?(c.ret>0?false:c.kab>0):null,riskli:c.hak>0,vaatler,tepki:tep,manset:pick(MS[band]),yorum:pick(YR[band]),danisman:tip,local:1};
+}
+async function evaluate(job,text){
+ if(S.ai&&sampleFn){
+  const prompt=`Sen "Ardena" adlı hayali bir ülkede geçen sakin bir siyaset oyununun değerlendiricisisin. Oyuncu bir partinin lideri ve kürsüden konuşuyor.
+Parti: ${S.party.name}, çizgisi: ${IDEO[S.party.ideo].n}. Durum: ${S.gov?'iktidarda':'muhalefette'}.
+Görev: ${job.title}. Bağlam: ${job.ctx}
+Dinleyici: ${job.aud}. Oyuncunun hedefi: ${job.goal}
+Oyuncunun yazdığı metin:
+"""${text.slice(0,1500)}"""
+Metni dinleyicinin gözünden adil değerlendir. Çok kısa, alakasız ya da anlamsız metin düşük puan alır. İçten, konuya uygun, akıllıca metin yüksek puan alır. Hakaret, nefret söylemi ya da şiddet çağrısı varsa riskli=true ve düşük puan ver. ${job.offer?'Oyuncu teklifi kabul mü etti reddetti mi, kabul alanına yaz.':''}
+Sadece şu JSON'u döndür, tüm metinler Türkçe ve kısa:
+{"puan":0-100 tamsayı,"ton":"samimi|coşkulu|sert|kaçamak|soğuk|kibirli|esprili|ölçülü","ozur":true/false,"suclama":true/false (suçu başkasına attı mı),"kabul":${job.offer?'true/false':'null'},"riskli":true/false,"vaatler":["en fazla 3 kısa somut vaat, yoksa boş liste"],"tepki":"dinleyicinin tepkisi, tek cümle","manset":"gazete manşeti, en fazla 8 kelime","yorum":"köşe yazarının 1-2 cümlelik yorumu","danisman":"bir dahaki sefere tek cümlelik tavsiye"}`;
+  try{
+   const r=await Promise.race([sampleFn.json(prompt,{modelTier:'quick'}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('t')),25000))]);
+   if(r&&typeof r.puan==='number'){r.puan=clamp(Math.round(r.puan),0,100);r.vaatler=Array.isArray(r.vaatler)?r.vaatler.slice(0,3).map(x=>String(x).slice(0,70)):[];['ton','tepki','manset','yorum','danisman'].forEach(k=>r[k]=String(r[k]||'').slice(0,240));return r}
+  }catch(e){if(e&&e.code==='not_granted')sampleFn=null}
+ }
+ return localEval(job,text);
+}
+
+/* ---------- apply results ---------- */
+function applyResult(job,res,text){
+ const b0={s:nat(0)*100,k:S.kasa,b:S.birlik};
+ let sc=res.puan;
+ sc+=slotBonus('danisman');if(job.press)sc+=slotBonus('sozcu');if(job.type==='miting')sc+=slotBonus('teskilat');sc+=Math.round(((S.leader.kar||55)-55)/12);
+ sc=clamp(Math.round(sc),0,100);res.final=sc;
+ const k=(sc-50)/50;
+ if(job.cost)kas(-job.cost);
+ const T=job.type;
+ if(T==='miting'){regS(job.reg,k*job.mag*(k>0?REG[job.reg].aff[S.party.ideo]:1));sup(k*.5);bir(k*3)}
+ else if(T==='ozur'||T==='hesap'){sup(k*job.mag);bir(k*3);if(res.suclama&&T==='ozur'){sup(-.6);seed('suclanan',ri(2,3),{} ,'Suçladığın kişi konuşmaya hazırlanıyor')}if(T==='hesap'){const p=S.promises.find(x=>x.id===job.pid);if(p){p.due=S.day+8;if(job.reg!=null)regS(job.reg,k*1.5)}}}
+ else if(T==='roportaj'||T==='rakip'||T==='meclis'){sup(k*job.mag);if((T==='rakip'||job.t==='munazara')&&k>0)rv(job.r+1,-k*(job.t==='munazara'?1.4:.8))}
+ else if(T==='kriz'){regS(job.reg,k*job.mag);sup(k*(inPow()?1.2:.6))}
+ else if(T==='bagis'){kas(Math.round(6+sc*.35));if(res.vaatler.length>=2||sc>70&&R()<.4)seed('karsilik',ri(2,4),{},'Bir bağışçı seni arayacakmış')}
+ else if(T==='kadro'&&job.gor){const c=cad(job.cid);if(c){c.sad=clamp(c.sad+k*28,0,100);if(k>.2&&R()<.5)c.exp=Math.min(5,c.exp+1);hist(c,sc>=55?'Baş başa görüşme iyi geçti':'Baş başa görüşme gergin geçti');toast(sc>=55?`${c.n} motive oldu`:`${c.n} kırgın ayrıldı`)}}
+ else if(T==='kadro'){const c=cad(job.cid);if(c){if(sc>=55){bir(4);c.sad=Math.max(c.sad||0,72);hist(c,'İstifadan vazgeçti');toast(`${c.n} partide kalıyor`)}else{S.cadres=S.cadres.filter(x=>x!==c);bir(-6);sup(-.4);toast(`${c.n} istifa etti`)}}}
+ else if(T==='acilis'){const p=S.promises.find(x=>x.id===job.pid);if(p){p.done=true;S.promises=S.promises.filter(x=>x!==p)}if(job.reg!=null)regS(job.reg,2.2+k);sup(.6+k*.4)}
+ else if(T==='karsilik'){if(res.kabul){kas(35);seed('ozur',ri(4,7),{sc:{t:'İhale karşılığı bağış iddiası',d:'Partiye bağış yapan şirketin dev ihaleyi aldığı ortaya çıktı.'}},'Bir ihale dosyası gazetecilerin elinde')}else{bir(2);sup(.3)}}
+ else if(T==='koalisyon'){/* handled in finish */}
+ if(res.riskli){const q=text.split(/[.!?\n]/).find(x=>has(x.toLocaleLowerCase('tr'),KW.hak))||text.slice(0,60);seed('tepki',ri(1,2),{q:q.trim().slice(0,80)},'Bazı sözlerin konuşuluyor')}
+ if(T!=='acilis'&&T!=='hesap'&&T!=='karsilik'&&T!=='koalisyon'&&T!=='kadro')res.vaatler.forEach(v=>{if(S.promises.length>=8)return;S.promises.push({id:S.pid++,t:v.replace(/^[\s,-]+/,'').slice(0,60),reg:job.reg!=null?job.reg:null,cost:ri(8,20),due:inPow()?S.day+8:null,day:S.day});sup(.25)});
+ {const L=S.leader;ensureLeader();L.speeches++;L.kar=clamp(L.kar+(sc-55)/18,10,99);L.tec=clamp(L.tec+1.2,0,99);L.bag=clamp(L.bag+(sc-50)/14+(job.type==='miting'||job.type==='kriz'?1:0),5,99);['danisman','sozcu','teskilat'].forEach(k=>{const c=slot(k);if(c&&R()<.35)c.exp=Math.min(5,c.exp+(R()<.25?1:0))})}
+ res.d={s:nat(0)*100-b0.s,k:S.kasa-b0.k,b:S.birlik-b0.b};
+}
+function seed(t,inD,o,h){S.seeds.push({at:S.day+inD,t,o:o||{},h:h||null})}
+
+/* ---------- day cycle ---------- */
+function sideNews(n){const out=[];for(let i=0;i<n;i++){const r=ri(1,3),k=ri(0,6),x=R();
+ if(x<.35){addShare(k,r,rnd(.006,.014));out.push(`${P[r].n}, ${REG[k].loc} miting yaptı.`)}
+ else if(x<.55){rv(r,-rnd(.5,1.2));out.push(`${P[r].n}’nde iç tartışma büyüyor.`)}
+ else if(x<.8){rv(r,rnd(.3,.8));out.push(`${P[r].n} yeni vaatler açıkladı.`)}
+ else{out.push(`${RIV[r-1].ld}: “${pick(['Ülke yorgun, değişim şart.','Biz icraatla konuşuruz.','Gençlerin sesini duyuyoruz.'])}”`)}}return out}
+function nextDay(){
+ S.day++;
+ S.cadres.forEach(ensureCad);const inc=2+nat(0)*12+(S.gov===1?4:S.gov?3:0)-salSum()*.15;kas(inc);
+ S.cadres.forEach(c=>{let d=c.slot?.6:-.5;if(c.trait==='Hırslı'&&!c.slot)d-=.7;if(S.birlik<40)d-=.6;if(S.kasa<0)d-=1;c.sad=clamp((c.sad||60)+d,0,100);if(c.sad<35&&!(c.warn>S.day)&&!S.urgent.some(j=>j.cid===c.id)){c.warn=S.day+6;const j=mkJob('kadro',{cid:c.id});if(j){j.urgent=1;j.exp=S.day+2;S.urgent.push(j)}}});
+ if(S.kasa<0)bir(-2);
+ if(slot('teskilat'))bir(1);
+ for(let k=0;k<7;k++){addShare(k,4,(.12-S.regs[k][4])*.05);if(inPow())addShare(k,0,-.0012)}
+ for(let i=S.seeds.length-1;i>=0;i--){const s=S.seeds[i];if(s.at<=S.day){S.seeds.splice(i,1);const j=mkJob(s.t,s.o);if(j){j.urgent=1;j.exp=S.day+2;S.urgent.push(j)}}}
+ S.urgent=S.urgent.filter(j=>{if(j.exp&&S.day>j.exp){sup(-.8);bir(-3);S.pending.push(`Lider “${j.title}” konusunda sessiz kaldı.`);return false}return true});
+ if(inPow())S.promises.forEach(p=>{if(p.due&&S.day>=p.due&&!p.asked){p.asked=1;const j=mkJob('hesap',{pid:p.id});if(j){j.exp=S.day+2;S.urgent.push(j)}}});
+ if(R()<.14&&S.cadres.length){const c=S.cadres.find(x=>x.trait==='Riskli');if(c&&R()<.5){const j=mkJob('ozur',{sc:{t:`${c.n} hakkında iddialar`,d:`Kadronda yer alan ${c.n} hakkında usulsüzlük iddiaları çıktı.`}});j.urgent=1;j.exp=S.day+2;S.urgent.push(j)}}
+ if(R()<.2){const j=mkJob('rakip');S.offers.unshift(j)}
+ if(S.birlik<=0){for(let k=0;k<7;k++)addShare(k,0,-S.regs[k][0]*.3);S.birlik=50;S.pending.push('Parti bölündü! Muhalif kanat ayrılıp yeni parti kurdu.')}
+ if(S.day>=S.nextElec)S.elecDue=true;
+ refreshOffers();
+}
+
+function calcSeats(){
+ const v=REG.map((r,k)=>[0,1,2,3].map(i=>Math.max(0,S.regs[k][i]*(1+(R()-.5)*.06))));
+ const natV=[0,1,2,3].map(i=>REG.reduce((a,r,k)=>a+r.w*v[k][i],0)),tot=natV.reduce((a,b)=>a+b),pct=natV.map(x=>x/tot),pass=pct.map(x=>x>=.07);
+ const ns=REG.map(r=>Math.round(600*r.w));ns[2]+=600-ns.reduce((a,b)=>a+b);const seats=[0,0,0,0];
+ REG.forEach((r,k)=>{const got=[0,0,0,0];for(let s=0;s<ns[k];s++){let best=-1,bv=-1;for(let i=0;i<4;i++){if(!pass[i])continue;const q=v[k][i]/(got[i]+1);if(q>bv){bv=q;best=i}}if(best<0)break;got[best]++}got.forEach((g,i)=>seats[i]+=g)});
+ return{v,pct,seats};
+}
+function hemi(s){const rows=[16,20,24,28,32],rad=[50,62,74,86,98],pts=[];rows.forEach((n,r)=>{for(let j=0;j<n;j++){const a=Math.PI-(j/(n-1))*Math.PI;pts.push({a,x:110+rad[r]*Math.cos(a),y:108-rad[r]*Math.sin(a)})}});pts.sort((p,q)=>q.a-p.a);const cnt=s.map(x=>Math.round(x/5));cnt[s.indexOf(Math.max(...s))]+=120-cnt.reduce((a,b)=>a+b,0);const cols=[];[0,1,2,3].forEach(i=>{for(let j=0;j<cnt[i];j++)cols.push(P[i].col)});return `<svg viewBox="0 0 220 116">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${cols[i]||'#e5d9c9'}" stroke="#fff" stroke-width="1"/>`).join('')}<text x="110" y="104" text-anchor="middle" style="font:700 18px Fredoka,sans-serif;fill:#3b3347">${s[0]}</text></svg>`}
+function onPower(){S.promises.forEach(p=>{if(!p.due)p.due=S.day+8});S.pending.push('Hükümet kuruldu. Verilen sözlerin hesabı sorulacak.')}
+function finishJob(a){
+ const r=a.res;
+ const pp=a.paper||pick(PAPERS);
+ if(a.type==='koalisyon'){if(r.ok){if(a.junior){S.gov=3;S.govParty=a.r}else{S.gov=2;S.govParty=0;S.partner=a.r}bir(-3);onPower()}else{S.gov=0;S.govParty=a.junior?a.r:[1,2,3].filter(x=>x!==a.r).sort((x,y)=>S.lastSeats[y]-S.lastSeats[x])[0]}}
+ S.issues.push({day:S.day,no:S.issues.length+1,paper:pp,hl:r.manset||a.title,quote:a.text.slice(0,180),tep:r.tepki,yorum:r.yorum,cf:mkFace(ri(1,99999)),side:[...(S.pending||[]),...sideNews(2)],poll:[0,1,2,3].map(nat),kulis:S.seeds.filter(s=>s.h).map(s=>s.h),sc:r.final});
+ S.pending=[];if(S.issues.length>20)S.issues.shift();
+ S.active=null;S.unread=true;nextDay();curIssue=S.issues.length-1;sfx('paper');save();go('gundem');
+}
+
+
+/* ================= NEW UI ================= */
+const GL={
+ mic:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/>',
+ paper:'<path d="M5 4h11v16H7a2 2 0 0 1-2-2zM16 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 11.5h5M8 15h3"/>',
+ coin:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+ alert:'<path d="M12 4 21 19H3z"/><path d="M12 10v4M12 16.5v.5"/>',
+ cloud:'<path d="M7 17a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.5A3.5 3.5 0 0 1 17 17z"/><path d="m12 13-2 4h3l-2 4"/>',
+ bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+ col:'<path d="M3 9 12 4l9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>',
+ person:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ ribbon:'<path d="M4 10h16M12 10l-3 10M12 10l3 10"/><circle cx="12" cy="10" r="2.5"/>',
+ scale:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
+ hand:'<path d="M3 12l4-4 5 2 5-2 4 4-5 5-4-2-4 2z"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>'};
+const JT={munazara:['bolt','#ff2d55'],kampus:['mic','#5ac8fa'],esnaf:['coin','#ff9f0a'],miting:['mic','#ff9500'],roportaj:['person','#007aff'],bagis:['coin','#34c759'],ozur:['alert','#ff3b30'],kriz:['cloud','#5856d6'],rakip:['bolt','#af52de'],meclis:['col','#30b0c7'],kadro:['person','#ff2d55'],acilis:['ribbon','#34c759'],hesap:['scale','#ff9f0a'],karsilik:['coin','#a2845e'],koalisyon:['hand','#64d2ff']};
+const tile=(t,big)=>{const [g,c]=JT[t]||['paper','#8e8e93'];return `<span class="tile" style="background:${c}"><svg viewBox="0 0 24 24">${GL[g]}</svg></span>`};
+const CHEV='<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function avatar(f,cls){const id='a'+(uidN++);const bg=mixC(f.sh,'#ffffff',.28);return `<svg class="avt ${cls||''}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><circle cx="50" cy="50" r="50" style="fill:${bg}"/><g clip-path="url(#${id})" transform="translate(6 10) scale(.88)">${faceInner(f)}</g></svg>`}
+function portrait(vb){return sceneSVG().replace('viewBox="-40 0 520 1100" preserveAspectRatio="xMidYMax meet" class="scn" style="overflow:visible"',`viewBox="${vb||'110 300 220 220'}" preserveAspectRatio="xMidYMid slice" class="scn por" style="overflow:hidden"`)}
+const lAv=()=>`<span class="avt l" style="display:block;overflow:hidden;border-radius:50%">${portrait('156 346 128 128')}</span>`;
+
+const mixC=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v*t+B[i]*(1-t)).toString(16).padStart(2,'0')).join('')};
+/* ---------- scene ---------- */
+function sceneSVG(demo){
+ const id='s'+(uidN++),col=demo?'#ef6f61':S.party.color,ab=demo?'':S.party.abbr,L=demo?{age:64,face:{sk:'#eebf98',hc:'#6b4630'}}:S.leader;
+ const sk=L.face.sk,gray=L.age>=55,hc=gray?'#dedee4':L.face.hc,skd=mixC(sk,'#6b2f1f',.78);
+ const val=Array.from({length:16},(_,i)=>{const x=(i-4)*55;return `Q${x+27.5} 86 ${x+55} 60`}).join(' ');
+ const fr=Array.from({length:16},(_,i)=>{const x=(i-4)*55;return `M${x} 60 Q${x+27.5} 86 ${x+55} 60`}).join(' ');
+ const planks=Array.from({length:13},(_,i)=>{const k=i-6;return `<path d="M${220+k*44} 600 L${220+k*110} 900" stroke="rgba(0,0,0,.14)" stroke-width="1.5"/>`}).join('');
+ const dust=Array.from({length:16},(_,i)=>{const x=150+((i*53)%140),y=260+((i*97)%330),r=(1+(i%3)*.7).toFixed(1);return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff6dc" style="--t:${6+(i%5)}s;--dl:${-(i*0.9).toFixed(1)}s;--dx:${(i%2?1:-1)*(6+i%7)}px"/>`}).join('');
+ const people=[];const rows=[{y:812,n:7,s:.9,c:'#2b1f3a'},{y:858,n:8,s:1,c:'#21182e'},{y:905,n:7,s:1.12,c:'#170f22'}];
+ let d=0;rows.forEach((rw,ri)=>{for(let j=0;j<rw.n;j++){const step=440/(rw.n-1),x=j*step+(ri%2?step/2:0)-(ri===1?step/2:0)+((j*37)%11-5),hr=22*rw.s,flag=(j+ri)%4===1,sign=(j+ri*3)%7===3;
+  people.push(`<g class="cp" style="--d:${d++}"><path d="M${x-44*rw.s} ${rw.y+70} C${x-42*rw.s} ${rw.y+8} ${x-24*rw.s} ${rw.y-4} ${x} ${rw.y-4} C${x+24*rw.s} ${rw.y-4} ${x+42*rw.s} ${rw.y+8} ${x+44*rw.s} ${rw.y+70}Z" fill="${rw.c}"/><circle cx="${x}" cy="${rw.y-30*rw.s}" r="${hr}" fill="${rw.c}"/><path d="M${x-hr*.8} ${rw.y-30*rw.s-hr*.55} A${hr} ${hr} 0 0 1 ${x+hr*.5} ${rw.y-30*rw.s-hr*.86}" stroke="rgba(255,214,170,.35)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${flag?`<path d="M${x+30*rw.s} ${rw.y+10} L${x+34*rw.s} ${rw.y-70}" stroke="#4a3a2a" stroke-width="3"/><path d="M${x+34*rw.s} ${rw.y-70} L${x+66*rw.s} ${rw.y-60} L${x+34*rw.s} ${rw.y-50}Z" fill="${col}"/>`:''}${sign?`<path d="M${x-24*rw.s} ${rw.y+6} L${x-26*rw.s} ${rw.y-56}" stroke="#4a3a2a" stroke-width="3"/><rect x="${x-50*rw.s}" y="${rw.y-96}" width="${50*rw.s}" height="${34*rw.s}" rx="4" fill="#f5efe4"/><rect x="${x-50*rw.s}" y="${rw.y-96}" width="${50*rw.s}" height="${9*rw.s}" rx="3" fill="${col}"/>`:''}</g>`)}});
+ return `<svg viewBox="-40 0 520 1100" preserveAspectRatio="xMidYMax meet" class="scn" style="overflow:visible" aria-label="Kürsüdeki lider">
+ <defs>
+  <linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a35"/><stop offset=".55" stop-color="#43294d"/><stop offset="1" stop-color="#5e3550"/></linearGradient>
+  <radialGradient id="g${id}" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="c${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6" stop-opacity=".42"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></linearGradient>
+  <linearGradient id="v${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="34" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#5a1225"/><stop offset=".3" stop-color="#9c2639"/><stop offset=".55" stop-color="#b8344a"/><stop offset=".8" stop-color="#7a1a2e"/><stop offset="1" stop-color="#5a1225"/></linearGradient>
+  <linearGradient id="vs${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="f${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5704a"/><stop offset="1" stop-color="#4f2f1f"/></linearGradient>
+  <linearGradient id="wd${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c4a2c"/><stop offset=".45" stop-color="#c38a5a"/><stop offset=".6" stop-color="#b57c4f"/><stop offset="1" stop-color="#6e4026"/></linearGradient>
+  <linearGradient id="su${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#28314f"/><stop offset=".5" stop-color="#3f4d76"/><stop offset="1" stop-color="#26304d"/></linearGradient>
+  <linearGradient id="bn${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${mixC(col,'#000000',.7)}"/></linearGradient>
+  <radialGradient id="sk${id}" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="${mixC(sk,'#ffffff',.88)}"/><stop offset="1" stop-color="${skd}"/></radialGradient>
+  <pattern id="pt${id}" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M11 0V22" stroke="#fff" stroke-opacity=".035" stroke-width="2"/></pattern>
+ </defs>
+ <rect x="-400" y="-200" width="1240" height="1500" fill="url(#w${id})"/><rect x="-400" width="1240" height="660" fill="url(#pt${id})"/>
+ <g transform="translate(0 60)"><g class="px1">
+  <path d="M168 40 H272 V420 L220 392 L168 420Z" style="fill:url(#bn${id})"/><path d="M168 40 H180 V414 L168 420Z" fill="#000" opacity=".15"/>
+  <circle cx="220" cy="210" r="34" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>
+  <text x="220" y="${ab.length>3?216:219}" text-anchor="middle" style="font:700 ${ab.length>3?17:24}px -apple-system,Inter,sans-serif;fill:#fff">${esc(ab)}</text>
+  <ellipse cx="220" cy="380" rx="250" ry="290" fill="url(#g${id})"/>
+ </g>
+ <polygon class="cone" points="198,-60 242,-60 384,650 56,650" fill="url(#c${id})"/>
+ <rect x="-400" y="598" width="1240" height="800" fill="url(#f${id})"/>${planks}<rect x="-400" y="596" width="1240" height="5" fill="#d29a6a"/>
+ <ellipse cx="220" cy="650" rx="190" ry="44" fill="#ffe2b0" opacity=".22"/>
+ <g class="px2">
+ <g transform="translate(220 0)"><g class="ldr">
+  <g class="arm"><path d="M-88 470 C-114 506 -120 560 -108 604 L-82 606 C-90 568 -86 530 -66 504Z" fill="#2b3554"/><circle cx="-95" cy="608" r="14" style="fill:${skd}"/></g>
+  <path d="M-96 650 C-94 474 -62 432 0 430 C62 432 94 474 96 650Z" fill="url(#su${id})"/>
+  <path d="M-18 400 L18 400 L20 438 L-20 438Z" style="fill:${skd}"/>
+  <path d="M-24 432 L0 506 L24 432Z" fill="#f3efe8"/>
+  <path d="M-36 436 L0 512 L-16 446Z M36 436 L0 512 L16 446Z" fill="#1f2741"/>
+  <path d="M-8 442 L8 442 L12 502 L0 518 L-12 502Z" fill="${col}"/><path d="M-8 442 L8 442 L6 454 L-6 454Z" fill="#000" opacity=".2"/>
+  <ellipse cx="-51" cy="358" rx="10" ry="16" style="fill:${skd}"/><ellipse cx="51" cy="358" rx="10" ry="16" style="fill:${skd}"/>
+  <ellipse cx="0" cy="350" rx="51" ry="59" style="fill:url(#sk${id})"/>
+  ${gray?`<path d="M-54 366 C-62 302 -42 286 -26 290 C-42 306 -46 332 -43 370Z M54 366 C62 302 42 286 26 290 C42 306 46 332 43 370Z" fill="${hc}"/><path d="M-30 297 C-12 283 12 283 30 297 C14 290 -12 290 -30 297Z" fill="${hc}"/><ellipse cx="-14" cy="313" rx="17" ry="7" fill="#fff" opacity=".22"/>`:`<path d="M-52 352 C-56 280 56 280 52 352 C44 316 -44 316 -52 352Z" fill="${hc}"/>`}
+  <g class="brw" style="--r:7deg"><rect x="-36" y="326" width="24" height="6.5" rx="3.2" fill="${gray?'#b9b9c2':hc}"/></g><g class="brw" style="--r:-7deg"><rect x="12" y="326" width="24" height="6.5" rx="3.2" fill="${gray?'#b9b9c2':hc}"/></g>
+  <g class="eyes"><ellipse cx="-19" cy="348" rx="4.6" ry="5.6" fill="#241c2c"/><ellipse cx="19" cy="348" rx="4.6" ry="5.6" fill="#241c2c"/><circle cx="-17.5" cy="346" r="1.4" fill="#fff"/><circle cx="20.5" cy="346" r="1.4" fill="#fff"/></g>
+  <rect x="-37" y="336" width="30" height="23" rx="9" fill="#fff" fill-opacity=".08" stroke="#2e2638" stroke-width="3"/><rect x="7" y="336" width="30" height="23" rx="9" fill="#fff" fill-opacity=".08" stroke="#2e2638" stroke-width="3"/><path d="M-7 345 Q0 341 7 345" stroke="#2e2638" stroke-width="3" fill="none"/>
+  <path d="M-2 352 Q-9 372 1 375 Q8 374 7 367" style="fill:${skd}"/>
+  <ellipse cx="-28" cy="372" rx="9" ry="5" fill="#f08f80" opacity=".28"/><ellipse cx="28" cy="372" rx="9" ry="5" fill="#f08f80" opacity=".28"/>
+  <path d="M-27 385 C-15 374 -4 377 0 381 C4 377 15 374 27 385 C15 395 4 392 0 388 C-4 392 -15 395 -27 385Z" fill="${gray?'#cfcfd7':hc}"/>
+  <path class="mc" d="M-10 398 Q0 403 10 398" stroke="#7a3b3b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="mo" cx="0" cy="399" rx="8" ry="6" fill="#6e2f2f"/>
+  <circle cx="74" cy="520" r="14" style="fill:${skd}"/>
+ </g></g>
+ <g transform="translate(220 0)">
+  <ellipse cx="0" cy="764" rx="116" ry="13" fill="#000" opacity=".28"/>
+  <path d="M-106 526 L106 526 L90 762 L-90 762Z" fill="url(#wd${id})"/><path d="M-82 548 L82 548 L72 742 L-72 742Z" fill="#000" opacity=".1"/>
+  <rect x="-122" y="500" width="244" height="28" rx="9" fill="#6c4127"/><rect x="-122" y="500" width="244" height="7" rx="3.5" fill="#b07a50"/>
+  <circle cx="0" cy="636" r="44" fill="${col}"/><circle cx="0" cy="636" r="36" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
+  <text x="0" y="${ab.length>3?642:645}" text-anchor="middle" style="font:700 ${ab.length>3?17:24}px -apple-system,Inter,sans-serif;fill:#fff">${esc(ab)}</text>
+  <path d="M36 502 C42 470 32 446 24 432" stroke="#2a2430" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="425" rx="7.5" ry="10.5" fill="#3a3340"/><ellipse cx="20" cy="421" rx="2.5" ry="4" fill="#fff" opacity=".25"/>
+ </g>
+ </g>
+ <g class="dust">${dust}</g></g>
+ <path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/>
+ <g transform="translate(440 0) scale(-1 1)"><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/></g>
+ <path d="M-400 -400 H840 V0 H-400Z" fill="#5c1324"/><path d="M-400 0 H-220 V60 ${val} H840 V0Z" fill="#7a1b30"/><path d="M-400 0 H840 V22 H-400Z" fill="#5c1324"/><path d="${fr}" stroke="#e2b25a" stroke-width="3.5" fill="none"/>
+ <g class="px3" id="crowd">${people.join('')}</g>
+ </svg>`;
+}
+function parallax(el){if(!el)return;let raf=0;el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),dx=((e.clientX-r.left)/r.width-.5);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{el.querySelectorAll('.px1').forEach(g=>g.style.transform=`translateX(${dx*-6}px)`);el.querySelectorAll('.px3').forEach(g=>g.style.transform=`translateX(${dx*12}px)`)})});el.addEventListener('pointerleave',()=>el.querySelectorAll('.px1,.px3').forEach(g=>g.style.transform=''))}
+
+/* ---------- shell ---------- */
+const TABS=[['is','Yeni İş','<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>'],['gundem','Gündem','<path d="M5 4.5h11v15H7a2 2 0 0 1-2-2z"/><path d="M16 8.5h3v9a2 2 0 0 1-2 2M8 8.5h5M8 12h5M8 15.5h3"/>'],['home','Kürsü','<path d="M4 9h16M6 9l1.5 11h9L18 9M9 9V6a3 3 0 0 1 6 0v3"/>'],['kadro','Kadro','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14c2.7.2 4.5 2.4 4.5 5.5"/>'],['ayar','Ayarlar','<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>']];
+function shell(){lastHud=null;setTimeout(gapCheck,1500);
+ document.documentElement.style.setProperty('--acc',S.party.color);
+ $('#app').innerHTML=`<div class="screens">${['home','is','gundem','kadro','ayar'].map(k=>`<section class="scr" id="${k}" hidden></section>`).join('')}</div>
+ <nav class="tabs" id="tabs"><span class="lens" id="lens"></span>${TABS.map(([k,l,ic])=>`<button data-t="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('')}</nav>`;
+ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==S.tab){sfx('tap');vib(6);go(b.dataset.t)}else if(b){const sc=$('#'+b.dataset.t);sc&&sc.scrollTo&&sc.scrollTo({top:0,behavior:'smooth'})}};
+ document.title=S.party.name;
+ go(S.tab||'home');fitVH();
+}
+function go(t){S.tab=t;paintTop(t);$$('.scr').forEach(s=>{const on=s.id===t;s.hidden=!on;s.classList.toggle('enter',on)});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));{const ln=$('#lens');if(ln)ln.style.setProperty('--i',TABS.findIndex(x=>x[0]===t))}({home:rHome,is:rIs,gundem:rGundem,kadro:rKadro,ayar:rAyar})[t]();renderDots();const sc=$('#'+t);if(sc&&t!=='home')sc.scrollTop=0}
+function paintTop(t){const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),c=t==='home'?'#5c1324':(dark?'#000000':'#f2f2f7');const m=$('#tc');if(m)m.setAttribute('content',c);document.documentElement.style.background=c}
+function renderDots(){$$('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('dot',(t==='is'&&S.urgent.length>0)||(t==='gundem'&&!!S.unread))})}
+let lastHud=null;
+function renderTop(){const st=$('#hstats'),pd=$('#pday');if(!st)return;const n=nat(0)*100;
+ pd.textContent=`Gün ${S.day} · ${S.elecDue?'Seçim günü':'Seçime '+toElec()+' gün'} · ${['Muhalefet','İktidar','Koalisyon','Koalisyon ortağı'][S.gov]}`;
+ st.innerHTML=`<div><small>Destek</small><b id="hv0">%${n.toFixed(1)}</b></div><div class="${S.kasa<0?'low':''}"><small>Kasa</small><b id="hv1">${S.kasa} mn</b></div><div class="${S.birlik<30?'low':''}"><small>Birlik</small><b id="hv2">${S.birlik}</b></div>`;
+ const now=[n,S.kasa,S.birlik],fm=[v=>'%'+v.toFixed(1),v=>Math.round(v)+' mn',v=>String(Math.round(v))];
+ if(lastHud&&now.some((v,i)=>Math.abs(v-lastHud[i])>.01)){const from=lastHud.slice(),t0=performance.now();now.forEach((v,i)=>{const el=$('#hv'+i);if(el&&Math.abs(v-from[i])>.01){el.textContent=fm[i](from[i]);el.classList.add(v>from[i]?'up':'down')}});
+  const step=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);now.forEach((v,i)=>{const el=$('#hv'+i);if(el&&Math.abs(v-from[i])>.01)el.textContent=fm[i](from[i]+(v-from[i])*e)});if(k<1)requestAnimationFrame(step);else now.forEach((v,i)=>{const el=$('#hv'+i);if(el)el.classList.remove('up','down')})};requestAnimationFrame(step)}
+ lastHud=now}
+function confetti(){const box=document.createElement('div');box.className='cf';const cols=[S.party.color,'#ffcc00','#34c759','#5ac8fa','#ff9500','#fff'];for(let i=0;i<70;i++){const e=document.createElement('i');e.style.cssText=`left:${R()*100}%;background:${pick(cols)};animation-delay:${R()*.6}s;animation-duration:${1.8+R()*1.4}s;transform:rotate(${R()*360}deg);width:${6+R()*6}px;height:${8+R()*8}px`;box.appendChild(e)}document.body.appendChild(box);setTimeout(()=>box.remove(),3600)}
+/* ---------- home ---------- */
+function rHome(){
+ const el=$('#home'),a=S.active;
+ el.innerHTML=`<div class="stage" id="stage">${sceneSVG()}</div>
+ <div class="hud"><div class="hchip"><span class="badge" style="background:${S.party.color}">${esc(S.party.abbr)}</span><div class="t"><b>${esc(S.party.name)}</b><span id="pday"></span></div></div><div class="stats" id="hstats"></div></div>
+ <div class="hbot"><div class="bub" id="bub"></div><button class="btn" id="hb"></button></div>`;
+ renderTop();fitScene();parallax($('#stage'));
+ let say,lbl,fn;
+ if(S.elecDue&&!a){say=pick(['Bugün sandık günü. Halkın kararı başımızın üstünde.','Oylar sayılıyor. Heyecanlıyım, saklamayacağım.']);lbl='Seçim Sonuçlarını İzle';fn=runElection}
+ else if(a&&(a.stage==='speak'||a.stage==='intro')){say=a.prompt+'…';lbl='Konuşmanı Yaz';fn=()=>speakSheet(a)}
+ else if(a&&a.stage==='result'){say=a.res.tepki;lbl='Sonucu Gör';fn=()=>resultSheet(a);stageMood(a.res.final>=70?'happy':a.res.final>=45?'':'sad')}
+ else{say=S.urgent.length?`Acil bir iş var: ${S.urgent[0].title}.`:pick(['Kürsü hazır. Bugün ne yapalım?','Halk bizden bir şey bekliyor.','Hadi, yeni bir iş seçelim.']);lbl=S.urgent.length?'Acil İşe Bak':'Yeni İş Seç';fn=()=>go('is')}
+ bubble(say);$('#hb').textContent=lbl;$('#hb').onclick=()=>{sfx('tap');fn()};
+}
+function fitScene(){const sv=$('#stage svg');if(!sv)return;const land=innerWidth>innerHeight&&innerHeight<600;sv.setAttribute('viewBox',land?'-340 250 1120 620':'-40 0 520 1100');sv.setAttribute('preserveAspectRatio',land?'xMidYMid meet':'xMidYMax meet')}
+function bubble(t){const b=$('#bub');if(b)b.textContent=t}
+function stageMood(m){const s=$('#stage svg');if(!s)return;s.classList.remove('talk','cheer','boo','happy','sad');m.split(' ').filter(Boolean).forEach(x=>s.classList.add(x))}
+
+/* ---------- sheets ---------- */
+let shClose=null;
+function openSheet(h,opt){opt=opt||{};const o=$('#ov');o.innerHTML=`<div class="sheet ${opt.full?'full':''}">${opt.onClose?'<button class="shx" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>':''}${h}</div>`;o.hidden=false;shClose=opt.onClose||null;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));
+ const sh=o.querySelector('.sheet'),x=o.querySelector('.shx');if(x)x.addEventListener('click',e=>{e.stopPropagation();if(!shClose)return;const f=shClose;shClose=null;closeSheet(f)});
+ let y0=null,dy=0;sh.addEventListener('touchstart',e=>{if(sh.scrollTop>0||!shClose)return;y0=e.touches[0].clientY;dy=0;sh.style.transition='none'},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>0)sh.style.transform=`translateY(${dy}px)`},{passive:true});
+ sh.addEventListener('touchend',()=>{if(y0==null)return;sh.style.transition='';y0=null;if(dy>110&&shClose){const f=shClose;shClose=null;closeSheet(f)}else sh.style.transform=''})}
+function closeSheet(cb){const o=$('#ov');if(o.hidden){cb&&cb();return}const sh=o.querySelector('.sheet');if(sh)sh.style.transform='';o.classList.remove('on');setTimeout(()=>{o.hidden=true;o.innerHTML='';cb&&cb()},300)}
+$('#ov').addEventListener('click',e=>{if(e.target.id!=='ov'||!shClose)return;const f=shClose;shClose=null;closeSheet(f)});
+function speakSheet(a){
+ a.stage='speak';save();
+ const hint=slot('danisman')?`<b>${esc(slot('danisman').n.split(' ')[0])}:</b> ${esc(a.goal)}`:`<b>Hedef:</b> ${esc(a.goal)}`;
+ openSheet(`<div style="display:flex;gap:12px;align-items:center">${a.f&&['roportaj','kadro','rakip','koalisyon','suclanan','munazara','gorusme'].includes(a.t)?avatar(a.f):tile(JT[a.t]?a.t:a.type)}<div style="flex:1"><div class="sht" style="margin:0">${esc(a.title)}</div>${a.urgent?'<span class="pill urg">Acil</span>':''}</div></div>
+ <p class="shp" style="margin-top:12px">${esc(a.intro)}</p>
+ <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL.bulb}</svg><div>${hint}</div></div>
+ <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea>
+ <div class="cnt"><span id="wc">0 kelime</span><span>${a.cost?a.cost+' mn':''}</span></div>
+ <button class="btn" id="say">Kürsüden Söyle</button><button class="btn plain" id="later">Sonra</button>`,{onClose:()=>{save();rHome()}});
+ const tx=$('#tx'),wc=()=>{const w=tx.value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=w+' kelime';$('#say').disabled=w<3;a.draft=tx.value};wc();
+ tx.oninput=wc;
+ $('#say').onclick=()=>speak(tx.value.trim());
+ $('#later').onclick=()=>{save();shClose=null;closeSheet(()=>rHome())};
+}
+async function speak(text){
+ const a=S.active;if(!a||!text)return;
+ if(a.cost&&S.kasa<a.cost){toast('Kasada yeterli para yok');return}
+ document.activeElement&&document.activeElement.blur();shClose=null;
+ await new Promise(r=>closeSheet(r));
+ if(S.tab!=='home')go('home');
+ a.text=text;a.stage='eval';stageMood('talk');sfx('tap');
+ const hb=$('#hb');if(hb){hb.disabled=true;hb.textContent=a.aud.charAt(0).toLocaleUpperCase('tr')+a.aud.slice(1)+' dinliyor…'}
+ const words=text.split(/\s+/);let i=0;const iv=setInterval(()=>{const b=$('#bub');if(!b){clearInterval(iv);return}i+=2;b.textContent=words.slice(Math.max(0,i-22),i).join(' ');if(i>=words.length+2)clearInterval(iv)},170);
+ const t0=Date.now(),res=await evaluate(a,text),wait=Math.max(0,Math.min(words.length*85,5000)-(Date.now()-t0));
+ await new Promise(r=>setTimeout(r,wait+400));clearInterval(iv);
+ applyResult(a,res,text);a.res=res;a.stage='result';
+ if(a.type==='koalisyon')a.res.ok=res.final>=55;
+ save();
+ const sc=res.final;
+ if(S.tab==='home'){rHome();if(sc>=85)confetti();stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20);setTimeout(()=>{if(S.active===a&&S.tab==='home'&&$('#ov').hidden)resultSheet(a)},1700)}
+}
+function ringSVG(v,col){const r=36,c=2*Math.PI*r;return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--fill)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1s cubic-bezier(.32,.72,0,1)" data-to="${c*(1-v/100)}"/><text x="42" y="50" text-anchor="middle" style="font:700 24px -apple-system,Inter,sans-serif;fill:var(--ink)">${v}</text></svg>`}
+function resultSheet(a){
+ const r=a.res,sc=r.final,col=sc>=70?'#34c759':sc>=45?'#ff9f0a':'#ff3b30';
+ const d=r.d||{s:0,k:0,b:0},ch=[['Destek',d.s,1,'%'],['Kasa',d.k,0,' mn'],['Birlik',d.b,0,'']].filter(x=>Math.abs(x[1])>=(x[2]?.05:1)).map(x=>`<span class="${x[1]>0?'p':'n'}">${x[0]} ${x[1]>0?'+':'−'}${Math.abs(x[1]).toFixed(x[2])}${x[3]}</span>`).join('');
+ const extra=a.type==='koalisyon'?(r.ok?'Anlaşma sağlandı.':'Masadan kalktılar.'):a.type==='karsilik'?(r.kabul?'Teklifi kabul ettin, kasa doldu.':'Teklifi reddettin.'):'';
+ const adv=slot('danisman');
+ openSheet(`<div class="ring">${ringSVG(sc,col)}<div><b>${sc>=70?'Salon ayakta':sc>=45?'Fena değil':'Tutmadı'}</b><span>Ton: ${esc(r.ton||'-')}${r.local?' · hızlı değerlendirme':''}</span></div></div>
+ <div class="grp"><div class="row"><div class="t"><span style="margin:0;color:var(--ink);font-size:16px">${esc(r.tepki)}${extra?' '+esc(extra):''}</span></div></div></div>
+ <div class="chips" style="margin-top:-10px">${ch||'<span>Etkisi küçük oldu</span>'}${r.vaatler.length&&!['acilis','hesap','karsilik','koalisyon','kadro'].includes(a.type)?`<span>${r.vaatler.length} yeni söz kaydedildi</span>`:''}</div>
+ <div class="grp" style="margin-top:14px"><div class="row av">${adv?avatar(adv.face):tile('meclis')}<div class="t"><b>${adv?esc(adv.n):'Not'}</b><span>${esc(r.danisman||'')}</span></div></div></div>
+ <button class="btn" id="np">Gazeteyi Aç</button>`,{onClose:()=>rHome()});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('#ov circle[data-to]');if(c)c.style.strokeDashoffset=c.dataset.to}));
+ $('#np').onclick=()=>{shClose=null;closeSheet(()=>finishJob(a))};
+}
+
+/* ---------- yeni iş ---------- */
+function jobRow(j,src){const lead=j.f&&['roportaj','kadro','rakip','koalisyon','munazara','gorusme','suclanan'].includes(j.t)?avatar(j.f):tile(JT[j.t]?j.t:j.type);const isAv=lead.startsWith('<svg class="avt');return `<button class="row ${isAv?'av':'ic'}" data-id="${j.id}" data-src="${src}">${lead}<div class="t"><b>${esc(j.title)}</b><span>${esc(j.sub)}</span>${j.urgent?'<span class="pill urg">Acil · 2 gün</span>':''}</div><div class="r">${j.cost?j.cost+' mn':''}${CHEV}</div></button>`}
+function rIs(){
+ const el=$('#is');
+ let h=`<div class="lt">Yeni İş</div><p class="ls">Birini seç, hikaye oradan devam etsin.</p>`;
+ if(S.elecDue){h+=`<div class="grp"><div class="row"><div class="t"><b>Bugün seçim günü</b><span>Yeni iş başlatılmaz. Kürsüye dön ve sonuçları izle.</span></div></div></div><button class="btn" id="g">Kürsüye Git</button>`;el.innerHTML=h;$('#g').onclick=()=>go('home');return}
+ if(S.active){h+=`<div class="sh">Yarım kalan</div><div class="grp">${jobRow(S.active,'a')}</div>`}
+ if(S.urgent.length)h+=`<div class="sh">Acil</div><div class="grp">${S.urgent.map(j=>jobRow(j,'u')).join('')}</div>`;
+ h+=`<div class="sh">Bugün</div><div class="grp">${S.offers.map(j=>jobRow(j,'o')).join('')}</div><p class="ft" style="margin-top:-12px">Her iş bir gün sürer. Seçime ${toElec()} gün var.</p>`;
+ el.innerHTML=h;
+ el.onclick=e=>{const b=e.target.closest('.row[data-id]');if(!b)return;sfx('tap');
+  if(b.dataset.src==='a'){go('home');const a=S.active;if(a.stage==='result')resultSheet(a);else if(a.stage!=='eval')speakSheet(a);return}
+  if(S.active){toast('Önce yarım kalan işi bitir');return}
+  const src=b.dataset.src==='u'?S.urgent:S.offers,j=src.find(x=>x.id===+b.dataset.id);if(!j)return;if(j.cost&&S.kasa<j.cost){toast('Kasada yeterli para yok');return}startJob(j,src)};
+}
+function startJob(j,src){
+ const i=src.indexOf(j);if(i>=0)src.splice(i,1);
+ S.active=j;j.stage='intro';save();
+ const pic=j.f&&['roportaj','kadro','rakip','koalisyon','munazara','gorusme','suclanan'].includes(j.t)?avatar(j.f):tile(JT[j.t]?j.t:j.type);
+ openSheet(`<div class="hero">${pic}<div class="sht" style="margin-top:12px">${esc(j.title)}</div>${j.urgent?'<span class="pill urg">Acil</span>':''}<p class="shp" style="margin-top:8px">${esc(j.intro)}</p></div>
+ <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL.bulb}</svg><div><b>Hedef:</b> ${esc(j.goal)}</div></div>
+ <button class="btn" id="go">Kürsüye Çık</button>`,{onClose:()=>{S.active.stage='speak';save();go('home')}});
+ $('#go').onclick=()=>{shClose=null;closeSheet(()=>{go('home');speakSheet(j)})};
+}
+
+/* ---------- gündem ---------- */
+function rGundem(){
+ S.unread=false;renderDots();
+ const el=$('#gundem'),n=S.issues.length;
+ let h=`<div class="lt">Gündem</div><p class="ls">Her konuşmandan sonra yeni sayı çıkar.</p>`;
+ if(!n){el.innerHTML=h+'<p class="ls">Henüz gazete çıkmadı.</p>';return}
+ curIssue=clamp(curIssue,0,n-1);const is=S.issues[curIssue];
+ h+=`<article class="paper"><div class="mast"><b>${esc(is.paper)}</b><span>Sayı ${is.no} · Gün ${is.day} · Ardena</span></div>
+ <div class="hl">${esc(is.hl)}</div>
+ <div class="lede">${lAv()}<div style="flex:1">${is.quote?`<div class="quote">“${esc(is.quote)}${is.quote.length>=180?'…':''}”</div>`:''}<p>${esc(is.tep)}</p></div></div>
+ <div class="rule"></div>
+ <div class="colm">${avatar(is.cf)}<div><b>Köşe yazısı</b>${esc(is.yorum)}</div></div>
+ <div class="rule"></div>
+ <div class="two"><div><h4>Ülkeden</h4>${is.side.map(s=>`<p>${esc(s)}</p>`).join('')}</div><div><h4>Anket</h4>${is.poll.map((v,i)=>`<div class="bar"><span>${esc(P[i].a)}</span><i style="width:${Math.max(4,Math.min(100,v*220))}%;background:${P[i].col}"></i><span>%${Math.round(v*100)}</span></div>`).join('')}</div></div>
+ ${is.kulis&&is.kulis.length?`<div class="rule"></div><div class="two" style="grid-template-columns:1fr"><div><h4>Kulis</h4>${is.kulis.map(k=>`<p>${esc(k)}…</p>`).join('')}</div></div>`:''}
+ </article>
+ <div class="pager"><button id="pv" ${curIssue===0?'disabled':''}>‹ Önceki</button><span>${curIssue+1} / ${n}</span><button id="nx" ${curIssue>=n-1?'disabled':''}>Sonraki ›</button></div>`;
+ const pr=S.promises.filter(p=>!p.done);
+ h+=`<div class="sh">Verdiğin sözler</div>${pr.length?`<div class="grp">${pr.map(p=>`<div class="row"><div class="t"><b style="font-weight:500">${esc(p.t)}</b><span>${p.reg!=null?REG[p.reg].n+' · ':''}${p.due?(p.due-S.day>0?'Son '+(p.due-S.day)+' gün':'Süre doldu'):'İktidara gelince hesabı sorulur'}</span></div><div class="r">${p.cost} mn</div></div>`).join('')}</div>`:`<p class="ft" style="margin-top:0">Henüz söz vermedin. Konuşmalarındaki vaatler buraya yazılır.</p>`}`;
+ h+=`<div class="sh">Bölgeler</div><div class="grp">${REG.map((r,k)=>{const sh=S.regs[k],ld=[0,1,2,3].sort((a,b)=>sh[b]-sh[a])[0];return `<div class="row"><div class="t"><b style="font-weight:500">${r.n}</b><span>Birinci: ${esc(P[ld].a)} %${Math.round(sh[ld]*100)}</span></div><div class="r" style="color:var(--ink);font-weight:600">%${(sh[0]*100).toFixed(1)}</div></div>`}).join('')}</div><p class="ft">Sağdaki oran senin partinin o bölgedeki oyu.</p>`;
+ el.innerHTML=h;
+ $('#pv').onclick=()=>{curIssue--;sfx('paper');rGundem()};$('#nx').onclick=()=>{curIssue++;sfx('paper');rGundem()};
+}
+
+/* ---------- kadro ---------- */
+const meter=(l,v,max,col,txt)=>`<div class="mt"><span>${l}</span><i><s style="width:${Math.max(3,v/max*100)}%;background:${col}"></s></i><b>${txt!=null?txt:Math.round(v)}</b></div>`;
+function rKadro(){
+ const el=$('#kadro'),L=S.leader;ensureLeader();S.cadres.forEach(ensureCad);
+ const openP=S.promises.filter(p=>!p.done).length;
+ el.innerHTML=`<div class="lt">Kadro</div><p class="ls">Sen ve ekibin. Doğru isim doğru görevde kürsüde fark yaratır.</p>
+ <div class="lcard"><div class="lpor">${portrait('0 286 440 250')}<div class="lname"><b>${esc(L.n)}</b><span>Genel başkan · ${L.age} yaşında · ${S.gen}. nesil</span></div></div>
+ <div class="lstat">${meter('Karizma',L.kar,100,'var(--acc)')}${meter('Tecrübe',L.tec,100,'#5856d6')}${meter('Halkla bağ',L.bag,100,'#34c759')}</div></div>
+ <div class="grp"><div class="row"><div class="t"><b>Konuşma</b></div><div class="r">${L.speeches||0}</div></div><div class="row"><div class="t"><b>Girilen seçim</b></div><div class="r">${S.elections}</div></div><div class="row"><div class="t"><b>En yüksek oy</b></div><div class="r">%${S.best.toFixed(1)}</div></div><div class="row"><div class="t"><b>Bekleyen söz</b></div><div class="r">${openP}</div></div></div>
+ <div class="sh">Görevler</div><div class="grp">${Object.entries(SLOTS).map(([k,v])=>{const c=slot(k);return `<button class="row ${c?'av':''}" data-slot="${k}">${c?avatar(c.face):''}<div class="t"><b>${v.n}</b><span>${c?esc(c.n)+' · +'+Math.round(slotBonus(k))+' puan':v.d}</span></div><div class="r">${c?'':'Ata'}${CHEV}</div></button>`}).join('')}</div>
+ <div class="sh">Ekip</div><div class="grp">${S.cadres.map(c=>{const m=mood(c);return `<button class="row av" data-c="${c.id}">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${esc(c.spec)} · ${c.trait}${c.rank?' · '+c.rank+'. kademe':''}</span><span class="mood" style="color:${m[1]}"><i style="background:${m[1]}"></i>${m[0]}${c.slot?' · '+SLOTS[c.slot].n:''}</span></div><div class="r">${CHEV}</div></button>`}).join('')}
+ <button class="row" id="rc" ${S.cadres.length>=6?'disabled':''}><div class="t"><b class="blue">${S.cadres.length>=6?'Kadro dolu (en fazla 6)':'Yeni İsim Bul'}</b></div><div class="r">${S.cadres.length>=6?'':'8 mn'}</div></button></div>
+ <p class="ft">Ekibin maaşı günde ${(salSum()*.15).toFixed(1)} mn. Görevsiz kalanların sadakati düşer; kırgın olanlar istifa edebilir.</p>`;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');
+  if(b.dataset.c)cadreSheet(cad(+b.dataset.c));
+  else if(b.dataset.slot)slotSheet(b.dataset.slot);
+  else if(b.id==='rc'){if(S.cadres.length>=6)return;if(S.kasa<8){toast('Kasada 8 mn yok');return}recruitSheet()}};
+}
+function cadreSheet(c){
+ ensureCad(c);const m=mood(c);
+ openSheet(`<div class="hero">${avatar(c.face).replace('class="avt ','class="avt l ')}<div class="sht" style="margin-top:10px">${esc(c.n)}</div><p class="ls" style="margin:0">${c.age} yaş · ${esc(c.spec)} · ${c.trait}</p></div>
+ <p class="shp" style="text-align:center;margin:10px 4px 16px">${esc(c.bio)}</p>
+ <div class="grp" style="padding:12px 16px">${meter('Karizma',c.kar,5,'var(--acc)',c.kar+'/5')}${meter('Tecrübe',c.exp,5,'#5856d6',c.exp+'/5')}${meter('Sadakat',c.sad,100,m[1],m[0])}${meter('Risk',c.risk,5,'#ff3b30',c.risk+'/5')}</div>
+ <div class="grp"><div class="row"><div class="t"><b>Maaş</b></div><div class="r">günde ${(c.sal*.15).toFixed(1)} mn</div></div><div class="row"><div class="t"><b>Görev</b></div><div class="r">${c.slot?SLOTS[c.slot].n:'Görevsiz'}</div></div></div>
+ <div class="sh" style="margin-top:0">Görev ver</div>
+ <div class="grp">${[...Object.entries(SLOTS),['',{n:'Görevsiz',d:'Ekipte kalır, sadakati yavaşça düşer'}]].map(([k,v])=>`<button class="row" data-s="${k}"><div class="t"><b>${v.n}</b><span>${v.d}</span></div><div class="r">${(c.slot||'')===k?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>':''}</div></button>`).join('')}</div>
+ <div class="grp"><button class="row" id="gr"><div class="t"><b class="blue">Baş Başa Görüş</b><span>Ona sen yazarsın, sadakati sözlerine göre değişir · 1 gün</span></div></button>
+ <button class="row" id="tf"><div class="t"><b class="blue">Terfi Et</b><span>Sadakat +20, tecrübe +1, maaş artar · 15 mn</span></div></button></div>
+ <div class="grp"><button class="row" id="cx"><div class="t"><b class="red">Kadrodan Çıkar</b></div></button></div>
+ <div class="sh" style="margin-top:0">Geçmiş</div><div class="grp">${(c.hist||[]).map(h=>`<div class="row"><div class="t"><span style="margin:0;color:var(--ink)">${esc(h.t)}</span></div><div class="r">Gün ${h.d}</div></div>`).join('')}</div>`,{onClose:()=>rKadro()});
+ $('#ov .sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');
+  if(b.dataset.s!=null){const s2=b.dataset.s;if(s2){const o=slot(s2);if(o&&o!==c){o.slot=null;hist(o,SLOTS[s2].n+' görevinden alındı')}}if((c.slot||'')!==s2){c.slot=s2||null;hist(c,s2?SLOTS[s2].n+' oldu':'Görevden alındı');if(s2)c.sad=clamp(c.sad+6,0,100)}save();shClose=null;closeSheet(()=>rKadro())}
+  else if(b.id==='gr'){if(S.active){toast('Önce yarım kalan işi bitir');return}if(S.elecDue){toast('Bugün seçim günü');return}const j=mkJob('gorusme',{cid:c.id});shClose=null;closeSheet(()=>{go('home');S.active=j;speakSheet(j)})}
+  else if(b.id==='tf'){if(c.prom>S.day){toast('Yakın zamanda terfi etti');return}if(S.kasa<15){toast('Kasada 15 mn yok');return}kas(-15);c.rank=(c.rank||0)+1;c.sad=clamp(c.sad+20,0,100);c.exp=Math.min(5,c.exp+1);c.sal=Math.round((c.sal+.6)*10)/10;c.prom=S.day+6;hist(c,c.rank+'. kademeye terfi etti');sfx('win');toast(c.n+' terfi etti');save();shClose=null;closeSheet(()=>cadreSheet(c))}
+  else if(b.id==='cx'){S.cadres=S.cadres.filter(x=>x!==c);bir(c.trait==='Sadık'?-5:-2);if(c.sad>=70)bir(-2);toast(c.n+' kadrodan çıkarıldı');save();shClose=null;closeSheet(()=>rKadro())}};
+}
+function slotSheet(k){
+ const v=SLOTS[k],cur=slot(k);
+ openSheet(`<div class="sht">${v.n}</div><p class="ls" style="margin:0 0 14px">${v.d}</p>
+ <div class="grp">${S.cadres.map(c=>{ensureCad(c);const st=k==='sozcu'?c.kar:c.exp;return `<button class="row av" data-c="${c.id}">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${k==='sozcu'?'Karizma':'Tecrübe'} ${st}/5 · ${mood(c)[0]}${c.slot&&c.slot!==k?' · şu an '+SLOTS[c.slot].n:''}</span></div><div class="r">+${2+Math.round(st*1.4)}${cur===c?' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>':''}</div></button>`}).join('')}${cur?'<button class="row" data-c="0"><div class="t"><b class="red">Görevi Boşalt</b></div></button>':''}</div>`,{onClose:()=>rKadro()});
+ $('#ov .sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;sfx('tap');const id=+b.dataset.c;if(cur){cur.slot=null;hist(cur,v.n+' görevinden alındı')}if(id){const c=cad(id);c.slot=k;c.sad=clamp(c.sad+6,0,100);hist(c,v.n+' oldu')}save();shClose=null;closeSheet(()=>rKadro())};
+}
+function recruitSheet(){
+ const cands=[genCad(),genCad(),genCad()];S.cid-=0;
+ openSheet(`<div class="sht">Yeni isim bul</div><p class="ls" style="margin:0 0 14px">Üç aday görüşmeye geldi. Birini seç · 8 mn</p>
+ ${cands.map((c,i)=>`<button class="cand" data-i="${i}"><div class="row av" style="padding:0">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${c.age} yaş · ${esc(c.spec)} · ${c.trait}</span></div></div><p>${esc(c.bio)}</p>${meter('Karizma',c.kar,5,'var(--acc)',c.kar+'/5')}${meter('Tecrübe',c.exp,5,'#5856d6',c.exp+'/5')}${meter('Risk',c.risk,5,'#ff3b30',c.risk+'/5')}<div class="row2"><span>Maaş günde ${(c.sal*.15).toFixed(1)} mn</span><span class="blue">Seç</span></div></button>`).join('')}`,{onClose:()=>rKadro()});
+ $('#ov .sheet').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const c=cands[+b.dataset.i];if(S.kasa<8){toast('Kasada 8 mn yok');return}kas(-8);S.cadres.push(c);sfx('win');toast(c.n+' kadroya katıldı');save();shClose=null;closeSheet(()=>rKadro())};
+}
+
+/* ---------- ayarlar ---------- */
+function rAyar(){
+ const el=$('#ayar');if(!el||!S)return;
+ el.innerHTML=`<div class="lt">Ayarlar</div><p class="ls">Ses, müzik ve parti bilgileri.</p>
+ <div class="grp"><button class="row" data-k="sfx"><div class="t"><b>Ses efektleri</b></div><span class="sw ${S.sfx?'on':''}"></span></button>
+ <button class="row" data-k="music"><div class="t"><b>Sakin müzik</b></div><span class="sw ${S.music?'on':''}"></span></button>
+ <button class="row" data-k="ai"><div class="t"><b>Akıllı değerlendirme</b><span>${sampleFn?'Yazdıklarını yapay zeka okur':'Bu sürümde kelime analizi devrede'}</span></div><span class="sw ${S.ai&&sampleFn?'on':''}"></span></button></div>
+ <div class="sh">Parti</div><div class="grp"><div class="row"><div class="t"><b>Ad</b></div><input class="in" id="pn2" maxlength="28" value="${esc(S.party.name)}" enterkeyhint="done"></div></div>
+ <div class="grp"><button class="row" id="rs"><div class="t"><b class="red">Yeni Parti Kur</b></div></button></div><div id="cf"></div>
+ <p class="ft" style="margin-top:0">Ülke, partiler ve kişiler hayalidir. İlerleme bu cihazda kaydedilir.</p>`;
+ const inp=$('#pn2');inp.onchange=inp.onblur=()=>{const v=inp.value.trim();if(v&&v!==S.party.name){S.party.name=v;buildP();document.title=v;save();toast('Parti adı kaydedildi')}};
+ inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const k=b.dataset.k;if(k==='ai'&&!sampleFn){toast('Akıllı değerlendirme bu sürümde kapalı');return}S[k]=!S[k];if(k==='music')music(S.music);sfx('tap');save();rAyar()}
+  if(b.id==='rs')$('#cf').innerHTML=`<p class="ft" style="margin:-12px 16px 10px">Bu partinin bütün ilerlemesi silinecek.</p><button class="btn" id="rs2" style="background:var(--bad);margin-bottom:22px">Evet, Sıfırdan Başla</button>`;
+  if(b.id==='rs2'){music(false);try{localStorage.removeItem(KEY)}catch(e){}S=null;start()}};
+}
+
+/* ---------- elections ---------- */
+function runElection(){
+ const res=calcSeats();sfx('tap');
+ openSheet(`<div class="lcard" style="margin:-4px 0 14px"><div class="lpor" style="height:170px">${portrait('0 286 440 250')}<div class="lname"><b>Seçim gecesi</b><span>${esc(S.leader.n)} sonuçları bekliyor</span></div></div></div><div class="sht" style="display:none">Seçim gecesi</div><p class="ls" id="en" style="margin:0 0 14px">Bölge sonuçları geliyor…</p><div class="grp" id="er"></div><div id="eo"></div>`,{full:true});
+ let i=0;const step=()=>{const box=$('#er');if(!box)return;if(i<7){const vv=res.v[i],t=vv.reduce((a,b)=>a+b),w=[0,1,2,3].sort((a,b)=>vv[b]-vv[a])[0];box.insertAdjacentHTML('beforeend',`<div class="erow"><span>${REG[i].n}</span><div class="stk">${vv.map((x,j)=>`<i style="width:${x/t*100}%;background:${P[j].col}"></i>`).join('')}</div><b>${esc(P[w].a)}</b></div>`);sfx('tap');i++;setTimeout(step,600)}else elecOutcome(res)};
+ setTimeout(step,600);
+}
+function elecOutcome(res){
+ const s=res.seats,maj=301,ord=[0,1,2,3].sort((a,b)=>s[b]-s[a]),L=ord[0];let txt,btns='';
+ if(s[0]>=maj){txt=`${s[0]} sandalyeyle tek başına iktidar!`;btns=`<button class="btn" data-g="win">Hükümeti Kur</button>`;sfx('win');confetti();vib([40,60,40,60,80])}
+ else if(L===0){const ps=[1,2,3].filter(r=>s[0]+s[r]>=maj);txt='Birinci partisin ama çoğunluk yok.';btns=ps.map((r,i)=>`<button class="btn ${i?'sec':''}" data-g="co:${r}">${esc(P[r].n)} ile Pazarlık</button>`).join('')+`<button class="btn plain" data-g="opp">Muhalefette Kal</button>`}
+ else if(s[L]>=maj){txt=`${esc(P[L].n)} tek başına iktidar oldu.`;btns=`<button class="btn" data-g="opp">Mücadeleye Devam</button>`}
+ else if(s[0]>0&&s[L]+s[0]>=maj){txt=`${esc(P[L].n)} birinci ama çoğunluk yok. Sana ortaklık teklif ediyorlar.`;btns=`<button class="btn" data-g="jr:${L}">Pazarlığa Otur</button><button class="btn plain" data-g="opp">Muhalefette Kal</button>`}
+ else{txt=`${esc(P[L].n)} koalisyon kurdu.`;btns=`<button class="btn" data-g="opp">Mücadeleye Devam</button>`}
+ $('#en').textContent='Bütün sandıklar açıldı.';
+ $('#eo').innerHTML=`<div class="hemi">${hemi(s)}</div><div class="grp">${ord.map(i=>`<div class="row"><div class="t"><b style="font-weight:500"><span class="swt" style="background:${P[i].col}"></span>${esc(P[i].n)}</b></div><div class="r">%${(res.pct[i]*100).toFixed(1)}</div><div class="r" style="color:var(--ink);font-weight:600;min-width:34px;justify-content:flex-end">${s[i]}</div></div>`).join('')}</div>
+ <p class="ft">Çoğunluk için 301 sandalye gerekir. %7 barajı var.</p><div class="sht" style="margin-bottom:14px">${txt}</div>${btns}`;
+ $('#eo').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;const was=inPow();
+  S.lastSeats=s;S.elections++;S.best=Math.max(S.best,res.pct[0]*100);S.elecDue=false;S.nextElec=S.day+12;S.leader.age+=4;
+  if(g==='win'){S.gov=1;S.govParty=0;if(!was)onPower()}
+  else if(g==='opp'){S.gov=0;S.govParty=L===0?ord[1]:L}
+  else{const r=+g.split(':')[1],jr=g.startsWith('jr');S.gov=0;S.govParty=jr?r:L;const j=mkJob('koalisyon',{r,junior:jr});j.urgent=1;S.urgent.unshift(j)}
+  if(was&&!inPow())S.pending.push('İktidar dönemi sona erdi.');
+  S.issues.push({day:S.day,no:S.issues.length+1,paper:'Ardena Postası',hl:`Seçim sonuçları: ${P[0].a} %${(res.pct[0]*100).toFixed(1)}`,quote:'',tep:`${P[0].n} ${s[0]} sandalye kazandı. ${P[L].n} birinci parti.`,yorum:s[0]>=maj?'Tarihi bir zafer. Şimdi asıl sınav başlıyor: verilen sözler.':'Sandıktan çıkan mesaj net: halk henüz tam ikna olmadı.',cf:mkFace(ri(1,99999)),side:sideNews(1),poll:[0,1,2,3].map(nat),kulis:[]});
+  save();
+  closeSheet(()=>{if(S.leader.age>=76)succession();else{refreshOffers();go(g.includes(':')?'is':'home')}});
+ };
+}
+function succession(){
+ const pool=S.cadres.length?S.cadres:[genCad(),genCad()];
+ openSheet(`<div class="hero">${lAv()}<div class="sht" style="margin-top:10px">${esc(S.leader.n)} veda ediyor</div><p class="shp">${S.leader.age} yaşındaki genel başkan kürsüyü yeni nesle bırakıyor. Partiyi kim taşıyacak?</p></div>
+ <div class="grp">${pool.map(c=>`<button class="row av" data-c="${c.id}">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${c.trait} · ${c.age} yaş</span></div><div class="r">${CHEV}</div></button>`).join('')}</div>`);
+ $('#ov .sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=pool.find(x=>x.id===+b.dataset.c);S.leader={n:c.n,age:Math.max(c.age,52),face:c.face,kar:20+(c.kar||3)*14,tec:(c.exp||3)*14,bag:45,speeches:0};S.cadres=S.cadres.filter(x=>x!==c);S.gen++;bir(c.trait==='Sadık'?3:-3);S.pending.push(`${c.n} partinin yeni genel başkanı oldu.`);save();closeSheet(()=>{refreshOffers();go('home')})};
+}
+
+function gapCheck(){return;try{const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden';document.body.appendChild(d);const st=d.offsetHeight;d.remove();const kb=window.visualViewport?innerHeight-visualViewport.height:0;if(st>20&&kb<50&&innerHeight<screen.height-30&&!localStorage.getItem('gapNote')){localStorage.setItem('gapNote','1');openSheet(`<div class="hero"><span class="tile" style="background:#ff9500;width:64px;height:64px;border-radius:16px"><svg viewBox="0 0 24 24" style="width:34px;height:34px">${GL.alert}</svg></span><div class="sht" style="margin-top:14px">Ana ekran simgesini yenile</div><p class="shp">Bu simge oyunun eski bir ayarıyla eklenmiş. iPhone bu yüzden ekranı alttan kısa açıyor ve altta boşluk kalıyor. Düzeltmek için ana ekrandaki simgeyi sil, sonra Safari’den Paylaş → Ana Ekrana Ekle de. İlerlemen kaybolmaz.</p></div><button class="btn" id="gn">Tamam</button>`);$('#gn').onclick=()=>closeSheet()}}catch(e){}}
+/* ---------- tutorial ---------- */
+const TUT=[['mic','#ff9500','Kürsü senin','Burası sahnen. Gri saçlı lider sensin. Her iş kürsüde biter: konuşmayı sen yazarsın.'],['paper','#007aff','Yeni İş','Her gün birkaç iş gelir: miting, röportaj, kriz, pazarlık. Birini seç, hikaye oradan ilerler.'],['bulb','#34c759','Kendi sözlerin','Ne yazarsan dinleyici ona göre tepki verir. Samimiyet, konuya uygunluk ve verdiğin sözler sayılır. Sözlerin kayda geçer; iktidara gelince hesabı sorulur.'],['col','#5856d6','Seçim ve sonrası','Her 12 günde bir seçim var. Kazanırsan iktidar, kaybedersen muhalefet. Oyun hiç bitmez; lider yaşlanınca kadrodan birine devredersin.']];
+function tutorial(i){i=i||0;const t=TUT[i];openSheet(`<div class="hero"><span class="tile" style="background:${t[1]};width:64px;height:64px;border-radius:16px"><svg viewBox="0 0 24 24" style="width:34px;height:34px">${GL[t[0]]}</svg></span><div class="sht" style="margin-top:14px">${t[2]}</div><p class="shp">${t[3]}</p><div class="dots">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div><button class="btn" id="tn">${i<TUT.length-1?'Devam':'Başla'}</button>${i<TUT.length-1?'<button class="btn plain" id="ts">Geç</button>':''}`);
+ $('#tn').onclick=()=>{sfx('tap');closeSheet(()=>{if(i<TUT.length-1)tutorial(i+1)})};const sk=$('#ts');if(sk)sk.onclick=()=>closeSheet()}
+/* ---------- start ---------- */
+function start(){
+ const sv=load();let ideo=0,col=COLS[0];
+ document.documentElement.style.setProperty('--acc',col);
+ $('#app').innerHTML=`<div class="start"><div class="shero">${sceneSVG(true)}</div><div class="sbody">
+ <h1>Kürsü senin.</h1><p class="ls">Yeni partini kur, kürsüye çık, kendi sözlerinle halkı ikna et. Acele yok; hikaye sen konuştukça ilerler.</p>
+ ${sv?`<div class="grp"><button class="row" id="ct"><span class="badge" style="background:${sv.party.color}">${esc(sv.party.abbr)}</span><div class="t"><b>${esc(sv.party.name)} ile devam et</b><span>Gün ${sv.day} · ${esc(sv.leader.n)}</span></div><div class="r">${CHEV}</div></button></div><div class="sh">Ya da yeni parti kur</div>`:''}
+ <div class="grp"><div class="row"><div class="t"><b>Parti adı</b></div><input class="in" id="pn" maxlength="28" placeholder="Halkın Sesi" autocomplete="off" enterkeyhint="next"></div>
+ <div class="row"><div class="t"><b>Genel başkan</b></div><input class="in" id="ln" maxlength="24" value="${esc(nm())}" autocomplete="off" enterkeyhint="done"></div></div>
+ <div class="sh">Siyasi çizgi</div><div class="grp"><div class="seg" id="ch">${IDEO.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}"><b>${x.n}</b><span>${x.d}</span></button>`).join('')}</div></div>
+ <div class="sh">Parti rengi</div><div class="grp"><div class="colr" id="cl">${COLS.map((c,i)=>`<button data-c="${c}" class="${i?'':'on'}" style="background:${c}" aria-label="Renk ${i+1}"></button>`).join('')}</div></div>
+ <button class="btn" id="go">Partiyi Kur</button><p class="ft" style="margin:14px 0 0;text-align:center">Ülke, partiler ve kişiler hayalidir.</p></div></div>`;
+ {const hs=$('.shero svg');hs.setAttribute('viewBox',innerWidth>innerHeight&&innerHeight<600?'-300 300 1040 360':'0 250 440 520');hs.setAttribute('preserveAspectRatio','xMidYMid slice');hs.style.overflow='hidden'}parallax($('.shero'));
+ $('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;ideo=+b.dataset.i;$$('#ch button').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;document.documentElement.style.setProperty('--acc',col);$$('#cl button').forEach(x=>x.classList.toggle('on',x===b))};
+ if(sv)$('#ct').onclick=()=>{S=sv;ensureLeader();S.cadres.forEach(ensureCad);S.pending=S.pending||[];if(S.active&&S.active.stage==='eval')S.active.stage='speak';buildP();ac();if(S.music)music(true);shell()};
+ $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();toast('Partine bir ad ver');return}ac();newGame(n,ideo,col,l);S.pending=S.pending||[];vib(20);shell();setTimeout(tutorial,500)};
+}
+function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height,o=$('#ov'),on=kb>120;
+ a.classList.toggle('kb',on);
+ if(on){a.style.bottom=kb+'px';a.style.top=v.offsetTop+'px';if(o){o.style.bottom=kb+'px';o.style.top=v.offsetTop+'px'}}
+ else{a.style.bottom='';a.style.top='';if(o){o.style.bottom='';o.style.top=''}}}
+function unstick(){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;fitVH()}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitVH);window.visualViewport.addEventListener('scroll',fitVH)}window.addEventListener('resize',()=>{fitVH();fitScene()});
+document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)){setTimeout(unstick,60);setTimeout(unstick,350)}});
+window.addEventListener('pageshow',()=>setTimeout(unstick,50));window.addEventListener('orientationchange',()=>setTimeout(unstick,300));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
+start();
+}
+</script>
+</body>
+</html>
