@@ -201,7 +201,7 @@ textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
 .erow b{text-align:right;font-weight:600}
 .stk{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill)}.stk i{display:block;height:100%}
 .hemi{position:relative;height:150px;margin:6px 0 10px}.hemi svg{position:absolute;inset:0;width:100%;height:100%}
-.swt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.swt,.row .t .swt{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 8px 0 0;vertical-align:0}
 /* toast */
 #toast{position:fixed;left:50%;top:calc(var(--st) + 10px);transform:translate(-50%,-30px);background:light-dark(rgba(255,255,255,.98),rgba(44,44,46,.98));color:var(--ink);padding:11px 18px;border-radius:22px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transition:transform .45s var(--spring),opacity .3s;pointer-events:none;z-index:50;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -327,11 +327,17 @@ function ac(){if(!aCtx){try{aCtx=new (window.AudioContext||window.webkitAudioCon
 function noise(dur,f,q,g){const c=ac();if(!c)return;const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/c.sampleRate;d[i]=(R()*2-1)*(.5+.5*Math.sin(t*90+R()))}const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const gn=c.createGain();gn.gain.setValueAtTime(0,c.currentTime);gn.gain.linearRampToValueAtTime(g,c.currentTime+.15);gn.gain.linearRampToValueAtTime(0,c.currentTime+dur);s.connect(fl).connect(gn).connect(c.destination);s.start()}
 function tone(fr,dur,type,g,slide){const c=ac();if(!c)return;const o=c.createOscillator(),gn=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,c.currentTime);if(slide)o.frequency.linearRampToValueAtTime(slide,c.currentTime+dur);gn.gain.setValueAtTime(g||.08,c.currentTime);gn.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(gn).connect(c.destination);o.start();o.stop(c.currentTime+dur)}
 function sfx(k){if(!S||!S.sfx)return;try{if(k==='tap')tone(660,.08,'sine',.05);if(k==='cheer'){noise(1.8,2200,.6,.22);setTimeout(()=>noise(1.2,1600,.5,.15),300)}if(k==='meh')noise(.8,700,1,.08);if(k==='boo'){tone(180,1.1,'sawtooth',.05,140);noise(1,400,1,.1)}if(k==='paper')noise(.35,3500,.8,.12);if(k==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.08),i*140))}}catch(e){}}
-function music(on){const c=ac();if(!c)return;if(!on){if(musicNodes){musicNodes.g.gain.linearRampToValueAtTime(0,c.currentTime+1);const m=musicNodes;setTimeout(()=>{m.os.forEach(o=>{try{o.stop()}catch(e){}});clearInterval(m.iv)},1100);musicNodes=null}return}
- if(musicNodes)return;const g=c.createGain();g.gain.value=0;g.connect(c.destination);g.gain.linearRampToValueAtTime(.035,c.currentTime+2);
- const ch=[[261.6,329.6,392],[220,277.2,329.6],[174.6,220,261.6],[196,246.9,293.7]];let ci=0;const os=[0,1,2].map(i=>{const o=c.createOscillator();o.type='sine';o.frequency.value=ch[0][i];const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.connect(lp).connect(g);o.start();return o});
- const iv=setInterval(()=>{ci=(ci+1)%4;os.forEach((o,i)=>o.frequency.linearRampToValueAtTime(ch[ci][i],c.currentTime+1.5))},5000);musicNodes={g,os,iv}}
-
+function music(on){const c=ac();if(!c)return;
+ if(!on){if(musicNodes){musicNodes.g.gain.linearRampToValueAtTime(0,c.currentTime+1);const m=musicNodes;setTimeout(()=>{clearInterval(m.iv);try{m.pad.forEach(o=>o.stop())}catch(e){}},1100);musicNodes=null}return}
+ if(musicNodes)return;
+ const g=c.createGain();g.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;g.connect(lp).connect(c.destination);g.gain.linearRampToValueAtTime(.06,c.currentTime+2.5);
+ const dl=c.createDelay();dl.delayTime.value=.38;const fb=c.createGain();fb.gain.value=.32;dl.connect(fb).connect(dl);dl.connect(g);
+ const CH=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+ const pad=[0,1].map(i=>{const o=c.createOscillator(),pg=c.createGain();o.type='sine';o.frequency.value=CH[0][i]/2;pg.gain.value=.18;o.connect(pg).connect(g);o.start();return o});
+ let ci=0,st=0;
+ const note=(f,t)=>{const o=c.createOscillator(),e=c.createGain();o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.22,t+.02);e.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(e);e.connect(g);e.connect(dl);o.start(t);o.stop(t+1.7)};
+ const tick=()=>{const t=c.currentTime+.05,ch=CH[ci],seq=[0,2,1,3,2,1];note(ch[seq[st%6]]*(st%12>5?2:1),t);st++;if(st%12===0){ci=(ci+1)%4;pad.forEach((o,i)=>o.frequency.linearRampToValueAtTime(CH[ci][i]/2,c.currentTime+1.2))}};
+ const iv=setInterval(tick,520);musicNodes={g,pad,iv}}
 /* ---------- new game ---------- */
 function newGame(name,ideo,col,ln){
  const ab=name.trim().split(/\s+/).map(w=>w[0]).join('').toLocaleUpperCase('tr').slice(0,4)||'P';
@@ -795,7 +801,7 @@ function rAyar(){
 /* ---------- elections ---------- */
 function runElection(){
  const res=calcSeats();sfx('tap');
- openSheet(`<div class="sht">Seçim gecesi</div><p class="ls" id="en" style="margin:0 0 14px">Bölge sonuçları geliyor…</p><div class="grp" id="er"></div><div id="eo"></div>`,{full:true});
+ openSheet(`<div class="lcard" style="margin:-4px 0 14px"><div class="lpor" style="height:170px">${portrait('0 286 440 250')}<div class="lname"><b>Seçim gecesi</b><span>${esc(S.leader.n)} sonuçları bekliyor</span></div></div></div><div class="sht" style="display:none">Seçim gecesi</div><p class="ls" id="en" style="margin:0 0 14px">Bölge sonuçları geliyor…</p><div class="grp" id="er"></div><div id="eo"></div>`,{full:true});
  let i=0;const step=()=>{const box=$('#er');if(!box)return;if(i<7){const vv=res.v[i],t=vv.reduce((a,b)=>a+b),w=[0,1,2,3].sort((a,b)=>vv[b]-vv[a])[0];box.insertAdjacentHTML('beforeend',`<div class="erow"><span>${REG[i].n}</span><div class="stk">${vv.map((x,j)=>`<i style="width:${x/t*100}%;background:${P[j].col}"></i>`).join('')}</div><b>${esc(P[w].a)}</b></div>`);sfx('tap');i++;setTimeout(step,600)}else elecOutcome(res)};
  setTimeout(step,600);
 }
