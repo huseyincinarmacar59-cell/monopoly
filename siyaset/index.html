@@ -81,6 +81,9 @@ button.row:active{background:var(--fill)}
 .stats small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 .stats b{display:block;font:700 19px/1.2 var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stats .low b{color:var(--bad)}
+.stats b.up{color:#34c759}.stats b.down{color:#ff3b30}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.cf i{position:absolute;top:-20px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 .hbot{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
 .bub{position:relative;background:light-dark(#fff,#1c1c1e);border-radius:20px;padding:13px 16px;font-size:17px;line-height:1.38;box-shadow:0 10px 30px rgba(10,5,20,.35);margin-bottom:12px;max-height:150px;overflow:hidden;animation:bubIn .4s var(--spring)}
 .bub::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:light-dark(#fff,#1c1c1e);border-top:0}
@@ -115,6 +118,7 @@ button.row:active{background:var(--fill)}
 .ov.on .sheet{transform:none}
 .sheet::before{content:'';position:absolute;top:6px;left:50%;margin-left:-18px;width:36px;height:5px;border-radius:3px;background:var(--sep)}
 .sheet.full{height:calc(100% - var(--st) - 12px)}
+.dots{display:flex;gap:7px;justify-content:center;margin:6px 0 18px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sep)}.dots i.on{background:var(--acc);width:20px;border-radius:4px}
 .shx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;z-index:2}.shx svg{width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:2.6;stroke-linecap:round}
 .sht{font:700 22px/1.2 var(--f);margin:8px 0 6px;text-wrap:balance}
 .shp{color:var(--ink);font-size:16px;margin:0 0 12px;line-height:1.4}
@@ -354,6 +358,9 @@ const JOB={
  bagis:()=>({type:'bagis',ic:'coin',title:'İş dünyası yemeği',sub:'Bağışçılar seni dinlemeye geldi',intro:'Şık bir otelin salonunda iş insanları yemekte. Kasayı doldurmak için iyi bir konuşma lazım. Ama ne vaat ettiğine dikkat et.',prompt:'Bağışçılara konuş',goal:'Güven ver, ama kimseye özel ayrıcalık sözü verme.',aud:'zengin iş insanları',ctx:'Parti için bağış toplama yemeği.',ph:'Değerli misafirler...',mag:.3}),
  kriz:o=>{const c=pick(CRISES),k=ri(0,6);return{type:'kriz',ic:'storm',reg:k,title:`${REG[k].n}: ${c.t}`,sub:`Bölgede ${c.d}`,intro:`${REG[k].loc} ${c.d}. Bütün ülke liderlerin ne diyeceğine bakıyor.`,prompt:'Ulusa sesleniş',goal:'Empati kur, somut yardım açıkla, siyaset yapma.',aud:'bütün ülke, özellikle afetzedeler',ctx:`${REG[k].n} bölgesinde ${c.t.toLowerCase()}: ${c.d}.`,ph:'Sevgili yurttaşlarım...',mag:2.6}},
  rakip:o=>{const r=o&&o.r!=null?o.r:ri(0,2),q=o&&o.q||pick(ATTACKS),R0=RIV[r];return{type:'rakip',ic:'face',f:mkFace(500+r*77),r,title:`${R0.ld}’a cevap`,sub:`${R0.a} lideri: ${q}`,intro:`${R0.n} lideri ${R0.ld} bugün seni hedef aldı: ${q} Kameralar senin cevabını bekliyor.`,prompt:'Cevabını ver',goal:'Sakin ve zekice karşılık ver, hakarete girme.',aud:'televizyon izleyicileri',ctx:`Rakip lider ${R0.ld} (${R0.n}) şöyle dedi: ${q}`,ph:'Sayın '+R0.ld.split(' ')[1]+'...',mag:1.3,press:1}},
+ munazara:o=>{const r=o&&o.r!=null?o.r:[0,1,2].sort((a,b)=>nat(b+1)-nat(a+1))[0],R0=RIV[r],q=pick(['Ekonomi nasıl düzelecek?','Gençlere ne vaat ediyorsunuz?','Neden size güvenelim?','Rakibinizin en büyük hatası ne?']);return{type:'roportaj',t:'munazara',ic:'face',f:mkFace(500+r*77),r,press:1,title:`Canlı münazara: ${R0.ld}`,sub:'Seçim öncesi büyük yayın · milyonlar izliyor',intro:`Stüdyo ışıkları yandı. Karşında ${R0.n} lideri ${R0.ld} var. Sunucu sordu: “${q}”`,prompt:q,goal:'Net ve sakin ol, rakibe değil halka konuş, akılda kalan bir cümle kur.',aud:'canlı yayını izleyen milyonlar',ctx:`Seçimden önce ${R0.ld} ile canlı televizyon münazarası. Soru: ${q}`,ph:'Sayın seyirciler...',mag:2.4,paper:'Sabah Kurye'}},
+ kampus:()=>({type:'miting',t:'kampus',ic:'miting',reg:2,cost:3,title:'Üniversite kampüsü',sub:'Gençler amfide seni bekliyor',intro:'Başkent Üniversitesi’nin büyük amfisi dolu. Gençler iş, kira ve gelecek kaygısını soruyor. Kalıp sözlere tahammülleri yok.',prompt:'Gençlere seslen',goal:'Samimi ol, onların dilinden konuş, somut bir şey söyle.',aud:'üniversite öğrencileri',ctx:'Başkent bölgesinde bir üniversitede öğrencilere konuşma. Gençlerin derdi: iş, kira, gelecek.',ph:'Arkadaşlar...',mag:2.2}),
+ esnaf:o=>{const k=o&&o.reg!=null?o.reg:ri(0,6);return{type:'miting',t:'esnaf',ic:'coin',reg:k,cost:2,title:`${REG[k].n} çarşı ziyareti`,sub:'Esnaf kepenk indirmek üzere',intro:`${REG[k].loc} çarşıda dükkân dükkân geziyorsun. Esnaf kira, vergi ve kredi derdinde. Kahvede herkes etrafına toplandı.`,prompt:'Esnafa söz ver ya da dert dinle',goal:'Dinlediğini göster, yapabileceğin şeyi söyle, abartma.',aud:'çarşı esnafı',ctx:`${REG[k].n} bölgesinde çarşı esnafıyla sohbet. Dertleri: kira, vergi, kredi.`,ph:'Esnaf kardeşlerim...',mag:1.6}},
  meclis:()=>({type:'meclis',ic:'miting',title:'Meclis kürsüsü: bütçe',sub:inPow()?'Bütçeyi savunacaksın':'Hükümetin bütçesini eleştireceksin',intro:inPow()?'Meclis dolu. Muhalefet sıralarından laf atılıyor. Hükümetin bütçesini savunma sırası sende.':'Meclis dolu. Hükümet sıraları sessiz. Bütçeye itirazlarını anlatma sırası sende.',prompt:inPow()?'Bütçeyi savun':'Bütçeyi eleştir',goal:inPow()?'Bütçenin halka faydasını anlat, rakamlarla konuş.':'Eksikleri göster, alternatif sun.',aud:'milletvekilleri ve televizyon izleyicileri',ctx:inPow()?'Hükümetin yıllık bütçesinin mecliste savunulması.':'Hükümet bütçesinin muhalefet tarafından eleştirilmesi.',ph:'Sayın Başkan, değerli milletvekilleri...',mag:1.2}),
  hesap:o=>{const p=S.promises.find(x=>x.id===o.pid);if(!p)return null;return{type:'hesap',ic:'paper',pid:p.id,urgent:1,reg:p.reg,title:`Hesap soruluyor: ${p.t}`,sub:'Verdiğin söz tutulmadı',intro:`Bir zamanlar “${p.t}” diye söz vermiştin. Süre doldu, ortada bir şey yok. ${p.reg!=null?REG[p.reg].n+' halkı':'Halk'} açıklama bekliyor.`,prompt:'Neden yapılmadı? Açıkla',goal:'Dürüst ol, bahane üretme, yeni ve gerçekçi bir tarih ver.',aud:'sözü bekleyen seçmenler',ctx:`Tutulmayan vaat: ${p.t}`,ph:'Size söz vermiştim, biliyorum...',mag:1.6,press:1}},
  acilis:o=>{const p=S.promises.find(x=>x.id===o.pid);if(!p)return null;return{type:'acilis',ic:'ribbon',pid:p.id,cost:p.cost,reg:p.reg,title:`Açılış: ${p.t}`,sub:`Sözünü tut · ${p.cost} mn`,intro:`“${p.t}” sözü tutuldu! Kurdele kesilecek, kalabalık toplandı.`,prompt:'Açılış konuşması yap',goal:'Sevinci paylaş, emeği geçenlere teşekkür et.',aud:'açılışa gelen halk',ctx:`Vaat edilen ${p.t} tamamlandı, açılış töreni.`,ph:'Bugün sözümüzü tutmanın gururunu yaşıyoruz...',mag:2.2}},
@@ -364,7 +371,7 @@ const JOB={
 };
 function mkJob(t,o){const j=JOB[t](o||{});if(j){j.id=ri(1,1e9);j.t=t}return j}
 function refreshOffers(first){
- const pool=['miting','miting','roportaj','bagis','meclis','rakip','kadro','ozur'];
+ const pool=['miting','miting','roportaj','bagis','meclis','rakip','kadro','ozur','kampus','esnaf'];if(toElec()<=4&&toElec()>0)pool.push('munazara','munazara','munazara');
  if(R()<.18)pool.push('kriz');
  const out=[],used=new Set();
  if(first){out.push(mkJob('miting',{reg:2}),mkJob('roportaj'),mkJob('bagis'))}
@@ -417,13 +424,13 @@ function applyResult(job,res,text){
  const b0={s:nat(0)*100,k:S.kasa,b:S.birlik};
  let sc=res.puan;
  sc+=slotBonus('danisman');if(job.press)sc+=slotBonus('sozcu');if(job.type==='miting')sc+=slotBonus('teskilat');sc+=Math.round(((S.leader.kar||55)-55)/12);
- sc=clamp(sc,0,100);res.final=sc;
+ sc=clamp(Math.round(sc),0,100);res.final=sc;
  const k=(sc-50)/50;
  if(job.cost)kas(-job.cost);
  const T=job.type;
  if(T==='miting'){regS(job.reg,k*job.mag*(k>0?REG[job.reg].aff[S.party.ideo]:1));sup(k*.5);bir(k*3)}
  else if(T==='ozur'||T==='hesap'){sup(k*job.mag);bir(k*3);if(res.suclama&&T==='ozur'){sup(-.6);seed('suclanan',ri(2,3),{} ,'Suçladığın kişi konuşmaya hazırlanıyor')}if(T==='hesap'){const p=S.promises.find(x=>x.id===job.pid);if(p){p.due=S.day+8;if(job.reg!=null)regS(job.reg,k*1.5)}}}
- else if(T==='roportaj'||T==='rakip'||T==='meclis'){sup(k*job.mag);if(T==='rakip'&&k>0)rv(job.r+1,-k*.8)}
+ else if(T==='roportaj'||T==='rakip'||T==='meclis'){sup(k*job.mag);if((T==='rakip'||job.t==='munazara')&&k>0)rv(job.r+1,-k*(job.t==='munazara'?1.4:.8))}
  else if(T==='kriz'){regS(job.reg,k*job.mag);sup(k*(inPow()?1.2:.6))}
  else if(T==='bagis'){kas(Math.round(6+sc*.35));if(res.vaatler.length>=2||sc>70&&R()<.4)seed('karsilik',ri(2,4),{},'Bir bağışçı seni arayacakmış')}
  else if(T==='kadro'&&job.gor){const c=cad(job.cid);if(c){c.sad=clamp(c.sad+k*28,0,100);if(k>.2&&R()<.5)c.exp=Math.min(5,c.exp+1);hist(c,sc>=55?'Baş başa görüşme iyi geçti':'Baş başa görüşme gergin geçti');toast(sc>=55?`${c.n} motive oldu`:`${c.n} kırgın ayrıldı`)}}
@@ -446,7 +453,7 @@ function sideNews(n){const out=[];for(let i=0;i<n;i++){const r=ri(1,3),k=ri(0,6)
  else{out.push(`${RIV[r-1].ld}: “${pick(['Ülke yorgun, değişim şart.','Biz icraatla konuşuruz.','Gençlerin sesini duyuyoruz.'])}”`)}}return out}
 function nextDay(){
  S.day++;
- S.cadres.forEach(ensureCad);const inc=2+nat(0)*12+(S.gov===1?4:S.gov?3:0)-salSum()*.5;kas(inc);
+ S.cadres.forEach(ensureCad);const inc=2+nat(0)*12+(S.gov===1?4:S.gov?3:0)-salSum()*.15;kas(inc);
  S.cadres.forEach(c=>{let d=c.slot?.6:-.5;if(c.trait==='Hırslı'&&!c.slot)d-=.7;if(S.birlik<40)d-=.6;if(S.kasa<0)d-=1;c.sad=clamp((c.sad||60)+d,0,100);if(c.sad<35&&!(c.warn>S.day)&&!S.urgent.some(j=>j.cid===c.id)){c.warn=S.day+6;const j=mkJob('kadro',{cid:c.id});if(j){j.urgent=1;j.exp=S.day+2;S.urgent.push(j)}}});
  if(S.kasa<0)bir(-2);
  if(slot('teskilat'))bir(1);
@@ -494,7 +501,7 @@ const GL={
  scale:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
  hand:'<path d="M3 12l4-4 5 2 5-2 4 4-5 5-4-2-4 2z"/>',
  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>'};
-const JT={miting:['mic','#ff9500'],roportaj:['person','#007aff'],bagis:['coin','#34c759'],ozur:['alert','#ff3b30'],kriz:['cloud','#5856d6'],rakip:['bolt','#af52de'],meclis:['col','#30b0c7'],kadro:['person','#ff2d55'],acilis:['ribbon','#34c759'],hesap:['scale','#ff9f0a'],karsilik:['coin','#a2845e'],koalisyon:['hand','#64d2ff']};
+const JT={munazara:['bolt','#ff2d55'],kampus:['mic','#5ac8fa'],esnaf:['coin','#ff9f0a'],miting:['mic','#ff9500'],roportaj:['person','#007aff'],bagis:['coin','#34c759'],ozur:['alert','#ff3b30'],kriz:['cloud','#5856d6'],rakip:['bolt','#af52de'],meclis:['col','#30b0c7'],kadro:['person','#ff2d55'],acilis:['ribbon','#34c759'],hesap:['scale','#ff9f0a'],karsilik:['coin','#a2845e'],koalisyon:['hand','#64d2ff']};
 const tile=(t,big)=>{const [g,c]=JT[t]||['paper','#8e8e93'];return `<span class="tile" style="background:${c}"><svg viewBox="0 0 24 24">${GL[g]}</svg></span>`};
 const CHEV='<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function avatar(f,cls){const id='a'+(uidN++);const bg=mixC(f.sh,'#ffffff',.28);return `<svg class="avt ${cls||''}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><circle cx="50" cy="50" r="50" style="fill:${bg}"/><g clip-path="url(#${id})" transform="translate(6 10) scale(.88)">${faceInner(f)}</g></svg>`}
@@ -577,7 +584,7 @@ function parallax(el){if(!el)return;let raf=0;el.addEventListener('pointermove',
 
 /* ---------- shell ---------- */
 const TABS=[['is','Yeni İş','<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>'],['gundem','Gündem','<path d="M5 4.5h11v15H7a2 2 0 0 1-2-2z"/><path d="M16 8.5h3v9a2 2 0 0 1-2 2M8 8.5h5M8 12h5M8 15.5h3"/>'],['home','Kürsü','<path d="M4 9h16M6 9l1.5 11h9L18 9M9 9V6a3 3 0 0 1 6 0v3"/>'],['kadro','Kadro','<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14c2.7.2 4.5 2.4 4.5 5.5"/>'],['ayar','Ayarlar','<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>']];
-function shell(){
+function shell(){lastHud=null;
  document.documentElement.style.setProperty('--acc',S.party.color);
  $('#app').innerHTML=`<div class="screens">${['home','is','gundem','kadro','ayar'].map(k=>`<section class="scr" id="${k}" hidden></section>`).join('')}</div>
  <nav class="tabs" id="tabs">${TABS.map(([k,l,ic])=>`<button data-t="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('')}</nav>`;
@@ -588,10 +595,15 @@ function shell(){
 function go(t){S.tab=t;paintTop(t);$$('.scr').forEach(s=>{const on=s.id===t;s.hidden=!on;s.classList.toggle('enter',on)});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));({home:rHome,is:rIs,gundem:rGundem,kadro:rKadro,ayar:rAyar})[t]();renderDots();const sc=$('#'+t);if(sc&&t!=='home')sc.scrollTop=0}
 function paintTop(t){const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),c=t==='home'?'#241a35':(dark?'#000000':'#f2f2f7');const m=$('#tc');if(m)m.setAttribute('content',c);document.documentElement.style.background=c}
 function renderDots(){$$('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('dot',(t==='is'&&S.urgent.length>0)||(t==='gundem'&&!!S.unread))})}
+let lastHud=null;
 function renderTop(){const st=$('#hstats'),pd=$('#pday');if(!st)return;const n=nat(0)*100;
  pd.textContent=`Gün ${S.day} · ${S.elecDue?'Seçim günü':'Seçime '+toElec()+' gün'} · ${['Muhalefet','İktidar','Koalisyon','Koalisyon ortağı'][S.gov]}`;
- st.innerHTML=`<div><small>Destek</small><b>%${n.toFixed(1)}</b></div><div class="${S.kasa<0?'low':''}"><small>Kasa</small><b>${S.kasa} mn</b></div><div class="${S.birlik<30?'low':''}"><small>Birlik</small><b>${S.birlik}</b></div>`}
-
+ st.innerHTML=`<div><small>Destek</small><b id="hv0">%${n.toFixed(1)}</b></div><div class="${S.kasa<0?'low':''}"><small>Kasa</small><b id="hv1">${S.kasa} mn</b></div><div class="${S.birlik<30?'low':''}"><small>Birlik</small><b id="hv2">${S.birlik}</b></div>`;
+ const now=[n,S.kasa,S.birlik],fm=[v=>'%'+v.toFixed(1),v=>Math.round(v)+' mn',v=>String(Math.round(v))];
+ if(lastHud&&now.some((v,i)=>Math.abs(v-lastHud[i])>.01)){const from=lastHud.slice(),t0=performance.now();now.forEach((v,i)=>{const el=$('#hv'+i);if(el&&Math.abs(v-from[i])>.01){el.textContent=fm[i](from[i]);el.classList.add(v>from[i]?'up':'down')}});
+  const step=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);now.forEach((v,i)=>{const el=$('#hv'+i);if(el&&Math.abs(v-from[i])>.01)el.textContent=fm[i](from[i]+(v-from[i])*e)});if(k<1)requestAnimationFrame(step);else now.forEach((v,i)=>{const el=$('#hv'+i);if(el)el.classList.remove('up','down')})};requestAnimationFrame(step)}
+ lastHud=now}
+function confetti(){const box=document.createElement('div');box.className='cf';const cols=[S.party.color,'#ffcc00','#34c759','#5ac8fa','#ff9500','#fff'];for(let i=0;i<70;i++){const e=document.createElement('i');e.style.cssText=`left:${R()*100}%;background:${pick(cols)};animation-delay:${R()*.6}s;animation-duration:${1.8+R()*1.4}s;transform:rotate(${R()*360}deg);width:${6+R()*6}px;height:${8+R()*8}px`;box.appendChild(e)}document.body.appendChild(box);setTimeout(()=>box.remove(),3600)}
 /* ---------- home ---------- */
 function rHome(){
  const el=$('#home'),a=S.active;
@@ -621,7 +633,7 @@ $('#ov').addEventListener('click',e=>{if(e.target.id!=='ov'||!shClose)return;con
 function speakSheet(a){
  a.stage='speak';save();
  const hint=slot('danisman')?`<b>${esc(slot('danisman').n.split(' ')[0])}:</b> ${esc(a.goal)}`:`<b>Hedef:</b> ${esc(a.goal)}`;
- openSheet(`<div style="display:flex;gap:12px;align-items:center">${a.f&&['roportaj','kadro','rakip','koalisyon','suclanan'].includes(a.t)?avatar(a.f):tile(a.type)}<div style="flex:1"><div class="sht" style="margin:0">${esc(a.title)}</div>${a.urgent?'<span class="pill urg">Acil</span>':''}</div></div>
+ openSheet(`<div style="display:flex;gap:12px;align-items:center">${a.f&&['roportaj','kadro','rakip','koalisyon','suclanan','munazara','gorusme'].includes(a.t)?avatar(a.f):tile(JT[a.t]?a.t:a.type)}<div style="flex:1"><div class="sht" style="margin:0">${esc(a.title)}</div>${a.urgent?'<span class="pill urg">Acil</span>':''}</div></div>
  <p class="shp" style="margin-top:12px">${esc(a.intro)}</p>
  <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL.bulb}</svg><div>${hint}</div></div>
  <textarea id="tx" placeholder="${esc(a.ph||'Yaz...')}" maxlength="1500">${esc(a.draft||'')}</textarea>
@@ -647,7 +659,7 @@ async function speak(text){
  if(a.type==='koalisyon')a.res.ok=res.final>=55;
  save();
  const sc=res.final;
- if(S.tab==='home'){rHome();stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20);setTimeout(()=>{if(S.active===a&&S.tab==='home'&&$('#ov').hidden)resultSheet(a)},1700)}
+ if(S.tab==='home'){rHome();if(sc>=85)confetti();stageMood(sc>=70?'cheer happy':sc>=45?'':'boo sad');sfx(sc>=70?'cheer':sc>=45?'meh':'boo');vib(sc>=70?[30,40,30]:20);setTimeout(()=>{if(S.active===a&&S.tab==='home'&&$('#ov').hidden)resultSheet(a)},1700)}
 }
 function ringSVG(v,col){const r=36,c=2*Math.PI*r;return `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--fill)" stroke-width="8"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1s cubic-bezier(.32,.72,0,1)" data-to="${c*(1-v/100)}"/><text x="42" y="50" text-anchor="middle" style="font:700 24px -apple-system,Inter,sans-serif;fill:var(--ink)">${v}</text></svg>`}
 function resultSheet(a){
@@ -665,7 +677,7 @@ function resultSheet(a){
 }
 
 /* ---------- yeni iş ---------- */
-function jobRow(j,src){const lead=j.f&&['roportaj','kadro','rakip','koalisyon'].includes(j.t)?avatar(j.f):tile(j.type);const isAv=lead.startsWith('<svg class="avt');return `<button class="row ${isAv?'av':'ic'}" data-id="${j.id}" data-src="${src}">${lead}<div class="t"><b>${esc(j.title)}</b><span>${esc(j.sub)}</span>${j.urgent?'<span class="pill urg">Acil · 2 gün</span>':''}</div><div class="r">${j.cost?j.cost+' mn':''}${CHEV}</div></button>`}
+function jobRow(j,src){const lead=j.f&&['roportaj','kadro','rakip','koalisyon','munazara','gorusme','suclanan'].includes(j.t)?avatar(j.f):tile(JT[j.t]?j.t:j.type);const isAv=lead.startsWith('<svg class="avt');return `<button class="row ${isAv?'av':'ic'}" data-id="${j.id}" data-src="${src}">${lead}<div class="t"><b>${esc(j.title)}</b><span>${esc(j.sub)}</span>${j.urgent?'<span class="pill urg">Acil · 2 gün</span>':''}</div><div class="r">${j.cost?j.cost+' mn':''}${CHEV}</div></button>`}
 function rIs(){
  const el=$('#is');
  let h=`<div class="lt">Yeni İş</div><p class="ls">Birini seç, hikaye oradan devam etsin.</p>`;
@@ -682,7 +694,7 @@ function rIs(){
 function startJob(j,src){
  const i=src.indexOf(j);if(i>=0)src.splice(i,1);
  S.active=j;j.stage='intro';save();
- const pic=j.f&&['roportaj','kadro','rakip','koalisyon'].includes(j.t)?avatar(j.f):tile(j.type);
+ const pic=j.f&&['roportaj','kadro','rakip','koalisyon','munazara','gorusme','suclanan'].includes(j.t)?avatar(j.f):tile(JT[j.t]?j.t:j.type);
  openSheet(`<div class="hero">${pic}<div class="sht" style="margin-top:12px">${esc(j.title)}</div>${j.urgent?'<span class="pill urg">Acil</span>':''}<p class="shp" style="margin-top:8px">${esc(j.intro)}</p></div>
  <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GL.bulb}</svg><div><b>Hedef:</b> ${esc(j.goal)}</div></div>
  <button class="btn" id="go">Kürsüye Çık</button>`,{onClose:()=>{S.active.stage='speak';save();go('home')}});
@@ -706,6 +718,9 @@ function rGundem(){
  ${is.kulis&&is.kulis.length?`<div class="rule"></div><div class="two" style="grid-template-columns:1fr"><div><h4>Kulis</h4>${is.kulis.map(k=>`<p>${esc(k)}…</p>`).join('')}</div></div>`:''}
  </article>
  <div class="pager"><button id="pv" ${curIssue===0?'disabled':''}>‹ Önceki</button><span>${curIssue+1} / ${n}</span><button id="nx" ${curIssue>=n-1?'disabled':''}>Sonraki ›</button></div>`;
+ const pr=S.promises.filter(p=>!p.done);
+ h+=`<div class="sh">Verdiğin sözler</div>${pr.length?`<div class="grp">${pr.map(p=>`<div class="row"><div class="t"><b style="font-weight:500">${esc(p.t)}</b><span>${p.reg!=null?REG[p.reg].n+' · ':''}${p.due?(p.due-S.day>0?'Son '+(p.due-S.day)+' gün':'Süre doldu'):'İktidara gelince hesabı sorulur'}</span></div><div class="r">${p.cost} mn</div></div>`).join('')}</div>`:`<p class="ft" style="margin-top:0">Henüz söz vermedin. Konuşmalarındaki vaatler buraya yazılır.</p>`}`;
+ h+=`<div class="sh">Bölgeler</div><div class="grp">${REG.map((r,k)=>{const sh=S.regs[k],ld=[0,1,2,3].sort((a,b)=>sh[b]-sh[a])[0];return `<div class="row"><div class="t"><b style="font-weight:500">${r.n}</b><span>Birinci: ${esc(P[ld].a)} %${Math.round(sh[ld]*100)}</span></div><div class="r" style="color:var(--ink);font-weight:600">%${(sh[0]*100).toFixed(1)}</div></div>`}).join('')}</div><p class="ft">Sağdaki oran senin partinin o bölgedeki oyu.</p>`;
  el.innerHTML=h;
  $('#pv').onclick=()=>{curIssue--;sfx('paper');rGundem()};$('#nx').onclick=()=>{curIssue++;sfx('paper');rGundem()};
 }
@@ -722,7 +737,7 @@ function rKadro(){
  <div class="sh">Görevler</div><div class="grp">${Object.entries(SLOTS).map(([k,v])=>{const c=slot(k);return `<button class="row ${c?'av':''}" data-slot="${k}">${c?avatar(c.face):''}<div class="t"><b>${v.n}</b><span>${c?esc(c.n)+' · +'+Math.round(slotBonus(k))+' puan':v.d}</span></div><div class="r">${c?'':'Ata'}${CHEV}</div></button>`}).join('')}</div>
  <div class="sh">Ekip</div><div class="grp">${S.cadres.map(c=>{const m=mood(c);return `<button class="row av" data-c="${c.id}">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${esc(c.spec)} · ${c.trait}${c.rank?' · '+c.rank+'. kademe':''}</span><span class="mood" style="color:${m[1]}"><i style="background:${m[1]}"></i>${m[0]}${c.slot?' · '+SLOTS[c.slot].n:''}</span></div><div class="r">${CHEV}</div></button>`}).join('')}
  <button class="row" id="rc" ${S.cadres.length>=6?'disabled':''}><div class="t"><b class="blue">${S.cadres.length>=6?'Kadro dolu (en fazla 6)':'Yeni İsim Bul'}</b></div><div class="r">${S.cadres.length>=6?'':'8 mn'}</div></button></div>
- <p class="ft">Ekibin maaşı günde ${(salSum()*.5).toFixed(1)} mn. Görevsiz kalanların sadakati düşer; kırgın olanlar istifa edebilir.</p>`;
+ <p class="ft">Ekibin maaşı günde ${(salSum()*.15).toFixed(1)} mn. Görevsiz kalanların sadakati düşer; kırgın olanlar istifa edebilir.</p>`;
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');
   if(b.dataset.c)cadreSheet(cad(+b.dataset.c));
   else if(b.dataset.slot)slotSheet(b.dataset.slot);
@@ -733,7 +748,7 @@ function cadreSheet(c){
  openSheet(`<div class="hero">${avatar(c.face).replace('class="avt ','class="avt l ')}<div class="sht" style="margin-top:10px">${esc(c.n)}</div><p class="ls" style="margin:0">${c.age} yaş · ${esc(c.spec)} · ${c.trait}</p></div>
  <p class="shp" style="text-align:center;margin:10px 4px 16px">${esc(c.bio)}</p>
  <div class="grp" style="padding:12px 16px">${meter('Karizma',c.kar,5,'var(--acc)',c.kar+'/5')}${meter('Tecrübe',c.exp,5,'#5856d6',c.exp+'/5')}${meter('Sadakat',c.sad,100,m[1],m[0])}${meter('Risk',c.risk,5,'#ff3b30',c.risk+'/5')}</div>
- <div class="grp"><div class="row"><div class="t"><b>Maaş</b></div><div class="r">günde ${(c.sal*.5).toFixed(1)} mn</div></div><div class="row"><div class="t"><b>Görev</b></div><div class="r">${c.slot?SLOTS[c.slot].n:'Görevsiz'}</div></div></div>
+ <div class="grp"><div class="row"><div class="t"><b>Maaş</b></div><div class="r">günde ${(c.sal*.15).toFixed(1)} mn</div></div><div class="row"><div class="t"><b>Görev</b></div><div class="r">${c.slot?SLOTS[c.slot].n:'Görevsiz'}</div></div></div>
  <div class="sh" style="margin-top:0">Görev ver</div>
  <div class="grp">${[...Object.entries(SLOTS),['',{n:'Görevsiz',d:'Ekipte kalır, sadakati yavaşça düşer'}]].map(([k,v])=>`<button class="row" data-s="${k}"><div class="t"><b>${v.n}</b><span>${v.d}</span></div><div class="r">${(c.slot||'')===k?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>':''}</div></button>`).join('')}</div>
  <div class="grp"><button class="row" id="gr"><div class="t"><b class="blue">Baş Başa Görüş</b><span>Ona sen yazarsın, sadakati sözlerine göre değişir · 1 gün</span></div></button>
@@ -755,7 +770,7 @@ function slotSheet(k){
 function recruitSheet(){
  const cands=[genCad(),genCad(),genCad()];S.cid-=0;
  openSheet(`<div class="sht">Yeni isim bul</div><p class="ls" style="margin:0 0 14px">Üç aday görüşmeye geldi. Birini seç · 8 mn</p>
- ${cands.map((c,i)=>`<button class="cand" data-i="${i}"><div class="row av" style="padding:0">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${c.age} yaş · ${esc(c.spec)} · ${c.trait}</span></div></div><p>${esc(c.bio)}</p>${meter('Karizma',c.kar,5,'var(--acc)',c.kar+'/5')}${meter('Tecrübe',c.exp,5,'#5856d6',c.exp+'/5')}${meter('Risk',c.risk,5,'#ff3b30',c.risk+'/5')}<div class="row2"><span>Maaş günde ${(c.sal*.5).toFixed(1)} mn</span><span class="blue">Seç</span></div></button>`).join('')}`,{onClose:()=>rKadro()});
+ ${cands.map((c,i)=>`<button class="cand" data-i="${i}"><div class="row av" style="padding:0">${avatar(c.face)}<div class="t"><b>${esc(c.n)}</b><span>${c.age} yaş · ${esc(c.spec)} · ${c.trait}</span></div></div><p>${esc(c.bio)}</p>${meter('Karizma',c.kar,5,'var(--acc)',c.kar+'/5')}${meter('Tecrübe',c.exp,5,'#5856d6',c.exp+'/5')}${meter('Risk',c.risk,5,'#ff3b30',c.risk+'/5')}<div class="row2"><span>Maaş günde ${(c.sal*.15).toFixed(1)} mn</span><span class="blue">Seç</span></div></button>`).join('')}`,{onClose:()=>rKadro()});
  $('#ov .sheet').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const c=cands[+b.dataset.i];if(S.kasa<8){toast('Kasada 8 mn yok');return}kas(-8);S.cadres.push(c);sfx('win');toast(c.n+' kadroya katıldı');save();shClose=null;closeSheet(()=>rKadro())};
 }
 
@@ -786,7 +801,7 @@ function runElection(){
 }
 function elecOutcome(res){
  const s=res.seats,maj=301,ord=[0,1,2,3].sort((a,b)=>s[b]-s[a]),L=ord[0];let txt,btns='';
- if(s[0]>=maj){txt=`${s[0]} sandalyeyle tek başına iktidar!`;btns=`<button class="btn" data-g="win">Hükümeti Kur</button>`;sfx('win')}
+ if(s[0]>=maj){txt=`${s[0]} sandalyeyle tek başına iktidar!`;btns=`<button class="btn" data-g="win">Hükümeti Kur</button>`;sfx('win');confetti();vib([40,60,40,60,80])}
  else if(L===0){const ps=[1,2,3].filter(r=>s[0]+s[r]>=maj);txt='Birinci partisin ama çoğunluk yok.';btns=ps.map((r,i)=>`<button class="btn ${i?'sec':''}" data-g="co:${r}">${esc(P[r].n)} ile Pazarlık</button>`).join('')+`<button class="btn plain" data-g="opp">Muhalefette Kal</button>`}
  else if(s[L]>=maj){txt=`${esc(P[L].n)} tek başına iktidar oldu.`;btns=`<button class="btn" data-g="opp">Mücadeleye Devam</button>`}
  else if(s[0]>0&&s[L]+s[0]>=maj){txt=`${esc(P[L].n)} birinci ama çoğunluk yok. Sana ortaklık teklif ediyorlar.`;btns=`<button class="btn" data-g="jr:${L}">Pazarlığa Otur</button><button class="btn plain" data-g="opp">Muhalefette Kal</button>`}
@@ -812,6 +827,10 @@ function succession(){
  $('#ov .sheet').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=pool.find(x=>x.id===+b.dataset.c);S.leader={n:c.n,age:Math.max(c.age,52),face:c.face,kar:20+(c.kar||3)*14,tec:(c.exp||3)*14,bag:45,speeches:0};S.cadres=S.cadres.filter(x=>x!==c);S.gen++;bir(c.trait==='Sadık'?3:-3);S.pending.push(`${c.n} partinin yeni genel başkanı oldu.`);save();closeSheet(()=>{refreshOffers();go('home')})};
 }
 
+/* ---------- tutorial ---------- */
+const TUT=[['mic','#ff9500','Kürsü senin','Burası sahnen. Gri saçlı lider sensin. Her iş kürsüde biter: konuşmayı sen yazarsın.'],['paper','#007aff','Yeni İş','Her gün birkaç iş gelir: miting, röportaj, kriz, pazarlık. Birini seç, hikaye oradan ilerler.'],['bulb','#34c759','Kendi sözlerin','Ne yazarsan dinleyici ona göre tepki verir. Samimiyet, konuya uygunluk ve verdiğin sözler sayılır. Sözlerin kayda geçer; iktidara gelince hesabı sorulur.'],['col','#5856d6','Seçim ve sonrası','Her 12 günde bir seçim var. Kazanırsan iktidar, kaybedersen muhalefet. Oyun hiç bitmez; lider yaşlanınca kadrodan birine devredersin.']];
+function tutorial(i){i=i||0;const t=TUT[i];openSheet(`<div class="hero"><span class="tile" style="background:${t[1]};width:64px;height:64px;border-radius:16px"><svg viewBox="0 0 24 24" style="width:34px;height:34px">${GL[t[0]]}</svg></span><div class="sht" style="margin-top:14px">${t[2]}</div><p class="shp">${t[3]}</p><div class="dots">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div><button class="btn" id="tn">${i<TUT.length-1?'Devam':'Başla'}</button>${i<TUT.length-1?'<button class="btn plain" id="ts">Geç</button>':''}`);
+ $('#tn').onclick=()=>{sfx('tap');closeSheet(()=>{if(i<TUT.length-1)tutorial(i+1)})};const sk=$('#ts');if(sk)sk.onclick=()=>closeSheet()}
 /* ---------- start ---------- */
 function start(){
  const sv=load();let ideo=0,col=COLS[0];
@@ -828,7 +847,7 @@ function start(){
  $('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;ideo=+b.dataset.i;$$('#ch button').forEach(x=>x.classList.toggle('on',x===b))};
  $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;document.documentElement.style.setProperty('--acc',col);$$('#cl button').forEach(x=>x.classList.toggle('on',x===b))};
  if(sv)$('#ct').onclick=()=>{S=sv;ensureLeader();S.cadres.forEach(ensureCad);S.pending=S.pending||[];if(S.active&&S.active.stage==='eval')S.active.stage='speak';buildP();ac();if(S.music)music(true);shell()};
- $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();toast('Partine bir ad ver');return}ac();newGame(n,ideo,col,l);S.pending=S.pending||[];vib(20);shell()};
+ $('#go').onclick=()=>{const n=$('#pn').value.trim(),l=$('#ln').value.trim()||nm();if(!n){$('#pn').focus();toast('Partine bir ad ver');return}ac();newGame(n,ideo,col,l);S.pending=S.pending||[];vib(20);shell();setTimeout(tutorial,500)};
 }
 function fitVH(){const a=$('#app'),v=window.visualViewport;if(!a||!v)return;const kb=window.innerHeight-v.height,o=$('#ov'),on=kb>120;
  a.classList.toggle('kb',on);
