@@ -389,22 +389,37 @@ function refreshOffers(first){
 /* ---------- evaluation ---------- */
 const KW={ozur:['özür','affınıza','affet','hata','yanlış yaptı','üzgünüm','sorumluluğ','kusur'],suc:['yüzünden','iftira','komplo','onlar yaptı','suçlu onlar','hain','karalama','onların suçu'],vaat:['söz veriyorum','söz','yapacağız','getireceğiz','açacağız','kuracağız','vereceğiz','artıracağız','düşüreceğiz','çözeceğiz','yatırım'],duygu:['kardeş','sevgili','halkım','yürekten','gönül','birlikte','beraber','umut','sizinle','canım'],kibir:['asla','hesap vermem','umurumda','haddini','beni kimse'],hak:['aptal','salak','gerizekalı','şerefsiz','alçak','geri zekalı','pislik','haysiyetsiz'],tes:['teşekkür','sağ olun','minnettar','emeği geçen'],ret:['kabul edemem','hayır','reddediyorum','mümkün değil','olmaz'],kab:['kabul','anlaştık','olur','tamam']};
 const has=(t,a)=>a.filter(w=>t.includes(w)).length;
+const STOP=new Set('bir bu şu ile için gibi daha çok kadar olan olarak veya ama fakat çünkü hiç her şey diye değil sizin bizim onun benim siz biz ben sen o mi mı mu mü ve de da ki ne nasıl neden niçin'.split(' '));
+const stem=w=>w.replace(/[^a-zçğıöşü0-9]/g,'').slice(0,5);
+const toks=x=>x.toLocaleLowerCase('tr').split(/[^a-zçğıöşü0-9]+/).filter(w=>w.length>=4&&!STOP.has(w)).map(stem);
 function localEval(job,text){
- const t=text.toLocaleLowerCase('tr'),words=t.split(/\s+/).filter(Boolean).length;
+ const t=text.toLocaleLowerCase('tr'),wl=t.split(/\s+/).filter(Boolean),words=wl.length;
  const c={};for(const k in KW)c[k]=has(t,KW[k]);
- let s=30+Math.min(25,words*.6)-(words>220?10:0);
- s+=Math.min(14,c.duygu*5)+Math.min(8,c.tes*4)-c.kibir*8-c.hak*25;
+ const topic=new Set(toks((job.ctx||'')+' '+(job.prompt||'')+' '+(job.sub||'')));const mine=toks(text);const hit=new Set(mine.filter(w=>topic.has(w))).size;
+ const uniq=new Set(wl).size/Math.max(1,words),shout=(text.match(/!/g)||[]).length>4||(text.replace(/[^A-ZÇĞİÖŞÜ]/g,'').length>text.length*.5&&words>3);
+ const lo=job.type==='rakip'?12:20,hi=job.type==='rakip'?90:170;
+ let s=28+Math.min(18,words*.45)-(words>hi?8:0)-(words<lo?6:0);
+ s+=Math.min(18,hit*6)+Math.min(12,c.duygu*4)+Math.min(6,c.tes*3)-c.kibir*8-c.hak*25-(uniq<.5&&words>12?10:0)-(shout?6:0);
+ if(/\d/.test(t))s+=4;
  if(job.type==='ozur'||job.type==='hesap'){s+=c.ozur?16:-12;s-=c.suc*10}
- if(job.type==='miting'){const r=REG[job.reg];if(t.includes(r.n.toLocaleLowerCase('tr').split(' ')[0]))s+=8;s+=Math.min(12,c.vaat*4)}
+ if(job.type==='miting'){const r=REG[job.reg];if(r&&t.includes(r.n.toLocaleLowerCase('tr').split(' ')[0]))s+=8;s+=Math.min(10,c.vaat*3)}
  if(job.type==='kriz'){s+=c.duygu?6:0;s-=c.suc*8;s+=c.vaat?6:0}
- if(job.type==='rakip'){s-=c.hak*10;s+=words>15&&words<90?6:0}
- if(job.type==='kadro'||job.type==='koalisyon'){s+=c.duygu*3+(t.includes('teklif')||t.includes('görev')||t.includes('bakan')?10:0)}
+ if(job.type==='rakip'){s-=c.hak*10}
+ if(job.type==='kadro'||job.type==='koalisyon'){s+=c.duygu*3+(/teklif|görev|bakan|terfi|söz veriyorum|değer/.test(t)?10:0)}
+ if(job.type==='bagis'&&c.vaat>2)s-=4;
  if(words<6)s=Math.min(s,18);
- s=clamp(Math.round(s+rnd(-6,6)),3,97);
- const vaatler=c.vaat?text.split(/[.!?\n]+/).filter(x=>KW.vaat.some(w=>x.toLocaleLowerCase('tr').includes(w))).slice(0,2).map(x=>x.trim().slice(0,60)):[];
- const ton=c.hak?'sert':c.kibir?'kibirli':c.duygu>1?'samimi':c.vaat>2?'coşkulu':words<12?'soğuk':'ölçülü';
- const tep=s>75?'Alkışlar uzun süre dinmedi.':s>55?'Dinleyenler başını sallayarak onayladı.':s>35?'Tepkiler karışık, bazıları ikna olmadı.':'Salonda soğuk bir sessizlik vardı.';
- return{puan:s,ton,ozur:c.ozur>0,suclama:c.suc>0,kabul:job.offer?(c.ret>0?false:c.kab>0):null,riskli:c.hak>0,vaatler,tepki:tep,manset:s>65?`${S.party.abbr} lideri ${pick(['salonu fethetti','gönülleri kazandı','çok konuşulacak bir konuşma yaptı'])}`:s>40?`${S.party.abbr} liderinden ölçülü sözler`:`${S.party.abbr} lideri ${pick(['ikna edemedi','eleştirilerin hedefinde','zor anlar yaşadı'])}`,yorum:s>60?'Sözlerinde bir sıcaklık vardı. Uzun zamandır böyle bir dil duymamıştık.':'Daha net ve daha içten olmalıydı. Bu haliyle akılda kalmayacak.',danisman:job.goal,local:1};
+ s=clamp(Math.round(s+rnd(-5,5)),3,97);
+ const vaatler=c.vaat?text.split(/[.!?\n]+/).filter(x=>KW.vaat.some(w=>x.toLocaleLowerCase('tr').includes(w))).slice(0,2).map(x=>x.trim().slice(0,60)).filter(x=>x.length>6):[];
+ const ton=c.hak?'sert':shout?'bağıran':c.kibir?'kibirli':c.duygu>1?'samimi':c.vaat>2?'coşkulu':words<12?'soğuk':'ölçülü';
+ const reg=job.reg!=null?REG[job.reg]:null,ab=S.party.abbr;
+ const band=s>75?3:s>55?2:s>35?1:0;
+ const TEP={miting:['Meydan sessizliğe gömüldü, bazıları dağılmaya başladı.','Kalabalık kararsız; alkışlar cılız kaldı.','Kalabalık başını sallayarak alkışladı.','Meydan coştu, sloganlar dakikalarca sürdü.'],press:['Gazeteciler birbirine bakıp not almayı bıraktı.','Muhabirler ikna olmuş görünmüyordu.','Basın mensupları cevabını dikkatle not aldı.','Salondakiler cevabının ardından alkışladı.'],kadro:['Karşındaki kişi soğuk bir şekilde dinledi.','Pek ikna olmuş görünmüyor.','Gözlerinde bir yumuşama vardı.','Elini sıktı ve gülümsedi.']};
+ const grp=(job.type==='miting'||job.type==='kriz')?'miting':(job.type==='kadro'||job.type==='koalisyon'||job.type==='karsilik')?'kadro':'press';
+ const tep=TEP[grp][band];
+ const MS=[[`${ab} lideri zor anlar yaşadı`,`${ab} liderine soğuk karşılama`,`${ab} lideri ikna edemedi`],[`${ab} liderinden ölçülü sözler`,`${ab} lideri karışık tepki aldı`,`Kararsız bir konuşma`],[`${ab} lideri güven verdi`,`${ab} liderinden net mesajlar`,reg?`${reg.n} ${ab} liderini dinledi`:`${ab} lideri dikkat çekti`],[`${ab} lideri salonu fethetti`,reg?`${reg.n} ${ab} liderine kucak açtı`:`${ab} liderinden tarihi konuşma`,`Herkes bu konuşmayı konuşuyor`]];
+ const YR=[['Bu konuşma akılda kalmayacak. Dinleyicinin derdine hiç dokunmadı.','Kalıp cümleler, boş vaatler. Daha fazlası beklenirdi.'],['Doğru yerlere değindi ama heyecan yaratamadı.','Fena değil; ama ikna etmek için daha somut olmalıydı.'],['Sözlerinde bir sıcaklık vardı. Dinleyenlerin derdini bildiği belliydi.','Net ve anlaşılır bir dil. Uzun zamandır böylesini duymamıştık.'],['Uzun zamandır böyle bir konuşma dinlememiştik. Hem içten hem somut.','Bu konuşma partisinin kaderini değiştirebilir.']];
+ let tip=job.goal;if(!hit)tip=reg?`${reg.n} halkının derdine doğrudan değinmedin.`:'Asıl konuya, sorulan soruya doğrudan değinmedin.';else if(words<lo)tip='Biraz daha uzun ve ayrıntılı konuşabilirsin.';else if(c.hak||c.kibir)tip='Sert ve kibirli ifadeler seni yıpratır.';else if(!c.duygu&&grp!=='press')tip='Dinleyenlere daha sıcak hitap et.';else if(!/\d/.test(t)&&band<3)tip='Bir rakam ya da somut bir örnek sözlerini güçlendirir.';
+ return{puan:s,ton,ozur:c.ozur>0,suclama:c.suc>0,kabul:job.offer?(c.ret>0?false:c.kab>0):null,riskli:c.hak>0,vaatler,tepki:tep,manset:pick(MS[band]),yorum:pick(YR[band]),danisman:tip,local:1};
 }
 async function evaluate(job,text){
  if(S.ai&&sampleFn){
