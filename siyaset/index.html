@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" id="tc" content="#f2f2f7">
+<meta name="theme-color" id="tc" content="#7a1b30">
 <title>Yeni Parti</title>
 <link rel="apple-touch-icon" href="icon2.png">
 <link rel="icon" type="image/png" href="icon2.png">
@@ -618,7 +618,7 @@ function sceneSVG(demo){
  <g class="dust">${dust}</g></g>
  <path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/>
  <g transform="translate(440 0) scale(-1 1)"><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/></g>
- <path d="M-400 -400 H840 V0 H-400Z" fill="#5c1324"/><path d="M-400 0 H-220 V60 ${val} H840 V0Z" fill="#7a1b30"/><path d="M-400 0 H840 V22 H-400Z" fill="#5c1324"/><path d="${fr}" stroke="#e2b25a" stroke-width="3.5" fill="none"/>
+ <path d="M-400 -400 H840 V0 H-400Z" fill="#7a1b30"/><path d="M-400 0 H-220 V60 ${val} H840 V0Z" fill="#7a1b30"/><path d="M-400 0 H840 V22 H-400Z" fill="#7a1b30"/><path d="${fr}" stroke="#e2b25a" stroke-width="3.5" fill="none"/>
  <g class="px3" id="crowd">${people.join('')}</g>
  </svg>`;
 }
@@ -635,7 +635,7 @@ function shell(){lastHud=null;setTimeout(gapCheck,1500);
  go(S.tab||'home');fitVH();
 }
 function go(t){S.tab=t;paintTop(t);$$('.scr').forEach(s=>{const on=s.id===t;s.hidden=!on;s.classList.toggle('enter',on)});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));{const ln=$('#lens');if(ln)ln.style.setProperty('--i',TABS.findIndex(x=>x[0]===t))}({home:rHome,is:rIs,gundem:rGundem,kadro:rKadro,ayar:rAyar})[t]();renderDots();const sc=$('#'+t);if(sc&&t!=='home')sc.scrollTop=0}
-function paintTop(t){const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),c=t==='home'?'#5c1324':(dark?'#000000':'#f2f2f7');const m=$('#tc');if(m)m.setAttribute('content',c);document.documentElement.style.background=c}
+function paintTop(t){const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),c=t==='home'?'#7a1b30':(dark?'#000000':'#f2f2f7');const m=$('#tc');if(m)m.setAttribute('content',c);document.documentElement.style.background=c}
 function renderDots(){$$('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('dot',(t==='is'&&S.urgent.length>0)||(t==='gundem'&&!!S.unread))})}
 let lastHud=null;
 function renderTop(){const st=$('#hstats'),pd=$('#pday');if(!st)return;const n=nat(0)*100;
@@ -879,6 +879,7 @@ function tutorial(i){i=i||0;const t=TUT[i];openSheet(`<div class="hero"><span cl
 function start(){
  const sv=load();let ideo=0,col=COLS[0];
  document.documentElement.style.setProperty('--acc',col);
+ {const m=$('#tc');if(m)m.setAttribute('content','#7a1b30');document.documentElement.style.background='#7a1b30'}
  $('#app').innerHTML=`<div class="start"><div class="shero">${sceneSVG(true)}</div><div class="sbody">
  <h1>Kürsü senin.</h1><p class="ls">Yeni partini kur, kürsüye çık, kendi sözlerinle halkı ikna et. Acele yok; hikaye sen konuştukça ilerler.</p>
  ${sv?`<div class="grp"><button class="row" id="ct"><span class="badge" style="background:${sv.party.color}">${esc(sv.party.abbr)}</span><div class="t"><b>${esc(sv.party.name)} ile devam et</b><span>Gün ${sv.day} · ${esc(sv.leader.n)}</span></div><div class="r">${CHEV}</div></button></div><div class="sh">Ya da yeni parti kur</div>`:''}
@@ -887,7 +888,7 @@ function start(){
  <div class="sh">Siyasi çizgi</div><div class="grp"><div class="seg" id="ch">${IDEO.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}"><b>${x.n}</b><span>${x.d}</span></button>`).join('')}</div></div>
  <div class="sh">Parti rengi</div><div class="grp"><div class="colr" id="cl">${COLS.map((c,i)=>`<button data-c="${c}" class="${i?'':'on'}" style="background:${c}" aria-label="Renk ${i+1}"></button>`).join('')}</div></div>
  <button class="btn" id="go">Partiyi Kur</button><p class="ft" style="margin:14px 0 0;text-align:center">Ülke, partiler ve kişiler hayalidir.</p></div></div>`;
- {const hs=$('.shero svg');hs.setAttribute('viewBox',innerWidth>innerHeight&&innerHeight<600?'-300 300 1040 360':'0 250 440 520');hs.setAttribute('preserveAspectRatio','xMidYMid slice');hs.style.overflow='hidden'}parallax($('.shero'));
+ {const hs=$('.shero svg');hs.setAttribute('viewBox',innerWidth>innerHeight&&innerHeight<600?'-300 0 1040 360':'0 0 440 520');hs.setAttribute('preserveAspectRatio','xMidYMid slice');hs.style.overflow='hidden'}parallax($('.shero'));
  $('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;ideo=+b.dataset.i;$$('#ch button').forEach(x=>x.classList.toggle('on',x===b))};
  $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;document.documentElement.style.setProperty('--acc',col);$$('#cl button').forEach(x=>x.classList.toggle('on',x===b))};
  if(sv)$('#ct').onclick=()=>{S=sv;ensureLeader();S.cadres.forEach(ensureCad);S.pending=S.pending||[];if(S.active&&S.active.stage==='eval')S.active.stage='speak';buildP();ac();if(S.music)music(true);shell()};
