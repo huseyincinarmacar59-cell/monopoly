@@ -615,7 +615,7 @@ function sceneSVG(demo){
  <g class="dust">${dust}</g></g>
  <path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/>
  <g transform="translate(440 0) scale(-1 1)"><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#v${id})"/><path d="M-400 0 H98 C88 210 70 470 26 700 L-400 712Z" fill="url(#vs${id})"/></g>
- <path d="M-400 -200 H840 V0 H-400Z" fill="#5c1324"/><path d="M-400 0 H-220 V60 ${val} H840 V0Z" fill="#7a1b30"/><path d="M-400 0 H840 V22 H-400Z" fill="#5c1324"/><path d="${fr}" stroke="#e2b25a" stroke-width="3.5" fill="none"/>
+ <path d="M-400 -400 H840 V0 H-400Z" fill="#5c1324"/><path d="M-400 0 H-220 V60 ${val} H840 V0Z" fill="#7a1b30"/><path d="M-400 0 H840 V22 H-400Z" fill="#5c1324"/><path d="${fr}" stroke="#e2b25a" stroke-width="3.5" fill="none"/>
  <g class="px3" id="crowd">${people.join('')}</g>
  </svg>`;
 }
@@ -632,7 +632,7 @@ function shell(){lastHud=null;setTimeout(gapCheck,1500);
  go(S.tab||'home');fitVH();
 }
 function go(t){S.tab=t;paintTop(t);$$('.scr').forEach(s=>{const on=s.id===t;s.hidden=!on;s.classList.toggle('enter',on)});$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));{const ln=$('#lens');if(ln)ln.style.setProperty('--i',TABS.findIndex(x=>x[0]===t))}({home:rHome,is:rIs,gundem:rGundem,kadro:rKadro,ayar:rAyar})[t]();renderDots();const sc=$('#'+t);if(sc&&t!=='home')sc.scrollTop=0}
-function paintTop(t){const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),c=t==='home'?'#241a35':(dark?'#000000':'#f2f2f7');const m=$('#tc');if(m)m.setAttribute('content',c);document.documentElement.style.background=c}
+function paintTop(t){const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),c=t==='home'?'#5c1324':(dark?'#000000':'#f2f2f7');const m=$('#tc');if(m)m.setAttribute('content',c);document.documentElement.style.background=c}
 function renderDots(){$$('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('dot',(t==='is'&&S.urgent.length>0)||(t==='gundem'&&!!S.unread))})}
 let lastHud=null;
 function renderTop(){const st=$('#hstats'),pd=$('#pday');if(!st)return;const n=nat(0)*100;
