@@ -693,8 +693,16 @@
       }
       case 'quit': {
         // oyundan çık (iflas gibi, mülkler bankaya)
+        if (p.bankrupt) return { error: 'Zaten oyundan çıktın.' };
+        // başka biri borçluyken çekilirse o borç silinmesin (alacaklı çekildiyse borç bankaya)
+        const bekleyen = s.debt && s.debt.pid !== pid ? s.debt : null;
         s.debt = { pid, amount: 0, to: null };
         goBankrupt(s, p);
+        if (bekleyen && s.phase !== 'over') {
+          if (bekleyen.to === pid) bekleyen.to = null;
+          s.debt = bekleyen;
+          s.phase = 'debt';
+        }
         return;
       }
       case 'checkTime': {
