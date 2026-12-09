@@ -20,3 +20,5 @@ Repo → Settings → Pages → Branch: `main` / root → Save. Birkaç dakika s
 
 ## Ek oyun: Parti yönetme oyunu
 `siyaset/` klasöründe ayrı bir oyun var: kürsüden kendi yazdığın konuşmalarla parti yönettiğin, sonu olmayan bir siyaset oyunu. Adres: `https://KULLANICI.github.io/monopoly/siyaset/`
+
+`akilli-dolap/` klasöründe Akıllı Dolap uygulaması var: dolabını fotoğraflayıp Gemini ve havaya göre günlük kombin aldığın bir iPhone uygulaması. Adres: `https://huseyincinarmacar59-cell.github.io/monopoly/akilli-dolap/`
