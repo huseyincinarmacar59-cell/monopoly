@@ -205,7 +205,9 @@ select.rin{appearance:none;-webkit-appearance:none;text-align:right;direction:rt
 
 <style>
 .wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:20px;overflow:hidden}
-.wgrid button{aspect-ratio:3/4;position:relative;background:var(--fill3)}
+.wgrid button{position:relative;text-align:left;background:var(--gbg2)}
+.wgrid .ph{display:block;aspect-ratio:3/4;background:var(--fill3)}
+.wgrid .cap{display:block;padding:5px 6px 7px;font-size:12px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .wgrid .dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px #fff}
 .addcard{position:relative;display:flex;align-items:center;gap:14px;padding:16px;background:var(--gbg2);border-radius:26px}
@@ -460,11 +462,12 @@ async function gfetch(path,opt={}){
 }
 async function modelList(k){
  const j=await gfetch('models?pageSize=200',{key:k,headers:{'x-goog-api-key':k}});
- const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/(lite|tts|image|live|audio|embedding|8b|exp|thinking)/.test(m.name)).map(m=>m.name);
- const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1]||0),pre=n=>/preview/.test(n)?1:0;
- ok.sort((a,b)=>(pre(a)-pre(b))||(ver(b)-ver(a)));
- const L=[...new Set([...ok.filter(n=>!pre(n)),'models/gemini-2.5-flash','models/gemini-flash-latest',...ok.filter(pre)])];
- return L.slice(0,6);
+ const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/(tts|image|live|audio|embedding|8b|exp|thinking)/.test(m.name)).map(m=>m.name);
+ const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1]||0),pre=n=>/preview/.test(n)?1:0,lite=n=>/lite/.test(n)?1:0;
+ ok.sort((a,b)=>(lite(a)-lite(b))||(pre(a)-pre(b))||(ver(b)-ver(a)));
+ const full=ok.filter(n=>!lite(n)),lt=ok.filter(lite);
+ const L=[...new Set([...full.filter(n=>!pre(n)),'models/gemini-2.5-flash',...lt.filter(n=>!pre(n)),'models/gemini-2.5-flash-lite',...full.filter(pre),...lt.filter(pre)])];
+ return L.slice(0,8);
 }
 async function validateKey(k){const L=await modelList(k);prof.models=L;return L[0]}
 async function gemini(parts){
@@ -479,7 +482,7 @@ async function gemini(parts){
     const out=JSON.parse(js);if(prof.model!==m){prof.model=m;saveProf()}return out;
    }catch(e){
     last=e;if(e.keyBad)throw e;
-    if(e.status===429&&!/limit: ?0|free_tier.*0/i.test(e.raw||'')&&tries<2){const w=+((e.raw||'').match(/retry in ([\d.]+)s/i)||[])[1]||8;await sleep(Math.min(w,30)*1000+500);continue}
+    if(e.status===429&&!/limit: ?0|per ?day|PerDay|daily/i.test(e.raw||'')&&tries<2){const w=+((e.raw||'').match(/retry in ([\d.]+)s/i)||[])[1]||8;await sleep(Math.min(w,30)*1000+500);continue}
     if(e.status===503||e.status===500){if(tries<2){await sleep(3000);continue}}
     break;
    }
@@ -488,23 +491,35 @@ async function gemini(parts){
  throw last;
 }
 let sfT=0;const saveFail=()=>{if(Date.now()-sfT>8000){sfT=Date.now();toast('Sunucuya kaydedilemedi')}};
-async function analyze(it){
- const hint=it.auto?'':`Bu parça "${CATS[T[it.type].c]}" kategorisinde çekildi. `;
- const r=await gemini([{inline_data:{mime_type:'image/jpeg',data:it.img.split(',')[1]}},{text:`${hint}Fotoğraftaki tek giyim parçasını tanı. Sadece şu JSON'u döndür:
-{"type":"${Object.keys(T).join('|')}","color":"${CNAMES.join('|')}","brand":"","model":"","suede":false,"waterproof":false}
-Anahtarlar: ${Object.entries(T).map(([k,t])=>k+'='+t.l).join(', ')}.
-brand ve model: sadece logo, yazı ya da çok bilinen bir tasarımdan eminsen doldur (ör. Nike / Air Force 1 '07). Emin değilsen boş bırak, uydurma.`}]);
+const AIPROMPT=`Anahtarlar: ${Object.entries(T).map(([k,t])=>k+'='+t.l).join(', ')}.
+Renkler: ${CNAMES.join(', ')}.
+brand ve model: sadece logo, yazı ya da çok bilinen bir tasarımdan eminsen doldur (ör. Nike / Air Force 1 '07). Emin değilsen boş bırak, uydurma.
+Giyim parçası değilse (kulaklık, telefon vb.) type olarak "saat" ya da en yakın aksesuarı seç ve brand/model'i doldurabilirsin.`;
+function applyAI(it,r){
  if(T[r.type])it.type=r.type;if(CNAMES.includes(r.color))it.color=r.color;
  if(typeof r.brand==='string'&&r.brand.trim()&&!it.brand)it.brand=r.brand.trim().slice(0,40);
  if(typeof r.model==='string'&&r.model.trim()&&!it.model)it.model=r.model.trim().slice(0,50);
- it.suede=!!r.suede;it.wp=!!r.waterproof;it.needsAI=false;it.auto=false;delete it.aiErr;try{await Store.putItem(it)}catch(e){saveFail()}
+ it.suede=!!r.suede;it.wp=!!r.waterproof;it.needsAI=false;it.auto=false;delete it.aiErr;
 }
-const errText=e=>e.status===429?'Gemini kotası doldu':e.status===404?'Model bulunamadı':e instanceof SyntaxError?'Yanıt okunamadı':(e.raw||e.message||'Bilinmeyen hata').slice(0,90);
+async function analyzeBatch(list){
+ const parts=[];list.forEach((it,n)=>{parts.push({text:`Fotoğraf ${n+1} (id: ${it.id})${it.auto?'':` · çekildiği kategori: ${CATS[T[it.type].c]}`}`});parts.push({inline_data:{mime_type:'image/jpeg',data:it.img.split(',')[1]}})});
+ parts.push({text:`Yukarıdaki ${list.length} fotoğrafın her birindeki tek giyim parçasını tanı. Sadece şu JSON'u döndür:
+{"items":[{"id":"...","type":"${Object.keys(T).join('|')}","color":"...","brand":"","model":"","suede":false,"waterproof":false}]}
+Her fotoğraf için bir öğe, id'yi aynen yaz.
+${AIPROMPT}`});
+ const r=await gemini(parts),arr=Array.isArray(r.items)?r.items:Array.isArray(r)?r:[];
+ list.forEach((it,n)=>{const x=arr.find(a=>a&&a.id===it.id)||arr[n];if(x)applyAI(it,x);else it.aiErr='Yanıtta yoktu'});
+ await Promise.all(list.filter(it=>!it.needsAI).map(it=>Store.putItem(it).catch(saveFail)));
+}
+async function analyze(it){await analyzeBatch([it]);if(it.needsAI)throw Object.assign(new Error(it.aiErr||'Tanınamadı'),{status:0})}
+const errText=e=>e.status===429?(/per ?day|PerDay|daily/i.test(e.raw||'')?'Günlük ücretsiz Gemini hakkı bitti, yarın sıfırlanır':'Gemini kotası doldu, biraz sonra dene'):e.status===404?'Model bulunamadı':e instanceof SyntaxError?'Yanıt okunamadı':(e.raw||e.message||'Bilinmeyen hata').slice(0,90);
+let lastAiErr='';
 async function analyzeAll(onStep){
- const q=items.filter(i=>i.needsAI);let done=0;
- for(const it of q){
-  try{await analyze(it)}catch(e){if(e.keyBad){onStep&&onStep(done,q.length,e);return e}it.aiErr=errText(e)}
-  done++;onStep&&onStep(done,q.length);await sleep(4200);
+ const q=items.filter(i=>i.needsAI);let done=0;lastAiErr='';
+ for(let k=0;k<q.length;k+=6){
+  const b=q.slice(k,k+6);
+  try{await analyzeBatch(b)}catch(e){if(e.keyBad){lastAiErr=errText(e);onStep&&onStep(done,q.length,e);return e}lastAiErr=errText(e);b.forEach(it=>it.aiErr=lastAiErr)}
+  done+=b.length;onStep&&onStep(done,q.length);if(k+6<q.length)await sleep(4500);
  }
 }
 
@@ -627,10 +642,10 @@ function rEkle(){
  <div class="ghdr" style="padding-top:4px">Ne ekliyorsun?</div>
  <div class="chips">${[['auto','Gemini anlasın'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-ac="${k}" aria-pressed="${k===addCat}" ${k==='auto'&&!prof.key?'disabled':''}>${l}</button>`).join('')}</div>
  <label class="addcard" style="margin-top:10px"><span class="grow"><span class="hl" style="display:block">Fotoğraf çek ya da seç</span><span class="fn l2">Galeriden birden fazla seçebilirsin</span></span><span class="chev">${I.chev}</span><input class="fileov" type="file" accept="image/*" multiple id="addIn"></label>
- ${pend?`<div class="ghdr">Analiz bekliyor</div><div class="group ics"><button class="row" id="anBtn"><span class="grow">${pend} parça Gemini'yi bekliyor</span><span class="blue">${prof.key?'Analiz et':'Anahtar ekle'}</span></button></div>`:''}
+ ${pend?`<div class="ghdr">Analiz bekliyor</div><div class="group ics"><button class="row" id="anBtn"><span class="grow">${pend} parça Gemini'yi bekliyor</span><span class="blue">${prof.key?'Analiz et':'Anahtar ekle'}</span></button></div>${lastAiErr?`<p class="fn red gft">${esc(lastAiErr)}</p>`:''}`:''}
  <div class="ghdr">Dolabın · ${items.length} parça</div>
  ${items.length?`<div class="chips" style="margin-bottom:10px">${[['all','Tümü'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-wf="${k}" aria-pressed="${k===wfilt}">${l}</button>`).join('')}</div>
- ${L.length?`<div class="wgrid">${L.map(i=>`<button data-it="${esc(i.id)}" aria-label="${esc(title(i))}"><img src="${esc(i.img)}" alt="" loading="lazy">${i.needsAI?'<span class="dot"></span>':''}</button>`).join('')}</div>`:`<p class="sub l2 gft">Bu bölümde parça yok.</p>`}`:`<div class="empty">${I.wardrobe}<div class="hl">Dolabın boş</div><p class="sub l2">Yukarıdan ilk parçanı ekle.</p></div>`}`;
+ ${L.length?`<div class="wgrid">${L.map(i=>`<button data-it="${esc(i.id)}" aria-label="${esc(title(i))}"><span class="ph"><img src="${esc(i.img)}" alt="" loading="lazy"></span>${i.needsAI?'<span class="dot"></span>':''}<span class="cap${i.needsAI?' l2':''}">${i.needsAI?'Tanınmadı':esc(title(i))}</span></button>`).join('')}</div>`:`<p class="sub l2 gft">Bu bölümde parça yok.</p>`}`:`<div class="empty">${I.wardrobe}<div class="hl">Dolabın boş</div><p class="sub l2">Yukarıdan ilk parçanı ekle.</p></div>`}`;
  for(const b of $$('#tEkle [data-ac]'))b.onclick=()=>{addCat=b.dataset.ac;rEkle()};
  for(const b of $$('#tEkle [data-wf]'))b.onclick=()=>{wfilt=b.dataset.wf;rEkle()};
  for(const b of $$('#tEkle [data-it]'))b.onclick=()=>openItem(byId(b.dataset.it));
@@ -785,11 +800,12 @@ function onbRender(){
   if(!q.length)return finishOnb();
   el.innerHTML=prog(8)+`<h1 class="lt">Dolabın tanınıyor</h1><p class="sub l2 lead" id="oStat">0/${q.length} parça</p><div class="group">${q.map(i=>`<div class="row" id="r${esc(i.id)}"><img src="${esc(i.img)}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover"><span class="grow l2">Bekliyor</span></div>`).join('')}</div>`;
   dock(`<button class="btn pri" id="oNext" disabled>Bekle…</button>`);
-  (async()=>{let i=0;for(const it of q){const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML='<div class="spin"></div>';
-    let ke=null;try{await analyze(it)}catch(e){it.aiErr=errText(e);if(e.keyBad)ke=e}
-    i++;if(r)r.querySelector('.grow').innerHTML=it.needsAI?`<span><span class="red" style="display:block">Tanınamadı</span><span class="fn l2">${esc(it.aiErr||'')}</span></span>`:`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`;
-    const st=$('#oStat');if(st)st.textContent=`${i}/${q.length} parça`;if(ke){if(st)st.textContent='Anahtar geçersiz. Ayarlar\'dan düzelt.';break}if(i<q.length)await sleep(4200)}
-   const b=$('#oNext');if(b){b.disabled=false;b.textContent='Dolabıma git';b.onclick=finishOnb}})();
+  (async()=>{let i=0;
+   for(let k=0;k<q.length;k+=6){const b=q.slice(k,k+6);b.forEach(it=>{const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML='<div class="spin"></div>'});
+    let ke=null;try{await analyzeBatch(b)}catch(e){const t=errText(e);b.forEach(it=>it.aiErr=t);if(e.keyBad)ke=e}
+    for(const it of b){i++;const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML=it.needsAI?`<span><span class="red" style="display:block">Tanınamadı</span><span class="fn l2">${esc(it.aiErr||'')}</span></span>`:`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`}
+    const st=$('#oStat');if(st)st.textContent=`${i}/${q.length} parça`;if(ke){if(st)st.textContent='Anahtar geçersiz. Ayarlar\'dan düzelt.';break}if(k+6<q.length)await sleep(4500)}
+   const bt=$('#oNext');if(bt){bt.disabled=false;bt.textContent='Dolabıma git';bt.onclick=finishOnb}})();
  }
 }
 function finishOnb(){prof.onboarded=true;delete prof.step;saveProf();dock('');location.hash='bugun';enterMain()}
