@@ -288,6 +288,8 @@ select.rin{appearance:none;-webkit-appearance:none;text-align:right;direction:rt
 <script>
 {
 /* ===== Firebase: paste your firebaseConfig here to switch to real accounts. Leave null for on-device accounts. ===== */
+/* ===== AI server (Cloudflare Worker holding the Groq key). Users never enter keys. ===== */
+const AI_URL='';
 const FIREBASE_CONFIG={apiKey:"AIzaSyBd9CMxc0hi1G7zwZSSszW6FCrQtyAdR4A",authDomain:"akilli-dolap-a4877.firebaseapp.com",projectId:"akilli-dolap-a4877",storageBucket:"akilli-dolap-a4877.firebasestorage.app",messagingSenderId:"793768903975",appId:"1:793768903975:web:7fbf8d6cc2a903133b1502"};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -522,7 +524,20 @@ async function groqFetch(path,opt={},key){
  return r.json();
 }
 async function groqModels(k){const j=await groqFetch('models',{},k),ids=(j.data||[]).map(m=>m.id),L=GROQ_PREF.filter(x=>ids.includes(x));return L.length?L:GROQ_PREF}
+async function serverAI(content){
+ for(let t=0;t<4;t++){
+  const tok=await FB.auth.currentUser.getIdToken();
+  let r;try{r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({messages:[{role:'user',content}]})})}catch(e){throw Object.assign(new Error('Sunucuya ulaşılamadı'),{status:0})}
+  if(r.status===429){const w=+r.headers.get('retry-after')||12;let m='';try{m=(await r.json()).error?.message||''}catch(e){}if(/per day|RPD|TPD/i.test(m)||t===3)throw Object.assign(new Error('Günlük yapay zekâ hakkı doldu'),{status:429,raw:m});await sleep(Math.min(w,40)*1000+500);continue}
+  if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}throw Object.assign(new Error(m||'Sunucu hatası ('+r.status+')'),{status:r.status,raw:m})}
+  const j=await r.json(),txt=(j.choices?.[0]?.message?.content||'').replace(/<think>[\s\S]*?<\/think>/g,''),js=(txt.match(/\{[\s\S]*\}/)||[])[0];
+  if(!js)throw Object.assign(new Error('Boş yanıt'),{status:0});return JSON.parse(js);
+ }
+}
+const hasServer=()=>!!(AI_URL&&FB&&FB.auth&&FB.auth.currentUser);
+const hasCloud=()=>hasServer()||!!prof.groq;
 async function groq(content){
+ if(hasServer())return serverAI(content);
  const ms=[prof.groqModel,...(prof.groqModels||GROQ_PREF)].filter((m,i,a)=>m&&a.indexOf(m)===i);let last;
  for(const m of ms){
   let fmt=true;
@@ -588,14 +603,14 @@ async function localRecognize(it){
 }
 let lastAiErr='';
 async function analyzeAll(onStep,onPhase){
- const cloud=!!(prof.groq||prof.key);
+ const cloud=hasCloud()||!!prof.key;
  const q=items.filter(i=>i.needsAI||(cloud&&i.local&&!i.userEdited));let done=0;lastAiErr='';if(!q.length)return;
  const step=it=>{done++;onStep&&onStep(done,q.length,null,it)};
  let rest=q;
- if(prof.groq){
-  onPhase&&onPhase('cloud','Groq');const left=[];
+ if(hasCloud()){
+  onPhase&&onPhase('cloud','Yapay zekâ');const left=[];
   for(let k=0;k<rest.length;k+=4){const b=rest.slice(k,k+4);
-   try{await groqBatch(b);b.forEach(it=>it.needsAI&&it.aiErr?left.push(it):step(it))}catch(e){lastAiErr='Groq: '+errText(e);if(e.keyBad)return e;left.push(...rest.slice(k));break}
+   try{await groqBatch(b);b.forEach(it=>it.needsAI&&it.aiErr?left.push(it):step(it))}catch(e){lastAiErr=errText(e);if(e.keyBad)return e;left.push(...rest.slice(k));break}
    if(k+4<rest.length)await sleep(9000);
   }
   rest=left;
@@ -658,7 +673,7 @@ function localLook(occ,seed,avoid=new Set()){
  pick('diger',i=>i.type!=='taki'||f>=3,i=>i.type==='gozluk'?(sunny?4:-50):i.type==='kulaklik'?(sp?3:f<3?1:-4):i.type==='canta'?(f>=3?1:0):0);
  return parts;
 }
-async function askText(t){if(prof.groq){try{return await groq([{type:'text',text:t}])}catch(e){if(!prof.key)throw e}}return gemini([{text:t}])}
+async function askText(t){if(hasCloud()){try{return await groq([{type:'text',text:t}])}catch(e){if(!prof.key)throw e}}return gemini([{text:t}])}
 async function geminiLook(occ,avoid){
  const W=wx||{code:3,t:12},recent=wornRecently(),inv=items.filter(i=>!i.needsAI).map(i=>`${i.id} | ${T[i.type].l} | ${title(i)} | ${i.color}${i.suede?' | süet':''}${i.wp?' | su geçirmez':''}`).join('\n');
  if(!inv)throw new Error('empty');
@@ -733,7 +748,7 @@ function rKombin(){
 
 let addCat='auto',wfilt='all';
 function rEkle(){
- const pend=items.filter(i=>i.needsAI||((prof.groq||prof.key)&&i.local&&!i.userEdited)).length,L=items.filter(i=>wfilt==='all'||T[i.type].c===wfilt);
+ const pend=items.filter(i=>i.needsAI||((hasCloud()||prof.key)&&i.local&&!i.userEdited)).length,L=items.filter(i=>wfilt==='all'||T[i.type].c===wfilt);
  $('#tEkle').innerHTML=head('Ekle')+`
  <div class="ghdr" style="padding-top:4px">Ne ekliyorsun?</div>
  <div class="chips">${[['auto','Otomatik'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-ac="${k}" aria-pressed="${k===addCat}">${l}</button>`).join('')}</div>
@@ -755,10 +770,10 @@ function rAyar(){
  const m=user.email,th=prof.theme||'system',model=(prof.model||'').replace('models/','');
  $('#tAyar').innerHTML=head('Ayarlar')+`
  <div class="group" style="margin-top:4px"><div class="row" style="min-height:84px"><div class="av">${esc(m[0].toUpperCase())}</div><div class="grow"><div class="hl" style="font-size:20px;line-height:25px;overflow:hidden;text-overflow:ellipsis">${esc(m)}</div><div class="fn l2">${Auth.local?'Bu cihazdaki hesap':'Akıllı Dolap hesabı'}</div></div></div></div>
- <div class="ghdr">Yapay zekâ</div><div class="group">
+ ${(prof.groq||prof.key)||!AI_URL?`<div class="ghdr">Yapay zekâ</div><div class="group">
   <button class="row" id="stGroq"><span class="grow">Groq anahtarı</span><span class="val">${prof.groq?'••••'+esc(prof.groq.slice(-4)):'Ekle (önerilen)'}</span><span class="chev">${I.chev}</span></button>
   <button class="row" id="stKey"><span class="grow">Gemini anahtarı</span><span class="val">${prof.key?'••••'+esc(prof.key.slice(-4)):'Ekle'}</span><span class="chev">${I.chev}</span></button>
- </div><p class="fn l2 gft">Anahtarlar sadece bu cihazda saklanır. Kıyafet fotoğrafların tanınması için bu servislere gönderilir. İkisi de yoksa telefondaki daha zayıf tanıma kullanılır.</p>
+ </div><p class="fn l2 gft">Anahtarlar sadece bu cihazda saklanır. Kıyafet fotoğrafların tanınması için bu servislere gönderilir. İkisi de yoksa telefondaki daha zayıf tanıma kullanılır.</p>`:''}
  <div class="ghdr">Hava</div><div class="group ics"><button class="row" id="stLoc"><span class="grow">Konum</span><span class="val">${prof.place?esc(prof.place.name):'Otomatik'}</span><span class="chev">${I.chev}</span></button></div>
  <div class="ghdr">Görünüm</div><div class="group">${[['system','Sistem'],['light','Açık'],['dark','Koyu']].map(([k,l])=>`<button class="row" data-th="${k}"><span class="grow">${l}</span>${th===k?`<span class="check">${I.check}</span>`:''}</button>`).join('')}</div>
  <div class="ghdr">Dolap</div><div class="group">
@@ -767,7 +782,7 @@ function rAyar(){
  </div>
  <div class="group" style="margin-top:28px"><button class="row red center" id="stOut"><span class="grow">Çıkış yap</span></button></div>
  <p class="fn l2" style="text-align:center;margin-top:18px">Akıllı Dolap 1.0${Auth.local?'<br>Hesabın şimdilik bu cihazda saklanıyor.':''}</p>`;
- $('#stKey').onclick=()=>openKey(()=>rAyar(),'gemini');$('#stGroq').onclick=()=>openKey(()=>rAyar(),'groq');$('#stLoc').onclick=openCity;
+ {const a=$('#stKey'),b=$('#stGroq');if(a)a.onclick=()=>openKey(()=>rAyar(),'gemini');if(b)b.onclick=()=>openKey(()=>rAyar(),'groq')}$('#stLoc').onclick=openCity;
  for(const b of $$('#tAyar [data-th]'))b.onclick=()=>{prof.theme=b.dataset.th;saveProf();applyTheme();rAyar()};
  $('#stRe').onclick=()=>{prof.onboarded=false;prof.step=0;saveProf();onbRender();screen('sOnb')};
  let arm=0;$('#stWipe').onclick=async e=>{if(!arm){arm=1;e.currentTarget.textContent='Emin misin? Silmek için tekrar dokun';setTimeout(()=>{arm=0;const b=$('#stWipe');if(b)b.textContent='Tüm dolabı ve kombinleri sil'},3500);return}
@@ -786,7 +801,7 @@ $('#lkR').style.visibility='hidden';
 async function newLook(occ,avoid=new Set()){
  cur={occ,parts:null,loading:true};renderLook();openSheet('#shLook');
  let parts=null,src='gemini';
- if((prof.groq||prof.key)&&items.some(i=>!i.needsAI)){try{parts=await geminiLook(occ,avoid)}catch(e){src='local';if(e.status)toast(e.message)}}
+ if((hasCloud()||prof.key)&&items.some(i=>!i.needsAI)){try{parts=await geminiLook(occ,avoid)}catch(e){src='local';if(e.status)toast(e.message)}}
  if(!parts){parts=localLook(occ,Date.now()&0xffff,avoid);src='local'}
  if(!cur||cur.occ!==occ)return;cur={occ,parts,src};renderLook();
 }
@@ -795,7 +810,7 @@ function renderLook(){
  const c=cur,today=c.date?ddate(c.date).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}):'';
  $('#lkT').textContent=c.history?today:c.occ==='gunluk'?'Bugünkü kombin':OCC[c.occ];
  
- if(c.loading){$('#lkBody').innerHTML=`<div class="loading"><div class="spin" style="width:32px;height:32px"></div><div class="sub l2">${(prof.groq||prof.key)?'Yapay zekâ kombinini hazırlıyor…':'Kombin hazırlanıyor…'}</div></div>`;return}
+ if(c.loading){$('#lkBody').innerHTML=`<div class="loading"><div class="spin" style="width:32px;height:32px"></div><div class="sub l2">${(hasCloud()||prof.key)?'Yapay zekâ kombinini hazırlıyor…':'Kombin hazırlanıyor…'}</div></div>`;return}
  const ks=SLOTS.filter(k=>c.parts[k]);
  if(!ks.length){$('#lkBody').innerHTML=`<div class="empty">${I.wardrobe}<div class="hl">Kombin kurulamadı</div><p class="sub l2">Dolabına en az bir üst, bir alt ve bir ayakkabı ekle.</p></div>`;return}
  const tk=c.history?[]:takeAlong(c.parts);
@@ -803,7 +818,7 @@ function renderLook(){
  ${tk.length?`<div class="ghdr">Yanına al</div><div class="group">${tk.map(([,a,b])=>`<div class="row"><span class="grow">${esc(a)}</span>${b?`<span class="val fn">${esc(b)}</span>`:''}</div>`).join('')}</div>`:''}
  ${c.history?`<div class="group" style="margin-top:22px"><button class="row red center" id="lkDel"><span class="grow">Bu kaydı sil</span></button></div>`
  :`<div style="display:grid;gap:10px;margin-top:22px">${c.saved?`<button class="btn sec wide" id="lkNew">${I.redo}Başka kombin</button>`:`<button class="btn pri wide" id="lkWear">${I.check}Bunu giyiyorum</button><button class="btn sec wide" id="lkNew">${I.redo}Başka kombin</button>`}</div>
- ${(prof.groq||prof.key)?'':`<p class="fn l2" style="text-align:center;margin-top:12px">Yapay zekâ bağlı değil, cihazdaki öneri gösteriliyor.</p>`}`}`;
+ ${(hasCloud()||prof.key)?'':`<p class="fn l2" style="text-align:center;margin-top:12px">Yapay zekâ bağlı değil, cihazdaki öneri gösteriliyor.</p>`}`}`;
  for(const t of $$('#lkBody [data-slot]'))t.onclick=()=>openSwap(t.dataset.slot);
  const nw=$('#lkNew');if(nw)nw.onclick=()=>newLook(c.occ,new Set(Object.values(c.parts).map(i=>i.id)));
  const wr=$('#lkWear');if(wr)wr.onclick=async()=>{const W=wx,l={id:dkey()+'-'+c.occ+'-'+rid(),date:dkey(),ts:Date.now(),occ:c.occ,ids:Object.values(c.parts).map(i=>i.id),wx:W?WMO(W.code)[0]+', '+feel(W.t).toLowerCase():''};
@@ -878,7 +893,7 @@ function openCity(){
 const ONB=[['ust','Üstlerini çek','Tişört, gömlek, kazak, sweatshirt. Her parçayı ayrı çek.'],['alt','Altlarını çek','Pantolon, jean, eşofman, şort.'],['dis','Dış giyimini çek','Mont, kaban, ceket, hırka, yağmurluk.'],['ayakkabi','Ayakkabılarını çek','Sneaker, bot, klasik, spor. Yandan çekersen daha iyi tanınır.'],['corap','Çoraplarını çek','Her renkten bir çift yeter.'],['kemer','Kemerlerini çek','Tokası görünecek şekilde.'],['aksesuar','Aksesuarlarını çek','Saat, bere, şapka, atkı.']];
 function dock(html){$('#onbDock').innerHTML=html?`<div>${html}</div>`:''}
 function onbRender(){
- const s=prof.step||0,el=$('#onb'),prog=n=>`<div class="prog">${Array.from({length:8},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+ const s=prof.step||0,el=$('#onb'),prog=n=>`<div class="prog">${Array.from({length:7},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
  if(s===0){el.innerHTML=`<h1 class="lt">Dolabını kuralım</h1><p class="sub l2 lead">Kıyafetlerini kategori kategori çekeceğiz. Sonra Gemini hepsini tanıyacak ve her sabah sana kombin hazırlayacak.</p>
   <div class="group"><div class="row"><span class="grow">Düz bir zemin, iyi ışık</span></div><div class="row"><span class="grow">Her fotoğrafta tek parça</span></div><div class="row"><span class="grow">Galeriden toplu seçebilirsin</span></div></div>`;
   dock(`<button class="btn pri" id="oNext">Başla</button>`);$('#oNext').onclick=()=>{prof.step=1;saveProf();onbRender()};return}
@@ -890,13 +905,14 @@ function onbRender(){
   $('#oIn').onchange=async e=>{const fs=[...e.target.files];if(fs.length){await addFiles(fs,cat);onbRender()}};
   for(const b of $$('#onb [data-rm]'))b.onclick=async()=>{items=items.filter(x=>x.id!==b.dataset.rm);await Store.delItem(b.dataset.rm);onbRender()};
   $('#oBack').onclick=()=>{prof.step=s-1;saveProf();onbRender()};$('#oNext').onclick=()=>{prof.step=s+1;saveProf();onbRender();scrollTo(0,0)};return}
- if(s===8){el.innerHTML=prog(8)+`<h1 class="lt">Yapay zekâyı bağla</h1>`+keyForm('oKey','groq')+`<p class="fn l2 gft">Geçersen telefondaki daha zayıf tanıma kullanılır. Sonra Ayarlar'dan ekleyebilirsin.</p>`;
+ if(s===8){prof.step=9;saveProf();return onbRender()}
+ if(false){el.innerHTML=prog(8)+`<h1 class="lt">Yapay zekâyı bağla</h1>`+keyForm('oKey','groq')+`<p class="fn l2 gft">Geçersen telefondaki daha zayıf tanıma kullanılır. Sonra Ayarlar'dan ekleyebilirsin.</p>`;
   dock(`<button class="btn sec" id="oSkip">Geç</button><button class="btn pri" id="oNext">Bağla</button>`);
   $('#oSkip').onclick=()=>{prof.step=9;saveProf();onbRender()};
   $('#oNext').onclick=async e=>{if(await saveKey('oKey',e.currentTarget,'groq')){prof.step=9;saveProf();onbRender()}};return}
- if(s===9){const q=items.filter(i=>i.needsAI||((prof.groq||prof.key)&&i.local&&!i.userEdited));
+ if(s===9){const q=items.filter(i=>i.needsAI||((hasCloud()||prof.key)&&i.local&&!i.userEdited));
   if(!q.length)return finishOnb();
-  el.innerHTML=prog(8)+`<h1 class="lt">Dolabın tanınıyor</h1><p class="sub l2 lead" id="oStat">0/${q.length} parça</p><div class="group">${q.map(i=>`<div class="row" id="r${esc(i.id)}"><img src="${esc(i.img)}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover"><span class="grow l2">Bekliyor</span></div>`).join('')}</div>`;
+  el.innerHTML=prog(7)+`<h1 class="lt">Dolabın tanınıyor</h1><p class="sub l2 lead" id="oStat">0/${q.length} parça</p><div class="group">${q.map(i=>`<div class="row" id="r${esc(i.id)}"><img src="${esc(i.img)}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover"><span class="grow l2">Bekliyor</span></div>`).join('')}</div>`;
   dock(`<button class="btn pri" id="oNext" disabled>Bekle…</button>`);
   const row=it=>{const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML=it.needsAI?`<span class="red">Tanınamadı, sonra düzenleyebilirsin</span>`:`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`};
   (async()=>{const st=$('#oStat');
