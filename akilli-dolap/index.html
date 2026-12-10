@@ -230,9 +230,10 @@ select.rin{appearance:none;-webkit-appearance:none;text-align:right;direction:rt
 .sheet.on{transform:none}
 .sheet.top{z-index:43}
 .grab{width:36px;height:5px;border-radius:5px;background:var(--fill);margin:0 auto 8px}
-.shead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:12px;position:sticky;top:-8px;z-index:2;padding-top:4px}
+.shead{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;margin-bottom:12px;position:sticky;top:-8px;z-index:2;padding-top:4px}
 .shead h2{font-size:17px;line-height:22px;font-weight:600;margin:0;text-align:center}
-.cbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--label)}
+.cbtn{height:40px;text-align:left;font-size:17px;color:var(--blue)}
+.lthumb{width:60px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:var(--fill3)}
 .collage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:8px}
 .tile{position:relative;border-radius:22px;overflow:hidden;background:var(--fill3);text-align:left}
 .tile:first-child{grid-row:span 2}
@@ -566,18 +567,17 @@ const byId=id=>items.find(i=>i.id===id);
 
 function rBugun(){
  const tl=todayLook(),ready=items.length>0,W=wx;
- const mini=tl?tl.ids.map(byId).filter(Boolean).slice(0,3).map(i=>`<img src="${esc(i.img)}" alt="">`).join(''):'';
- const orb=`<button class="orb" id="orb">${tl?`<div class="mini">${mini}</div><b>Bugünkü kombinim</b><small>Hazır · Göster</small>`:`${I.spark}<b>Bugünkü kombinim</b><small>${ready?'Dokun, hazırlayayım':'Önce dolabını kur'}</small>`}</button>`;
+ const orb=`<button class="orb" id="orb"><b>Bugünkü kombinim</b><small>${tl?'Hazır · Göster':ready?'Hazırla':'Önce dolabını kur'}</small></button>`;
  let wxHtml;
- if(!W)wxHtml=`<div class="group"><div class="row"><div class="spin"></div><span class="l2">Hava durumu alınıyor…</span></div></div>`;
+ if(!W)wxHtml=`<div class="ghdr">Hava</div><div class="group"><div class="row"><div class="spin"></div><span class="l2">Hava durumu alınıyor…</span></div></div>`;
  else{
   const[w,ic,col]=WMO(W.code),parts=tl?Object.fromEntries(tl.ids.map(byId).filter(Boolean).map(i=>[slotOf(i),i])):(ready?localLook('gunluk',Number(dkey().replace(/-/g,''))):{}),tk=takeAlong(parts);
-  wxHtml=`<div class="group ics"><div class="row wxrow"><span class="wi" style="color:${col}">${I[ic]}</span><div class="grow"><div class="hl">${w}</div><div class="fn l2">${feel(W.t)}${W.wind?', rüzgârlı':''} · ${W.live?esc(W.name||'Bulunduğun yer'):'Önizleme, konum kapalı'}</div></div></div>
-  ${tk.map(([ic2,a,b])=>`<div class="row take"><span class="badge" style="background:${ic2==='umb'?'var(--blue)':ic2==='x'?'var(--red)':ic2==='c_sun'?'var(--orange)':'var(--indigo)'}">${I[ic2]}</span><div class="grow"><div>${esc(a)}</div>${b?`<div class="fn l2">${esc(b)}</div>`:''}</div></div>`).join('')||`<div class="row take"><span class="badge" style="background:var(--green)">${I.check}</span><div class="grow">Ekstra bir şey gerekmiyor</div></div>`}</div>`;
+  wxHtml=`<div class="ghdr">Hava</div><div class="group"><div class="row wxrow"><span class="wi" style="color:${col}">${I[ic]}</span><span class="grow">${w} · ${feel(W.t)}${W.wind?', rüzgârlı':''}</span><span class="val fn">${W.live?esc(W.name||'Konumun'):'Önizleme'}</span></div></div>
+  <div class="ghdr">Yanına al</div><div class="group">${tk.map(([,a,b])=>`<div class="row"><span class="grow">${esc(a)}</span>${b?`<span class="val fn">${esc(b)}</span>`:''}</div>`).join('')||'<div class="row"><span class="grow l2">Ekstra bir şey gerekmiyor</span></div>'}</div>`;
  }
  const d=now().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
- $('#tBugun').innerHTML=head('Bugün',d)+`<div class="orbwrap">${orb}</div><div class="ghdr">Hava</div>${wxHtml}
- <div class="ghdr">Bir yere mi gidiyorsun?</div><div class="group">${Object.entries(OCC).filter(([k])=>k!=='gunluk').map(([k,l])=>`<button class="row" data-occ="${k}"><span class="grow">${l}</span><span class="chev">${I.chev}</span></button>`).join('')}</div>`;
+ $('#tBugun').innerHTML=head('Bugün',d)+`<div class="orbwrap">${orb}</div>${wxHtml}
+ <div class="ghdr">Ekstra kombin</div><div class="group">${Object.entries(OCC).filter(([k])=>k!=='gunluk').map(([k,l])=>`<button class="row" data-occ="${k}"><span class="grow">${l}</span><span class="chev">${I.chev}</span></button>`).join('')}</div>`;
  $('#orb').onclick=()=>{if(!ready){location.hash='ekle';return}tl?openLook({occ:'gunluk',parts:Object.fromEntries(tl.ids.map(byId).filter(Boolean).map(i=>[slotOf(i),i])),saved:tl.id}):newLook('gunluk')};
  for(const b of $$('#tBugun [data-occ]'))b.onclick=()=>ready?newLook(b.dataset.occ):(location.hash='ekle');
 }
@@ -600,8 +600,8 @@ function rEkle(){
  $('#tEkle').innerHTML=head('Ekle')+`
  <div class="ghdr" style="padding-top:4px">Ne ekliyorsun?</div>
  <div class="chips">${[['auto','Gemini anlasın'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-ac="${k}" aria-pressed="${k===addCat}" ${k==='auto'&&!prof.key?'disabled':''}>${l}</button>`).join('')}</div>
- <label class="addcard" style="margin-top:10px"><span class="badge" style="background:var(--blue)">${I.cam}</span><span class="grow"><span class="hl" style="display:block">Fotoğraf çek ya da seç</span><span class="fn l2">Galeriden birden fazla seçebilirsin</span></span><span class="chev">${I.chev}</span><input class="fileov" type="file" accept="image/*" multiple id="addIn"></label>
- ${pend?`<div class="ghdr">Analiz bekliyor</div><div class="group ics"><button class="row" id="anBtn"><span class="badge" style="background:var(--indigo)">${I.spark}</span><span class="grow">${pend} parça Gemini'yi bekliyor</span><span class="blue">${prof.key?'Analiz et':'Anahtar ekle'}</span></button></div>`:''}
+ <label class="addcard" style="margin-top:10px"><span class="grow"><span class="hl" style="display:block">Fotoğraf çek ya da seç</span><span class="fn l2">Galeriden birden fazla seçebilirsin</span></span><span class="chev">${I.chev}</span><input class="fileov" type="file" accept="image/*" multiple id="addIn"></label>
+ ${pend?`<div class="ghdr">Analiz bekliyor</div><div class="group ics"><button class="row" id="anBtn"><span class="grow">${pend} parça Gemini'yi bekliyor</span><span class="blue">${prof.key?'Analiz et':'Anahtar ekle'}</span></button></div>`:''}
  <div class="ghdr">Dolabın · ${items.length} parça</div>
  ${items.length?`<div class="chips" style="margin-bottom:10px">${[['all','Tümü'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-wf="${k}" aria-pressed="${k===wfilt}">${l}</button>`).join('')}</div>
  ${L.length?`<div class="wgrid">${L.map(i=>`<button data-it="${esc(i.id)}" aria-label="${esc(title(i))}"><img src="${esc(i.img)}" alt="" loading="lazy">${i.needsAI?'<span class="dot"></span>':''}</button>`).join('')}</div>`:`<p class="sub l2 gft">Bu bölümde parça yok.</p>`}`:`<div class="empty">${I.wardrobe}<div class="hl">Dolabın boş</div><p class="sub l2">Yukarıdan ilk parçanı ekle.</p></div>`}`;
@@ -619,10 +619,10 @@ function rAyar(){
  $('#tAyar').innerHTML=head('Ayarlar')+`
  <div class="group" style="margin-top:4px"><div class="row" style="min-height:84px"><div class="av">${esc(m[0].toUpperCase())}</div><div class="grow"><div class="hl" style="font-size:20px;line-height:25px;overflow:hidden;text-overflow:ellipsis">${esc(m)}</div><div class="fn l2">${Auth.local?'Bu cihazdaki hesap':'Akıllı Dolap hesabı'}</div></div></div></div>
  <div class="ghdr">Gemini</div><div class="group ics">
-  <button class="row" id="stKey"><span class="badge" style="background:var(--indigo)">${I.spark}</span><span class="grow">API anahtarı</span><span class="val">${prof.key?'••••'+esc(prof.key.slice(-4)):'Ekle'}</span><span class="chev">${I.chev}</span></button>
-  ${prof.key?`<div class="row"><span class="badge" style="background:var(--gray)">${I.key}</span><span class="grow">Model</span><span class="val">${esc(model||'—')}</span></div>`:''}
+  <button class="row" id="stKey"><span class="grow">API anahtarı</span><span class="val">${prof.key?'••••'+esc(prof.key.slice(-4)):'Ekle'}</span><span class="chev">${I.chev}</span></button>
+  ${prof.key?`<div class="row"><span class="grow">Model</span><span class="val">${esc(model||'—')}</span></div>`:''}
  </div><p class="fn l2 gft">Anahtar sadece bu cihazda saklanır. Kıyafet fotoğrafların analiz için Google'a gönderilir.</p>
- <div class="ghdr">Hava</div><div class="group ics"><button class="row" id="stLoc"><span class="badge" style="background:var(--blue)">${I.loc}</span><span class="grow">Konum</span><span class="val">${prof.place?esc(prof.place.name):'Otomatik'}</span><span class="chev">${I.chev}</span></button></div>
+ <div class="ghdr">Hava</div><div class="group ics"><button class="row" id="stLoc"><span class="grow">Konum</span><span class="val">${prof.place?esc(prof.place.name):'Otomatik'}</span><span class="chev">${I.chev}</span></button></div>
  <div class="ghdr">Görünüm</div><div class="group">${[['system','Sistem'],['light','Açık'],['dark','Koyu']].map(([k,l])=>`<button class="row" data-th="${k}"><span class="grow">${l}</span>${th===k?`<span class="check">${I.check}</span>`:''}</button>`).join('')}</div>
  <div class="ghdr">Dolap</div><div class="group">
   <button class="row blue" id="stRe">Kurulumu yeniden başlat</button>
@@ -643,8 +643,8 @@ const stack=[];
 function openSheet(id){$('#scrim').classList.add('on');$(id).classList.add('on');$(id).scrollTop=0;if(!stack.includes(id))stack.push(id)}
 function closeSheet(id){id=id||stack[stack.length-1];if(!id)return;$(id).classList.remove('on');stack.splice(stack.indexOf(id),1);if(!stack.length)$('#scrim').classList.remove('on')}
 $('#scrim').onclick=()=>closeSheet();addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-for(const b of $$('[data-close]')){b.innerHTML=I.x;b.onclick=()=>closeSheet('#'+b.closest('.sheet').id)}
-$('#lkR').innerHTML=I.redo;
+for(const b of $$('[data-close]')){b.textContent='Kapat';b.classList.remove('glass');b.onclick=()=>closeSheet('#'+b.closest('.sheet').id)}
+$('#lkR').style.visibility='hidden';
 
 async function newLook(occ,avoid=new Set()){
  cur={occ,parts:null,loading:true};renderLook();openSheet('#shLook');
@@ -657,17 +657,17 @@ function openLook(L){cur=L;renderLook();openSheet('#shLook')}
 function renderLook(){
  const c=cur,today=c.date?ddate(c.date).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}):'';
  $('#lkT').textContent=c.history?today:c.occ==='gunluk'?'Bugünkü kombin':OCC[c.occ];
- $('#lkR').hidden=!!c.history;
+ 
  if(c.loading){$('#lkBody').innerHTML=`<div class="loading"><div class="spin" style="width:32px;height:32px"></div><div class="sub l2">${prof.key?'Gemini kombinini hazırlıyor…':'Kombin hazırlanıyor…'}</div></div>`;return}
  const ks=SLOTS.filter(k=>c.parts[k]);
  if(!ks.length){$('#lkBody').innerHTML=`<div class="empty">${I.wardrobe}<div class="hl">Kombin kurulamadı</div><p class="sub l2">Dolabına en az bir üst, bir alt ve bir ayakkabı ekle.</p></div>`;return}
  const tk=c.history?[]:takeAlong(c.parts);
- $('#lkBody').innerHTML=`<div class="collage">${ks.map(k=>{const i=c.parts[k];return`<button class="tile" data-slot="${k}" ${c.history?'disabled':''}><img src="${esc(i.img)}" alt=""><span class="tag"><b>${esc(title(i))}</b><span>${esc(metaOf(i))}</span></span></button>`}).join('')}</div>
+ $('#lkBody').innerHTML=`<div class="group">${ks.map(k=>{const i=c.parts[k];return`<div class="row"><img class="lthumb" src="${esc(i.img)}" alt=""><div class="grow"><div class="fn l2">${SLOTL[k]}</div><div>${esc(title(i))}</div>${named(i)?`<div class="fn l2">${esc(i.color)}</div>`:''}</div>${c.history?'':`<button class="lnkbtn sub" data-slot="${k}">Değiştir</button>`}</div>`}).join('')}</div>
  ${tk.length?`<div class="ghdr">Yanına al</div><div class="group">${tk.map(([,a,b])=>`<div class="row"><span class="grow">${esc(a)}</span>${b?`<span class="val fn">${esc(b)}</span>`:''}</div>`).join('')}</div>`:''}
  ${c.history?`<div class="group" style="margin-top:22px"><button class="row red center" id="lkDel"><span class="grow">Bu kaydı sil</span></button></div>`
  :`<div style="display:grid;gap:10px;margin-top:22px">${c.saved?`<button class="btn sec wide" id="lkNew">${I.redo}Başka kombin</button>`:`<button class="btn pri wide" id="lkWear">${I.check}Bunu giyiyorum</button><button class="btn sec wide" id="lkNew">${I.redo}Başka kombin</button>`}</div>
  ${c.src==='local'&&prof.key?'':(!prof.key?`<p class="fn l2" style="text-align:center;margin-top:12px">Gemini bağlı değil, cihazdaki öneri gösteriliyor.</p>`:'')}`}`;
- for(const t of $$('#lkBody .tile'))t.onclick=()=>!c.history&&openSwap(t.dataset.slot);
+ for(const t of $$('#lkBody [data-slot]'))t.onclick=()=>openSwap(t.dataset.slot);
  const nw=$('#lkNew');if(nw)nw.onclick=()=>newLook(c.occ,new Set(Object.values(c.parts).map(i=>i.id)));
  const wr=$('#lkWear');if(wr)wr.onclick=async()=>{const W=wx,l={id:dkey()+'-'+c.occ+'-'+rid(),date:dkey(),ts:Date.now(),occ:c.occ,ids:Object.values(c.parts).map(i=>i.id),wx:W?WMO(W.code)[0]+', '+feel(W.t).toLowerCase():''};
   if(c.occ==='gunluk')for(const o of looks.filter(x=>x.date===l.date&&x.occ==='gunluk')){looks.splice(looks.indexOf(o),1);Store.delLook(o.id)}
@@ -740,7 +740,7 @@ const ONB=[['ust','Üstlerini çek','Tişört, gömlek, kazak, sweatshirt. Her p
 function dock(html){$('#onbDock').innerHTML=html?`<div>${html}</div>`:''}
 function onbRender(){
  const s=prof.step||0,el=$('#onb'),prog=n=>`<div class="prog">${Array.from({length:8},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
- if(s===0){el.innerHTML=`<div class="hero">${I.wardrobe}</div><h1 class="lt">Dolabını kuralım</h1><p class="sub l2 lead">Kıyafetlerini kategori kategori çekeceğiz. Sonra Gemini hepsini tanıyacak ve her sabah sana kombin hazırlayacak.</p>
+ if(s===0){el.innerHTML=`<h1 class="lt">Dolabını kuralım</h1><p class="sub l2 lead">Kıyafetlerini kategori kategori çekeceğiz. Sonra Gemini hepsini tanıyacak ve her sabah sana kombin hazırlayacak.</p>
   <div class="group"><div class="row"><span class="grow">Düz bir zemin, iyi ışık</span></div><div class="row"><span class="grow">Her fotoğrafta tek parça</span></div><div class="row"><span class="grow">Galeriden toplu seçebilirsin</span></div></div>`;
   dock(`<button class="btn pri" id="oNext">Başla</button>`);$('#oNext').onclick=()=>{prof.step=1;saveProf();onbRender()};return}
  if(s>=1&&s<=7){const[cat,t,d]=ONB[s-1],mine=items.filter(i=>T[i.type].c===cat);
