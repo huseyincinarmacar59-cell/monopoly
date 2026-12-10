@@ -781,7 +781,7 @@ function rAyar(){
   <button class="row red" id="stWipe">Tüm dolabı ve kombinleri sil</button>
  </div>
  <div class="group" style="margin-top:28px"><button class="row red center" id="stOut"><span class="grow">Çıkış yap</span></button></div>
- <p class="fn l2" style="text-align:center;margin-top:18px">Akıllı Dolap 1.0${Auth.local?'<br>Hesabın şimdilik bu cihazda saklanıyor.':''}</p>`;
+ <p class="fn l2" style="text-align:center;margin-top:18px">Akıllı Dolap 1.2 (sunucu)${Auth.local?'<br>Hesabın şimdilik bu cihazda saklanıyor.':''}</p>`;
  {const a=$('#stKey'),b=$('#stGroq');if(a)a.onclick=()=>openKey(()=>rAyar(),'gemini');if(b)b.onclick=()=>openKey(()=>rAyar(),'groq')}$('#stLoc').onclick=openCity;
  for(const b of $$('#tAyar [data-th]'))b.onclick=()=>{prof.theme=b.dataset.th;saveProf();applyTheme();rAyar()};
  $('#stRe').onclick=()=>{prof.onboarded=false;prof.step=0;saveProf();onbRender();screen('sOnb')};
