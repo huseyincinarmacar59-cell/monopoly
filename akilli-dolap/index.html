@@ -500,7 +500,7 @@ function applyAI(it,r){
  if(T[r.type])it.type=r.type;if(CNAMES.includes(r.color))it.color=r.color;
  if(typeof r.brand==='string'&&r.brand.trim()&&(!it.brand||!it.userEdited))it.brand=r.brand.trim().slice(0,40);
  if(typeof r.model==='string'&&r.model.trim()&&(!it.model||!it.userEdited))it.model=r.model.trim().slice(0,50);
- it.suede=!!r.suede;it.wp=!!r.waterproof;it.needsAI=false;it.needsModel=false;it.auto=false;delete it.aiErr;
+ it.suede=!!r.suede;it.wp=!!r.waterproof;it.needsAI=false;it.needsModel=false;it.auto=false;it.local=false;delete it.aiErr;
 }
 async function analyzeBatch(list){
  const parts=[];list.forEach((it,n)=>{parts.push({text:`Fotoğraf ${n+1} (id: ${it.id})${it.auto?'':` · çekildiği kategori: ${CATS[T[it.type].c]}`}`});parts.push({inline_data:{mime_type:'image/jpeg',data:it.img.split(',')[1]}})});
@@ -513,7 +513,48 @@ ${AIPROMPT}`});
  await Promise.all(list.filter(it=>!it.needsAI).map(it=>Store.putItem(it).catch(saveFail)));
 }
 async function analyze(it){await analyzeBatch([it]);if(it.needsAI)throw Object.assign(new Error(it.aiErr||'Tanınamadı'),{status:0})}
-const errText=e=>e.status===429?(/per ?day|PerDay|daily/i.test(e.raw||'')?'Günlük ücretsiz Gemini hakkı bitti, yarın sıfırlanır':'Gemini kotası doldu, biraz sonra dene'):e.status===404?'Model bulunamadı':e instanceof SyntaxError?'Yanıt okunamadı':(e.raw||e.message||'Bilinmeyen hata').slice(0,90);
+const errText=e=>e.status===429?(/per ?day|PerDay|daily/i.test(e.raw||'')?'Günlük ücretsiz Gemini hakkı bitti, yarın sıfırlanır':'Gemini kotası doldu, biraz sonra dene'):e.status===404?'Model bulunamadı':e.keyBad?'Anahtar geçersiz':e instanceof SyntaxError?'Yanıt okunamadı':(e.raw||e.message||'Bilinmeyen hata').slice(0,90);
+/* ===== Groq (free cloud vision, OpenAI-compatible) ===== */
+const GROQ='https://api.groq.com/openai/v1/',GROQ_PREF=['qwen/qwen3.6-27b','meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct'];
+async function groqFetch(path,opt={},key){
+ const r=await fetch(GROQ+path,{...opt,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(key||prof.groq||'')}});
+ if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const er=new Error(r.status===401?'Anahtar geçersiz.':r.status===429?'Groq kotası doldu, biraz sonra dene.':'Groq şu an yanıt vermedi ('+r.status+').');er.status=r.status;er.keyBad=r.status===401;er.raw=m;er.retry=+r.headers.get('retry-after')||0;throw er}
+ return r.json();
+}
+async function groqModels(k){const j=await groqFetch('models',{},k),ids=(j.data||[]).map(m=>m.id),L=GROQ_PREF.filter(x=>ids.includes(x));return L.length?L:GROQ_PREF}
+async function groq(content){
+ const ms=[prof.groqModel,...(prof.groqModels||GROQ_PREF)].filter((m,i,a)=>m&&a.indexOf(m)===i);let last;
+ for(const m of ms){
+  let fmt=true;
+  for(let t=0;t<4;t++){
+   try{
+    const body={model:m,messages:[{role:'user',content}],temperature:.2};if(fmt){body.response_format={type:'json_object'};body.reasoning_format='hidden'}
+    const j=await groqFetch('chat/completions',{method:'POST',body:JSON.stringify(body)});
+    const txt=(j.choices?.[0]?.message?.content||'').replace(/<think>[\s\S]*?<\/think>/g,''),js=(txt.match(/\{[\s\S]*\}/)||[])[0];
+    if(!js){const e=new Error('Groq boş yanıt verdi');e.status=0;throw e}
+    const out=JSON.parse(js);if(prof.groqModel!==m){prof.groqModel=m;saveProf()}return out;
+   }catch(e){
+    last=e;if(e.keyBad)throw e;
+    if(e.status===400&&fmt){fmt=false;continue}
+    if(e.status===429&&!/per day|RPD|TPD|tokens per day|requests per day/i.test(e.raw||'')){await sleep(Math.min(e.retry||12,40)*1000+500);continue}
+    if(e.status>=500&&t<2){await sleep(3000);continue}
+    break;
+   }
+  }
+ }
+ throw last;
+}
+const shrink=async(src,max)=>{const im=new Image();im.src=src;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)};
+async function groqBatch(list){
+ const content=[];for(const[n,it]of list.entries()){content.push({type:'text',text:`Fotoğraf ${n+1} (id: ${it.id})${it.auto||it.local?'':` · çekildiği kategori: ${CATS[T[it.type].c]}`}`});content.push({type:'image_url',image_url:{url:await shrink(it.img,640)}})}
+ content.push({type:'text',text:`Yukarıdaki ${list.length} fotoğrafın her birinde elde tutulan ya da serilmiş tek bir giyim parçası ya da aksesuar var; el, kol ve arka planı yok say. Her biri için türünü, ana rengini, logodan ya da tasarımdan markasını ve biliyorsan model adını bul. Sadece şu JSON'u döndür:
+{"items":[{"id":"...","type":"${Object.keys(T).join('|')}","color":"...","brand":"","model":"","suede":false,"waterproof":false}]}
+Her fotoğraf için bir öğe, id'yi aynen yaz.
+${AIPROMPT}`});
+ const r=await groq(content),arr=Array.isArray(r.items)?r.items:[];
+ list.forEach((it,n)=>{const x=arr.find(a=>a&&a.id===it.id)||arr[n];if(x){applyAI(it,x);it.local=false}else it.aiErr='Yanıtta yoktu'});
+ await Promise.all(list.filter(it=>!it.needsAI).map(it=>Store.putItem(it).catch(saveFail)));
+}
 /* ===== on-device recognition: CLIP running in the browser (free, unlimited). Gemini only refines model names. ===== */
 const EN_T={tisort:'a t-shirt',polo:'a polo shirt',gomlek:'a button-up dress shirt',kazak:'a knitted sweater',sweat:'a sweatshirt or hoodie',mont:'a puffer jacket',kaban:'a long wool coat',ceket:'a blazer suit jacket',hirka:'a cardigan',yagmurluk:'a raincoat',jean:'a pair of jeans',chino:'chino trousers',kumas:'formal dress trousers',esofman:'sweatpants joggers',sort:'shorts',sneaker:'casual sneakers',spor:'running shoes',bot:'boots',klasik:'leather dress shoes',loafer:'loafers',terlik:'slippers or slides or sandals',corap:'socks',kemer:'a leather belt',saat:'a wristwatch',bere:'a beanie hat',sapka:'a baseball cap',atki:'a scarf',kulaklik:'headphones or earbuds',gozluk:'sunglasses',canta:'a bag',taki:'jewelry'};
 const EN_C={'Siyah':'black','Beyaz':'white','Krem':'cream','Gri':'gray','Antrasit':'charcoal gray','Lacivert':'navy blue','Koyu indigo':'dark denim blue','Açık mavi':'light blue','Mavi':'blue','Bej':'beige','Kum':'sand colored','Deve tüyü':'camel brown','Kahverengi':'brown','Haki':'olive green','Yeşil':'green','Bordo':'burgundy','Kırmızı':'red','Pembe':'pink','Sarı':'yellow','Turuncu':'orange','Mor':'purple'};
@@ -547,20 +588,32 @@ async function localRecognize(it){
 }
 let lastAiErr='';
 async function analyzeAll(onStep,onPhase){
- const q=items.filter(i=>i.needsAI);let done=0;lastAiErr='';
- if(q.length){
-  clipProg=f=>onPhase&&onPhase('dl',f);
-  try{await clipLoad()}catch(e){lastAiErr='Telefondaki tanıma modeli yüklenemedi. İnterneti kontrol et.';return Object.assign(new Error(lastAiErr),{status:0})}
-  onPhase&&onPhase('local');
-  for(const it of q){try{await localRecognize(it)}catch(e){it.aiErr='Telefonda tanınamadı'}done++;onStep&&onStep(done,q.length,null,it)}
+ const cloud=!!(prof.groq||prof.key);
+ const q=items.filter(i=>i.needsAI||(cloud&&i.local&&!i.userEdited));let done=0;lastAiErr='';if(!q.length)return;
+ const step=it=>{done++;onStep&&onStep(done,q.length,null,it)};
+ let rest=q;
+ if(prof.groq){
+  onPhase&&onPhase('cloud','Groq');const left=[];
+  for(let k=0;k<rest.length;k+=4){const b=rest.slice(k,k+4);
+   try{await groqBatch(b);b.forEach(it=>it.needsAI&&it.aiErr?left.push(it):step(it))}catch(e){lastAiErr='Groq: '+errText(e);if(e.keyBad)return e;left.push(...rest.slice(k));break}
+   if(k+4<rest.length)await sleep(9000);
+  }
+  rest=left;
  }
- if(!prof.key)return;
- const q2=items.filter(i=>i.needsModel&&!i.userEdited);if(!q2.length)return;
- onPhase&&onPhase('gemini');
- for(let k=0;k<q2.length;k+=10){
-  const b=q2.slice(k,k+10);
-  try{await analyzeBatch(b);b.forEach(it=>onStep&&onStep(null,null,null,it))}catch(e){lastAiErr=errText(e);b.forEach(it=>delete it.aiErr);if(e.keyBad||e.status===429)return;}
-  if(k+10<q2.length)await sleep(4500);
+ if(rest.length&&prof.key){
+  onPhase&&onPhase('cloud','Gemini');const left=[];
+  for(let k=0;k<rest.length;k+=10){const b=rest.slice(k,k+10);
+   try{await analyzeBatch(b);b.forEach(it=>it.needsAI?left.push(it):step(it))}catch(e){lastAiErr=(lastAiErr?lastAiErr+' · ':'')+'Gemini: '+errText(e);left.push(...rest.slice(k));break}
+   if(k+10<rest.length)await sleep(4500);
+  }
+  rest=left;
+ }
+ rest=rest.filter(it=>it.needsAI);
+ if(rest.length){
+  clipProg=f=>onPhase&&onPhase('dl',f);
+  try{await clipLoad()}catch(e){lastAiErr=(lastAiErr?lastAiErr+' · ':'')+'Telefondaki tanıma yüklenemedi';return}
+  onPhase&&onPhase('local');
+  for(const it of rest){try{await localRecognize(it)}catch(e){it.aiErr='Tanınamadı'}step(it)}
  }
 }
 
@@ -605,18 +658,19 @@ function localLook(occ,seed,avoid=new Set()){
  pick('diger',i=>i.type!=='taki'||f>=3,i=>i.type==='gozluk'?(sunny?4:-50):i.type==='kulaklik'?(sp?3:f<3?1:-4):i.type==='canta'?(f>=3?1:0):0);
  return parts;
 }
+async function askText(t){if(prof.groq){try{return await groq([{type:'text',text:t}])}catch(e){if(!prof.key)throw e}}return gemini([{text:t}])}
 async function geminiLook(occ,avoid){
  const W=wx||{code:3,t:12},recent=wornRecently(),inv=items.filter(i=>!i.needsAI).map(i=>`${i.id} | ${T[i.type].l} | ${title(i)} | ${i.color}${i.suede?' | süet':''}${i.wp?' | su geçirmez':''}`).join('\n');
  if(!inv)throw new Error('empty');
  const wtxt=`${WMO(W.code)[0]}, ${feel(W.t).toLowerCase()}${W.rain?', yağmur bekleniyor':''}${W.snow?', kar bekleniyor':''}${W.wind?', rüzgârlı':''}${W.drop?', akşam serinliyor':''}`;
- const r=await gemini([{text:`Sen bir erkek/kadın stil danışmanısın. Kullanıcının dolabından tek bir kombin seç.
+ const r=await askText(`Sen bir erkek/kadın stil danışmanısın. Kullanıcının dolabından tek bir kombin seç.
 Hava: ${wtxt}. Ortam: ${OCC[occ]}.
 Son günlerde giyilenler (mümkünse kaçın): ${[...recent].join(', ')||'yok'}.
 Az önce gösterilenler (bunları tekrar etme): ${[...avoid].join(', ')||'yok'}.
 Kurallar: üst, alt, ayakkabı mutlaka; hava gerektiriyorsa dış giyim; pantolonla kemer; ayakkabıya uygun çorap; saat varsa saat; soğukta bere ya da atkı; güneşliyse güneş gözlüğü; günlük ya da sporda kulaklık eklenebilir. Her kategoriden en fazla bir parça. Renkler uyumlu olsun, ortamın şıklığına uy. Yağmurda ya da karda süet ayakkabı seçme.
 Dolap (id | tür | ad | renk):
 ${inv}
-Sadece şu JSON'u döndür: {"ids":["..."]}`}]);
+Sadece şu JSON'u döndür: {"ids":["..."]}`);
  const parts={};for(const id of r.ids||[]){const it=items.find(i=>i.id===id);if(it&&!parts[slotOf(it)])parts[slotOf(it)]=it}
  if(!parts.ust&&!parts.alt)throw new Error('bad');return parts;
 }
@@ -679,7 +733,7 @@ function rKombin(){
 
 let addCat='auto',wfilt='all';
 function rEkle(){
- const pend=items.filter(i=>i.needsAI).length,L=items.filter(i=>wfilt==='all'||T[i.type].c===wfilt);
+ const pend=items.filter(i=>i.needsAI||((prof.groq||prof.key)&&i.local&&!i.userEdited)).length,L=items.filter(i=>wfilt==='all'||T[i.type].c===wfilt);
  $('#tEkle').innerHTML=head('Ekle')+`
  <div class="ghdr" style="padding-top:4px">Ne ekliyorsun?</div>
  <div class="chips">${[['auto','Otomatik'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-ac="${k}" aria-pressed="${k===addCat}">${l}</button>`).join('')}</div>
@@ -694,17 +748,17 @@ function rEkle(){
  $('#addIn').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Ekleniyor…');const n=await addFiles(fs,addCat);rEkle();
   if(n){toast(`${n} parça eklendi, tanınıyor…`);await analyzeAll(null,(ph,f)=>{if(ph==='dl')toast(`Tanıma modeli iniyor %${Math.round(f*100)}`)});rEkle();toast(lastAiErr||'Hazır')}};
  const an=$('#anBtn');if(an)an.onclick=async()=>{an.querySelector('.blue').innerHTML='<div class="spin"></div>';const g=an.querySelector('.grow');
-  const err=await analyzeAll((d,t)=>{if(d&&g)g.textContent=`${d}/${t} tanındı`},(ph,f)=>{if(!g)return;if(ph==='dl')g.textContent=`Tanıma modeli iniyor %${Math.round(f*100)} (bir kere)`;if(ph==='gemini')g.textContent='Gemini model adlarını arıyor…'});if(err)toast(err.message);rEkle()};
+  const err=await analyzeAll((d,t)=>{if(d&&g)g.textContent=`${d}/${t} tanındı`},(ph,f)=>{if(!g)return;if(ph==='dl')g.textContent=`Tanıma modeli iniyor %${Math.round(f*100)} (bir kere)`;if(ph==='cloud')g.textContent=f+' tanıyor…'});if(err)toast(err.message);rEkle()};
 }
 
 function rAyar(){
  const m=user.email,th=prof.theme||'system',model=(prof.model||'').replace('models/','');
  $('#tAyar').innerHTML=head('Ayarlar')+`
  <div class="group" style="margin-top:4px"><div class="row" style="min-height:84px"><div class="av">${esc(m[0].toUpperCase())}</div><div class="grow"><div class="hl" style="font-size:20px;line-height:25px;overflow:hidden;text-overflow:ellipsis">${esc(m)}</div><div class="fn l2">${Auth.local?'Bu cihazdaki hesap':'Akıllı Dolap hesabı'}</div></div></div></div>
- <div class="ghdr">Gemini</div><div class="group ics">
-  <button class="row" id="stKey"><span class="grow">API anahtarı</span><span class="val">${prof.key?'••••'+esc(prof.key.slice(-4)):'Ekle'}</span><span class="chev">${I.chev}</span></button>
-  ${prof.key?`<div class="row"><span class="grow">Model</span><span class="val">${esc(model||'—')}</span></div>`:''}
- </div><p class="fn l2 gft">Anahtar sadece bu cihazda saklanır. Kıyafet fotoğrafların analiz için Google'a gönderilir.</p>
+ <div class="ghdr">Yapay zekâ</div><div class="group">
+  <button class="row" id="stGroq"><span class="grow">Groq anahtarı</span><span class="val">${prof.groq?'••••'+esc(prof.groq.slice(-4)):'Ekle (önerilen)'}</span><span class="chev">${I.chev}</span></button>
+  <button class="row" id="stKey"><span class="grow">Gemini anahtarı</span><span class="val">${prof.key?'••••'+esc(prof.key.slice(-4)):'Ekle'}</span><span class="chev">${I.chev}</span></button>
+ </div><p class="fn l2 gft">Anahtarlar sadece bu cihazda saklanır. Kıyafet fotoğrafların tanınması için bu servislere gönderilir. İkisi de yoksa telefondaki daha zayıf tanıma kullanılır.</p>
  <div class="ghdr">Hava</div><div class="group ics"><button class="row" id="stLoc"><span class="grow">Konum</span><span class="val">${prof.place?esc(prof.place.name):'Otomatik'}</span><span class="chev">${I.chev}</span></button></div>
  <div class="ghdr">Görünüm</div><div class="group">${[['system','Sistem'],['light','Açık'],['dark','Koyu']].map(([k,l])=>`<button class="row" data-th="${k}"><span class="grow">${l}</span>${th===k?`<span class="check">${I.check}</span>`:''}</button>`).join('')}</div>
  <div class="ghdr">Dolap</div><div class="group">
@@ -713,7 +767,7 @@ function rAyar(){
  </div>
  <div class="group" style="margin-top:28px"><button class="row red center" id="stOut"><span class="grow">Çıkış yap</span></button></div>
  <p class="fn l2" style="text-align:center;margin-top:18px">Akıllı Dolap 1.0${Auth.local?'<br>Hesabın şimdilik bu cihazda saklanıyor.':''}</p>`;
- $('#stKey').onclick=()=>openKey(()=>rAyar());$('#stLoc').onclick=openCity;
+ $('#stKey').onclick=()=>openKey(()=>rAyar(),'gemini');$('#stGroq').onclick=()=>openKey(()=>rAyar(),'groq');$('#stLoc').onclick=openCity;
  for(const b of $$('#tAyar [data-th]'))b.onclick=()=>{prof.theme=b.dataset.th;saveProf();applyTheme();rAyar()};
  $('#stRe').onclick=()=>{prof.onboarded=false;prof.step=0;saveProf();onbRender();screen('sOnb')};
  let arm=0;$('#stWipe').onclick=async e=>{if(!arm){arm=1;e.currentTarget.textContent='Emin misin? Silmek için tekrar dokun';setTimeout(()=>{arm=0;const b=$('#stWipe');if(b)b.textContent='Tüm dolabı ve kombinleri sil'},3500);return}
@@ -732,7 +786,7 @@ $('#lkR').style.visibility='hidden';
 async function newLook(occ,avoid=new Set()){
  cur={occ,parts:null,loading:true};renderLook();openSheet('#shLook');
  let parts=null,src='gemini';
- if(prof.key&&items.some(i=>!i.needsAI)){try{parts=await geminiLook(occ,avoid)}catch(e){src='local';if(e.status)toast(e.message)}}
+ if((prof.groq||prof.key)&&items.some(i=>!i.needsAI)){try{parts=await geminiLook(occ,avoid)}catch(e){src='local';if(e.status)toast(e.message)}}
  if(!parts){parts=localLook(occ,Date.now()&0xffff,avoid);src='local'}
  if(!cur||cur.occ!==occ)return;cur={occ,parts,src};renderLook();
 }
@@ -741,7 +795,7 @@ function renderLook(){
  const c=cur,today=c.date?ddate(c.date).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}):'';
  $('#lkT').textContent=c.history?today:c.occ==='gunluk'?'Bugünkü kombin':OCC[c.occ];
  
- if(c.loading){$('#lkBody').innerHTML=`<div class="loading"><div class="spin" style="width:32px;height:32px"></div><div class="sub l2">${prof.key?'Gemini kombinini hazırlıyor…':'Kombin hazırlanıyor…'}</div></div>`;return}
+ if(c.loading){$('#lkBody').innerHTML=`<div class="loading"><div class="spin" style="width:32px;height:32px"></div><div class="sub l2">${(prof.groq||prof.key)?'Yapay zekâ kombinini hazırlıyor…':'Kombin hazırlanıyor…'}</div></div>`;return}
  const ks=SLOTS.filter(k=>c.parts[k]);
  if(!ks.length){$('#lkBody').innerHTML=`<div class="empty">${I.wardrobe}<div class="hl">Kombin kurulamadı</div><p class="sub l2">Dolabına en az bir üst, bir alt ve bir ayakkabı ekle.</p></div>`;return}
  const tk=c.history?[]:takeAlong(c.parts);
@@ -749,7 +803,7 @@ function renderLook(){
  ${tk.length?`<div class="ghdr">Yanına al</div><div class="group">${tk.map(([,a,b])=>`<div class="row"><span class="grow">${esc(a)}</span>${b?`<span class="val fn">${esc(b)}</span>`:''}</div>`).join('')}</div>`:''}
  ${c.history?`<div class="group" style="margin-top:22px"><button class="row red center" id="lkDel"><span class="grow">Bu kaydı sil</span></button></div>`
  :`<div style="display:grid;gap:10px;margin-top:22px">${c.saved?`<button class="btn sec wide" id="lkNew">${I.redo}Başka kombin</button>`:`<button class="btn pri wide" id="lkWear">${I.check}Bunu giyiyorum</button><button class="btn sec wide" id="lkNew">${I.redo}Başka kombin</button>`}</div>
- ${c.src==='local'&&prof.key?'':(!prof.key?`<p class="fn l2" style="text-align:center;margin-top:12px">Gemini bağlı değil, cihazdaki öneri gösteriliyor.</p>`:'')}`}`;
+ ${(prof.groq||prof.key)?'':`<p class="fn l2" style="text-align:center;margin-top:12px">Yapay zekâ bağlı değil, cihazdaki öneri gösteriliyor.</p>`}`}`;
  for(const t of $$('#lkBody [data-slot]'))t.onclick=()=>openSwap(t.dataset.slot);
  const nw=$('#lkNew');if(nw)nw.onclick=()=>newLook(c.occ,new Set(Object.values(c.parts).map(i=>i.id)));
  const wr=$('#lkWear');if(wr)wr.onclick=async()=>{const W=wx,l={id:dkey()+'-'+c.occ+'-'+rid(),date:dkey(),ts:Date.now(),occ:c.occ,ids:Object.values(c.parts).map(i=>i.id),wx:W?WMO(W.code)[0]+', '+feel(W.t).toLowerCase():''};
@@ -789,21 +843,23 @@ function openItem(it){
 }
 $('#dlBrands').innerHTML=BRANDS.map(b=>`<option value="${esc(b)}">`).join('');
 
-function keyForm(id,after){
- return`<p class="sub l2" style="margin:0 4px 14px">Gemini kıyafetlerini tanır ve kombinini kurar. Anahtar ücretsiz, 1 dakikada alınır.</p>
- <div class="group"><a class="row" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><span class="grow">1. aistudio.google.com/apikey adresini aç</span><span class="chev">${I.chev}</span></a><div class="row"><span class="grow">2. "Create API key"e dokun ve kopyala</span></div><label class="row"><input class="rin" id="${id}" placeholder="3. Anahtarı buraya yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(prof.key||'')}"></label></div>
+const PROV={groq:{n:'Groq',url:'https://console.groq.com/keys',h:'console.groq.com/keys',s2:'Giriş yap, "Create API Key"e dokun, kopyala',d:'Groq ücretsiz ve hakkı bol. Kıyafetlerini tanır, marka ve modeli bulur, kombinini kurar.'},gemini:{n:'Gemini',url:'https://aistudio.google.com/apikey',h:'aistudio.google.com/apikey',s2:'"Create API key"e dokun ve kopyala',d:'Groq yedeği olarak kullanılır. Ücretsiz günlük hakkı düşüktür.'}};
+function keyForm(id,pv='groq'){const P=PROV[pv],cur=pv==='groq'?prof.groq:prof.key;
+ return`<p class="sub l2" style="margin:0 4px 14px">${P.d}</p>
+ <div class="group"><a class="row" href="${P.url}" target="_blank" rel="noopener"><span class="grow">1. ${P.h} adresini aç</span><span class="chev">${I.chev}</span></a><div class="row"><span class="grow">2. ${P.s2}</span></div><label class="row"><input class="rin" id="${id}" placeholder="3. Anahtarı buraya yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cur||'')}"></label></div>
  <div class="fn err" id="${id}E"></div>`;
 }
-async function saveKey(id,btn){
+async function saveKey(id,btn,pv='groq'){
  const k=$('#'+id).value.trim(),er=$('#'+id+'E');er.classList.remove('ok');if(k.length<20){er.textContent='Anahtar eksik görünüyor.';return false}
  btn.disabled=true;const old=btn.innerHTML;btn.innerHTML='<div class="spin" style="border-top-color:#fff"></div>Kontrol ediliyor';
- try{const m=await validateKey(k);prof.key=k;prof.model=m;saveProf();er.classList.add('ok');er.textContent='Bağlandı.';return true}
- catch(e){er.textContent=e.status?e.message:'Gemini\'ye ulaşılamadı. İnternetini kontrol et.';return false}finally{btn.disabled=false;btn.innerHTML=old}
+ try{if(pv==='groq'){const L=await groqModels(k);prof.groq=k;prof.groqModels=L;prof.groqModel=L[0]}else{const m=await validateKey(k);prof.key=k;prof.model=m}saveProf();er.classList.add('ok');er.textContent='Bağlandı.';return true}
+ catch(e){er.textContent=e.status?e.message:`${PROV[pv].n}'ye ulaşılamadı. İnternetini kontrol et.`;return false}finally{btn.disabled=false;btn.innerHTML=old}
 }
-function openKey(after){
- $('#kyBody').innerHTML=keyForm('kIn')+`<div style="display:grid;gap:10px;margin-top:16px"><button class="btn pri wide" id="kSave">Kaydet</button>${prof.key?'<button class="btn sec wide" id="kRm" style="color:var(--red)">Anahtarı kaldır</button>':''}</div>`;
- $('#kSave').onclick=async e=>{if(await saveKey('kIn',e.currentTarget)){closeSheet('#shKey');after&&after();toast('Gemini bağlandı')}};
- const rm=$('#kRm');if(rm)rm.onclick=()=>{delete prof.key;delete prof.model;saveProf();closeSheet('#shKey');after&&after()};
+function openKey(after,pv='groq'){
+ const has=pv==='groq'?prof.groq:prof.key;$('#kyT').textContent=PROV[pv].n+' anahtarı';
+ $('#kyBody').innerHTML=keyForm('kIn',pv)+`<div style="display:grid;gap:10px;margin-top:16px"><button class="btn pri wide" id="kSave">Kaydet</button>${has?'<button class="btn sec wide" id="kRm" style="color:var(--red)">Anahtarı kaldır</button>':''}</div>`;
+ $('#kSave').onclick=async e=>{if(await saveKey('kIn',e.currentTarget,pv)){closeSheet('#shKey');after&&after();toast(PROV[pv].n+' bağlandı')}};
+ const rm=$('#kRm');if(rm)rm.onclick=()=>{if(pv==='groq'){delete prof.groq;delete prof.groqModel;delete prof.groqModels}else{delete prof.key;delete prof.model;delete prof.models}saveProf();closeSheet('#shKey');after&&after()};
  openSheet('#shKey');
 }
 function openCity(){
@@ -834,18 +890,18 @@ function onbRender(){
   $('#oIn').onchange=async e=>{const fs=[...e.target.files];if(fs.length){await addFiles(fs,cat);onbRender()}};
   for(const b of $$('#onb [data-rm]'))b.onclick=async()=>{items=items.filter(x=>x.id!==b.dataset.rm);await Store.delItem(b.dataset.rm);onbRender()};
   $('#oBack').onclick=()=>{prof.step=s-1;saveProf();onbRender()};$('#oNext').onclick=()=>{prof.step=s+1;saveProf();onbRender();scrollTo(0,0)};return}
- if(s===8){el.innerHTML=prog(8)+`<h1 class="lt">Gemini (isteğe bağlı)</h1><p class="sub l2 lead">Kıyafetlerin telefonda ücretsiz tanınır. Gemini'yi bağlarsan model adlarını da bulur (Air Force 1 gibi) ve kombini o kurar.</p>`+keyForm('oKey');
+ if(s===8){el.innerHTML=prog(8)+`<h1 class="lt">Yapay zekâyı bağla</h1>`+keyForm('oKey','groq')+`<p class="fn l2 gft">Geçersen telefondaki daha zayıf tanıma kullanılır. Sonra Ayarlar'dan ekleyebilirsin.</p>`;
   dock(`<button class="btn sec" id="oSkip">Geç</button><button class="btn pri" id="oNext">Bağla</button>`);
   $('#oSkip').onclick=()=>{prof.step=9;saveProf();onbRender()};
-  $('#oNext').onclick=async e=>{if(await saveKey('oKey',e.currentTarget)){prof.step=9;saveProf();onbRender()}};return}
- if(s===9){const q=items.filter(i=>i.needsAI);
+  $('#oNext').onclick=async e=>{if(await saveKey('oKey',e.currentTarget,'groq')){prof.step=9;saveProf();onbRender()}};return}
+ if(s===9){const q=items.filter(i=>i.needsAI||((prof.groq||prof.key)&&i.local&&!i.userEdited));
   if(!q.length)return finishOnb();
   el.innerHTML=prog(8)+`<h1 class="lt">Dolabın tanınıyor</h1><p class="sub l2 lead" id="oStat">0/${q.length} parça</p><div class="group">${q.map(i=>`<div class="row" id="r${esc(i.id)}"><img src="${esc(i.img)}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover"><span class="grow l2">Bekliyor</span></div>`).join('')}</div>`;
   dock(`<button class="btn pri" id="oNext" disabled>Bekle…</button>`);
   const row=it=>{const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML=it.needsAI?`<span class="red">Tanınamadı, sonra düzenleyebilirsin</span>`:`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`};
   (async()=>{const st=$('#oStat');
-   const err=await analyzeAll((d,t,_,it)=>{if(it)row(it);if(d&&st)st.textContent=`${d}/${t} parça tanındı`},(ph,f)=>{if(!st)return;if(ph==='dl')st.textContent=`Tanıma modeli iniyor %${Math.round(f*100)} · sadece ilk sefer`;if(ph==='local')st.textContent='Telefonda tanınıyor…';if(ph==='gemini')st.textContent='Gemini model adlarını arıyor…'});
-   if(st)st.textContent=err?err.message:lastAiErr?'Hazır. Gemini: '+lastAiErr:'Hazır';
+   const err=await analyzeAll((d,t,_,it)=>{if(it)row(it);if(d&&st)st.textContent=`${d}/${t} parça tanındı`},(ph,f)=>{if(!st)return;if(ph==='dl')st.textContent=`Tanıma modeli iniyor %${Math.round(f*100)} · sadece ilk sefer`;if(ph==='local')st.textContent='Telefonda tanınıyor…';if(ph==='cloud')st.textContent=f+' tanıyor…'});
+   if(st)st.textContent=err?err.message:lastAiErr?'Hazır. '+lastAiErr:'Hazır';
    const bt=$('#oNext');if(bt){bt.disabled=false;bt.textContent='Dolabıma git';bt.onclick=finishOnb}})();
  }
 }
