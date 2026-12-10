@@ -176,8 +176,15 @@ select.rin{appearance:none;-webkit-appearance:none;text-align:right;direction:rt
 
 <style>
 .orbwrap{display:grid;place-items:center;padding:14px 0 6px}
-.orb{position:relative;width:min(56vw,220px);height:min(56vw,220px);flex:none;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:22px;background:var(--blue);box-shadow:0 12px 30px -10px rgba(0,0,0,.25);transition:transform .2s}
-.orb:active{transform:scale(.95)}
+.orb{position:relative;width:min(62vw,240px);height:min(62vw,240px);flex:none;border-radius:50%;overflow:hidden;isolation:isolate;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:24px;
+ background:radial-gradient(circle at 50% 118%,rgba(150,225,255,.95) 0%,rgba(150,225,255,0) 48%),radial-gradient(circle at 32% 26%,#8fd0ff 0%,#2f8fff 34%,#0b5fe8 68%,#073f9e 100%);
+ box-shadow:inset 0 -22px 44px rgba(0,25,90,.38),inset 0 12px 26px rgba(255,255,255,.38),inset 0 0 0 1px rgba(255,255,255,.28),0 34px 56px -22px rgba(0,70,190,.6),0 10px 20px -10px rgba(0,0,0,.28);
+ animation:wob 7s ease-in-out infinite;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.orb::before{content:"";position:absolute;left:15%;top:6%;width:54%;height:32%;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 72%);filter:blur(3px);transform:rotate(-22deg)}
+.orb::after{content:"";position:absolute;right:15%;bottom:13%;width:24%;height:13%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);filter:blur(4px);transform:rotate(-30deg)}
+.orb b,.orb small{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,30,90,.35)}
+@keyframes wob{0%,100%{border-radius:50%;transform:scale(1)}33%{border-radius:53% 47% 50% 50%/47% 53% 47% 53%;transform:scale(1.02)}66%{border-radius:47% 53% 53% 47%/53% 47% 53% 47%;transform:scale(.99)}}
+.orb:active{transform:scale(.92);animation-play-state:paused}
 .orb .ic{font-size:34px;position:relative}
 .orb b{font-size:20px;line-height:25px;font-weight:600;position:relative}
 .orb small{font-size:13px;opacity:.85;position:relative}
