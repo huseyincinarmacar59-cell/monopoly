@@ -336,7 +336,8 @@ const T={tisort:{c:'ust',l:'Tişört',w:1,f:1},polo:{c:'ust',l:'Polo',w:1,f:2.5}
  mont:{c:'dis',l:'Mont',w:5,f:1.5,a:'Montunu'},kaban:{c:'dis',l:'Kaban',w:5,f:4,a:'Kabanını'},ceket:{c:'dis',l:'Ceket',w:2,f:5,a:'Ceketini'},hirka:{c:'dis',l:'Hırka',w:2,f:2,a:'Hırkanı'},yagmurluk:{c:'dis',l:'Yağmurluk',w:3,f:2,a:'Yağmurluğunu'},
  jean:{c:'alt',l:'Jean',w:2,f:2},chino:{c:'alt',l:'Chino',w:2,f:3},kumas:{c:'alt',l:'Kumaş pantolon',w:2,f:5},esofman:{c:'alt',l:'Eşofman altı',w:2,f:0},sort:{c:'alt',l:'Şort',w:0,f:0},
  sneaker:{c:'ayakkabi',l:'Sneaker',w:2,f:1.5},spor:{c:'ayakkabi',l:'Spor ayakkabı',w:1,f:0},bot:{c:'ayakkabi',l:'Bot',w:4,f:2.5},klasik:{c:'ayakkabi',l:'Klasik ayakkabı',w:2,f:5},loafer:{c:'ayakkabi',l:'Loafer',w:1,f:4},
- corap:{c:'corap',l:'Çorap',w:1,f:2},kemer:{c:'kemer',l:'Kemer',w:0,f:3},saat:{c:'aksesuar',l:'Saat',w:0,f:3},bere:{c:'aksesuar',l:'Bere',w:4,f:1,a:'Bereni'},sapka:{c:'aksesuar',l:'Şapka',w:0,f:0},atki:{c:'aksesuar',l:'Atkı',w:4,f:2.5,a:'Atkını'}};
+ corap:{c:'corap',l:'Çorap',w:1,f:2},kemer:{c:'kemer',l:'Kemer',w:0,f:3},saat:{c:'aksesuar',l:'Saat',w:0,f:3},bere:{c:'aksesuar',l:'Bere',w:4,f:1,a:'Bereni'},sapka:{c:'aksesuar',l:'Şapka',w:0,f:0},atki:{c:'aksesuar',l:'Atkı',w:4,f:2.5,a:'Atkını'},
+ kulaklik:{c:'aksesuar',l:'Kulaklık',w:0,f:1,a:'Kulaklığını'},gozluk:{c:'aksesuar',l:'Güneş gözlüğü',w:0,f:2,a:'Güneş gözlüğünü'},canta:{c:'aksesuar',l:'Çanta',w:0,f:3,a:'Çantanı'},taki:{c:'aksesuar',l:'Takı',w:0,f:3}};
 const DEF={ust:'tisort',alt:'jean',dis:'mont',ayakkabi:'sneaker',corap:'corap',kemer:'kemer',aksesuar:'saat'};
 const COLORS=[['Siyah',26,26,26],['Beyaz',246,246,244],['Krem',238,230,214],['Gri',150,152,156],['Antrasit',61,64,69],['Lacivert',31,42,68],['Koyu indigo',42,58,88],['Açık mavi',200,214,232],['Mavi',52,99,168],['Bej',211,195,165],['Kum',187,160,122],['Deve tüyü',179,141,94],['Kahverengi',92,61,40],['Haki',86,96,74],['Yeşil',47,102,70],['Bordo',106,34,48],['Kırmızı',176,42,34],['Pembe',230,184,194],['Sarı',223,192,74],['Turuncu',210,111,48],['Mor',92,66,121]];
 const CNAMES=COLORS.map(c=>c[0]);
@@ -346,9 +347,9 @@ const BRANDS=["Nike","Adidas","Puma","New Balance","Converse","Vans","Zara","Mas
 const MODELS={"Nike":["Air Force 1 '07","Air Max 90","Dunk Low","Air Jordan 1 Mid","Tech Fleece"],"Adidas":["Samba OG","Gazelle","Campus 00s","Superstar","Stan Smith"],"New Balance":["550","530","2002R","9060"],"Converse":["Chuck 70","Chuck Taylor All Star"],"Levi's":["501 Original","511 Slim","512 Taper"],"Dr. Martens":["1460","1461","2976 Chelsea"],"The North Face":["Nuptse 1996"],"Lacoste":["L.12.12"],"Casio":["G-Shock GA-2100","F-91W"]};
 const OCC={gunluk:'Günlük',aksam:'Akşam yemeği',dugun:'Düğün',is:'İş görüşmesi',gece:'Gece dışarı',kafe:'Kafe',spor:'Spor salonu'};
 const OCCF={gunluk:1.5,aksam:3.5,dugun:5,is:4.5,gece:3,kafe:1.5,spor:0};
-const SLOTS=['dis','ust','alt','kemer','corap','ayakkabi','saat','ek'];
-const slotOf=it=>{const c=T[it.type].c;return c==='aksesuar'?(it.type==='saat'?'saat':'ek'):c};
-const SLOTL={dis:'Dış giyim',ust:'Üst',alt:'Alt',kemer:'Kemer',corap:'Çorap',ayakkabi:'Ayakkabı',saat:'Saat',ek:'Aksesuar'};
+const SLOTS=['dis','ust','alt','kemer','corap','ayakkabi','saat','ek','diger'];
+const slotOf=it=>{const c=T[it.type].c;return c==='aksesuar'?(it.type==='saat'?'saat':['bere','sapka','atki'].includes(it.type)?'ek':'diger'):c};
+const SLOTL={dis:'Dış giyim',ust:'Üst',alt:'Alt',kemer:'Kemer',corap:'Çorap',ayakkabi:'Ayakkabı',saat:'Saat',ek:'Bere / şapka / atkı',diger:'Diğer'};
 const title=it=>[it.brand,it.model].filter(Boolean).join(' ')||T[it.type].l;
 const named=it=>!!(it.brand||it.model);
 const metaOf=it=>named(it)?`${T[it.type].l} · ${it.color}`:it.color;
@@ -494,7 +495,7 @@ let sfT=0;const saveFail=()=>{if(Date.now()-sfT>8000){sfT=Date.now();toast('Sunu
 const AIPROMPT=`Anahtarlar: ${Object.entries(T).map(([k,t])=>k+'='+t.l).join(', ')}.
 Renkler: ${CNAMES.join(', ')}.
 brand ve model: sadece logo, yazı ya da çok bilinen bir tasarımdan eminsen doldur (ör. Nike / Air Force 1 '07). Emin değilsen boş bırak, uydurma.
-Giyim parçası değilse (kulaklık, telefon vb.) type olarak "saat" ya da en yakın aksesuarı seç ve brand/model'i doldurabilirsin.`;
+Kulaklık, güneş gözlüğü, çanta, kolye/bileklik gibi aksesuarlar için kulaklik, gozluk, canta, taki kullan. Örnek: AirPods → kulaklik, Apple, AirPods.`;
 function applyAI(it,r){
  if(T[r.type])it.type=r.type;if(CNAMES.includes(r.color))it.color=r.color;
  if(typeof r.brand==='string'&&r.brand.trim()&&!it.brand)it.brand=r.brand.trim().slice(0,40);
@@ -516,10 +517,10 @@ const errText=e=>e.status===429?(/per ?day|PerDay|daily/i.test(e.raw||'')?'Günl
 let lastAiErr='';
 async function analyzeAll(onStep){
  const q=items.filter(i=>i.needsAI);let done=0;lastAiErr='';
- for(let k=0;k<q.length;k+=6){
-  const b=q.slice(k,k+6);
+ for(let k=0;k<q.length;k+=10){
+  const b=q.slice(k,k+10);
   try{await analyzeBatch(b)}catch(e){if(e.keyBad){lastAiErr=errText(e);onStep&&onStep(done,q.length,e);return e}lastAiErr=errText(e);b.forEach(it=>it.aiErr=lastAiErr)}
-  done+=b.length;onStep&&onStep(done,q.length);if(k+6<q.length)await sleep(4500);
+  done+=b.length;onStep&&onStep(done,q.length);if(k+10<q.length)await sleep(4500);
  }
 }
 
@@ -560,6 +561,8 @@ function localLook(occ,seed,avoid=new Set()){
  pick('saat',any,()=>0);
  const ek=b==='cold'?(f<3?'bere':'atki'):(b==='hot'&&f<2?'sapka':null);
  if(ek&&!sp)pick('ek',i=>i.type===ek||(b==='cold'&&['bere','atki'].includes(i.type)),i=>i.type===ek?2:0);
+ const sunny=W.code<=2&&!W.rain&&b!=='cold';
+ pick('diger',i=>i.type!=='taki'||f>=3,i=>i.type==='gozluk'?(sunny?4:-50):i.type==='kulaklik'?(sp?3:f<3?1:-4):i.type==='canta'?(f>=3?1:0):0);
  return parts;
 }
 async function geminiLook(occ,avoid){
@@ -570,7 +573,7 @@ async function geminiLook(occ,avoid){
 Hava: ${wtxt}. Ortam: ${OCC[occ]}.
 Son günlerde giyilenler (mümkünse kaçın): ${[...recent].join(', ')||'yok'}.
 Az önce gösterilenler (bunları tekrar etme): ${[...avoid].join(', ')||'yok'}.
-Kurallar: üst, alt, ayakkabı mutlaka; hava gerektiriyorsa dış giyim; pantolonla kemer; ayakkabıya uygun çorap; saat varsa saat; soğukta bere ya da atkı. Her kategoriden en fazla bir parça. Renkler uyumlu olsun, ortamın şıklığına uy. Yağmurda ya da karda süet ayakkabı seçme.
+Kurallar: üst, alt, ayakkabı mutlaka; hava gerektiriyorsa dış giyim; pantolonla kemer; ayakkabıya uygun çorap; saat varsa saat; soğukta bere ya da atkı; güneşliyse güneş gözlüğü; günlük ya da sporda kulaklık eklenebilir. Her kategoriden en fazla bir parça. Renkler uyumlu olsun, ortamın şıklığına uy. Yağmurda ya da karda süet ayakkabı seçme.
 Dolap (id | tür | ad | renk):
 ${inv}
 Sadece şu JSON'u döndür: {"ids":["..."]}`}]);
@@ -585,7 +588,7 @@ function takeAlong(parts){
  if((W.rain||W.snow)&&items.some(i=>i.suede&&T[i.type].c==='ayakkabi'))out.push(['x','Süet ayakkabını giyme','']);
  if(W.drop&&b!=='cold'&&(!p.dis||T[p.dis.type].w<3)){const lt=items.find(i=>['hirka','ceket'].includes(i.type)&&!(p.dis&&p.dis.id===i.id));out.push(['hanger',lt?`${T[lt.type].a} da al`:'Hırka ya da ceket al','Akşam için'])}
  if(b==='cold'&&p.ek&&T[p.ek.type].a)out.push(['hanger',`${T[p.ek.type].a} al`,subName(p.ek)]);
- if(b==='hot'&&W.code<=2)out.push(['c_sun','Güneş gözlüğünü al','']);
+ if(p.diger&&p.diger.type==='gozluk')out.push(['c_sun','Güneş gözlüğünü al',subName(p.diger)]);else if(b==='hot'&&W.code<=2)out.push(['c_sun','Güneş gözlüğünü al','']);
  return out;
 }
 
@@ -719,7 +722,7 @@ $('#lkR').onclick=()=>cur&&!cur.loading&&newLook(cur.occ,new Set(Object.values(c
 function openSwap(slot){
  const L=items.filter(i=>T[i.type]&&slotOf(i)===slot),sel=cur.parts[slot];
  $('#swT').textContent=SLOTL[slot];
- $('#swList').innerHTML=L.map(i=>`<button data-sw="${esc(i.id)}" aria-pressed="${sel&&sel.id===i.id}"><img src="${esc(i.img)}" alt=""><b>${esc(title(i))}</b><span class="fn l2">${esc(i.color)}</span></button>`).join('')+(['dis','kemer','corap','saat','ek'].includes(slot)?`<button data-sw=""><span style="width:110px;height:140px;border-radius:18px;background:var(--fill3);display:grid;place-items:center;font-size:28px;color:var(--label2)">${I.x}</span><b>Olmasın</b></button>`:'');
+ $('#swList').innerHTML=L.map(i=>`<button data-sw="${esc(i.id)}" aria-pressed="${sel&&sel.id===i.id}"><img src="${esc(i.img)}" alt=""><b>${esc(title(i))}</b><span class="fn l2">${esc(i.color)}</span></button>`).join('')+(['dis','kemer','corap','saat','ek','diger'].includes(slot)?`<button data-sw=""><span style="width:110px;height:140px;border-radius:18px;background:var(--fill3);display:grid;place-items:center;font-size:28px;color:var(--label2)">${I.x}</span><b>Olmasın</b></button>`:'');
  for(const b of $$('#swList [data-sw]'))b.onclick=()=>{const it=byId(b.dataset.sw);if(it)cur.parts[slot]=it;else delete cur.parts[slot];cur.saved=null;closeSheet('#shSwap');renderLook()};
  openSheet('#shSwap');
 }
@@ -801,10 +804,10 @@ function onbRender(){
   el.innerHTML=prog(8)+`<h1 class="lt">Dolabın tanınıyor</h1><p class="sub l2 lead" id="oStat">0/${q.length} parça</p><div class="group">${q.map(i=>`<div class="row" id="r${esc(i.id)}"><img src="${esc(i.img)}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover"><span class="grow l2">Bekliyor</span></div>`).join('')}</div>`;
   dock(`<button class="btn pri" id="oNext" disabled>Bekle…</button>`);
   (async()=>{let i=0;
-   for(let k=0;k<q.length;k+=6){const b=q.slice(k,k+6);b.forEach(it=>{const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML='<div class="spin"></div>'});
+   for(let k=0;k<q.length;k+=10){const b=q.slice(k,k+10);b.forEach(it=>{const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML='<div class="spin"></div>'});
     let ke=null;try{await analyzeBatch(b)}catch(e){const t=errText(e);b.forEach(it=>it.aiErr=t);if(e.keyBad)ke=e}
     for(const it of b){i++;const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML=it.needsAI?`<span><span class="red" style="display:block">Tanınamadı</span><span class="fn l2">${esc(it.aiErr||'')}</span></span>`:`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`}
-    const st=$('#oStat');if(st)st.textContent=`${i}/${q.length} parça`;if(ke){if(st)st.textContent='Anahtar geçersiz. Ayarlar\'dan düzelt.';break}if(k+6<q.length)await sleep(4500)}
+    const st=$('#oStat');if(st)st.textContent=`${i}/${q.length} parça`;if(ke){if(st)st.textContent='Anahtar geçersiz. Ayarlar\'dan düzelt.';break}if(k+10<q.length)await sleep(4500)}
    const bt=$('#oNext');if(bt){bt.disabled=false;bt.textContent='Dolabıma git';bt.onclick=finishOnb}})();
  }
 }
