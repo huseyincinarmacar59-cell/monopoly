@@ -176,17 +176,13 @@ select.rin{appearance:none;-webkit-appearance:none;text-align:right;direction:rt
 
 <style>
 .orbwrap{display:grid;place-items:center;padding:14px 0 6px}
-.orb{position:relative;width:min(66vw,260px);height:min(66vw,260px);flex:none;aspect-ratio:1;overflow:hidden;isolation:isolate;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px;
- background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--blue) 55%,#fff) 0%,var(--blue) 52%,color-mix(in srgb,var(--blue) 72%,#000) 100%);
- box-shadow:inset 0 2px 1.5px rgba(255,255,255,.6),inset 0 -14px 34px rgba(0,0,0,.2),0 26px 60px -16px color-mix(in srgb,var(--blue) 70%,transparent);animation:br 4s ease-in-out infinite;transition:transform .2s}
-.orb::before{content:"";position:absolute;left:18%;right:18%;top:7%;height:30%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));filter:blur(1px)}
-.orb:active{transform:scale(.95);animation:none}
-.orb .ic{font-size:40px;position:relative}
+.orb{position:relative;width:min(56vw,220px);height:min(56vw,220px);flex:none;border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:22px;background:var(--blue);box-shadow:0 12px 30px -10px rgba(0,0,0,.25);transition:transform .2s}
+.orb:active{transform:scale(.95)}
+.orb .ic{font-size:34px;position:relative}
 .orb b{font-size:20px;line-height:25px;font-weight:600;position:relative}
 .orb small{font-size:13px;opacity:.85;position:relative}
 .orb .mini{display:flex;gap:6px;position:relative;margin-top:4px}
 .orb .mini img{width:34px;height:42px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
-@keyframes br{50%{transform:scale(1.025)}}
 .wxrow .wi{font-size:30px}
 .take .badge{width:28px;height:28px;border-radius:50%;font-size:15px}
 </style>
