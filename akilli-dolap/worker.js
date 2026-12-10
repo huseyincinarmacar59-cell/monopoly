@@ -7,7 +7,7 @@
 //   FIREBASE_PROJECT  (Text)    akilli-dolap-a4877
 //   ALLOWED_ORIGIN    (Text)    https://huseyincinarmacar59-cell.github.io
 
-const MODELS = ['qwen/qwen3.6-27b', 'meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct'];
+const MODELS = ['qwen/qwen3.8-27b', 'qwen/qwen3.6-27b', 'meta-models/muse-spark-open'];
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let jwksCache = { keys: null, until: 0 };
 
