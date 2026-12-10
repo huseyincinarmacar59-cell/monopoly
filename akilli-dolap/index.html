@@ -455,21 +455,39 @@ async function addFiles(files,cat){
 const GAPI='https://generativelanguage.googleapis.com/v1beta/';
 async function gfetch(path,opt={}){
  const r=await fetch(GAPI+path,{...opt,headers:{'Content-Type':'application/json','x-goog-api-key':prof.key||opt.key||'',...(opt.headers||{})}});
- if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const keyBad=r.status===401||r.status===403||/api key/i.test(m);const er=new Error(keyBad?'Anahtar geçersiz ya da yetkisiz.':r.status===429?'Gemini kotası doldu, biraz sonra dene.':'Gemini şu an yanıt vermedi ('+r.status+').');er.status=r.status;er.keyBad=keyBad;throw er}
+ if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const keyBad=r.status===401||r.status===403||/api key/i.test(m);const er=new Error(keyBad?'Anahtar geçersiz ya da yetkisiz.':r.status===429?'Gemini kotası doldu, biraz sonra dene.':'Gemini şu an yanıt vermedi ('+r.status+').');er.status=r.status;er.keyBad=keyBad;er.raw=m;throw er}
  return r.json();
 }
-async function validateKey(k){
+async function modelList(k){
  const j=await gfetch('models?pageSize=200',{key:k,headers:{'x-goog-api-key':k}});
- const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/(lite|tts|image|live|audio|embedding|8b|exp)/.test(m.name));
- const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1]||0);
- ok.sort((a,b)=>(ver(b.name)-ver(a.name))||((/preview/.test(a.name)?1:0)-(/preview/.test(b.name)?1:0)));
- return ok[0]?.name||'models/gemini-2.5-flash';
+ const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/(lite|tts|image|live|audio|embedding|8b|exp|thinking)/.test(m.name)).map(m=>m.name);
+ const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1]||0),pre=n=>/preview/.test(n)?1:0;
+ ok.sort((a,b)=>(pre(a)-pre(b))||(ver(b)-ver(a)));
+ const L=[...new Set([...ok.filter(n=>!pre(n)),'models/gemini-2.5-flash','models/gemini-flash-latest',...ok.filter(pre)])];
+ return L.slice(0,6);
 }
+async function validateKey(k){const L=await modelList(k);prof.models=L;return L[0]}
 async function gemini(parts){
- const j=await gfetch(`${prof.model||'models/gemini-2.5-flash'}:generateContent`,{method:'POST',body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.4,responseMimeType:'application/json'}})});
- const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^\s*```(json)?|```\s*$/g,'').trim();
- return JSON.parse(t);
+ if(!prof.models||!prof.models.length){try{prof.models=await modelList(prof.key)}catch(e){prof.models=['models/gemini-2.5-flash']}}
+ const order=[prof.model,...prof.models].filter((m,i,a)=>m&&a.indexOf(m)===i);let last;
+ for(const m of order){
+  for(let tries=0;tries<3;tries++){
+   try{
+    const j=await gfetch(`${m}:generateContent`,{method:'POST',body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.3,responseMimeType:'application/json'}})});
+    const t=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+    const js=(t.match(/\{[\s\S]*\}/)||[])[0];if(!js){const e=new Error('Gemini boş yanıt verdi');e.status=0;throw e}
+    const out=JSON.parse(js);if(prof.model!==m){prof.model=m;saveProf()}return out;
+   }catch(e){
+    last=e;if(e.keyBad)throw e;
+    if(e.status===429&&!/limit: ?0|free_tier.*0/i.test(e.raw||'')&&tries<2){const w=+((e.raw||'').match(/retry in ([\d.]+)s/i)||[])[1]||8;await sleep(Math.min(w,30)*1000+500);continue}
+    if(e.status===503||e.status===500){if(tries<2){await sleep(3000);continue}}
+    break;
+   }
+  }
+ }
+ throw last;
 }
+let sfT=0;const saveFail=()=>{if(Date.now()-sfT>8000){sfT=Date.now();toast('Sunucuya kaydedilemedi')}};
 async function analyze(it){
  const hint=it.auto?'':`Bu parça "${CATS[T[it.type].c]}" kategorisinde çekildi. `;
  const r=await gemini([{inline_data:{mime_type:'image/jpeg',data:it.img.split(',')[1]}},{text:`${hint}Fotoğraftaki tek giyim parçasını tanı. Sadece şu JSON'u döndür:
@@ -479,13 +497,14 @@ brand ve model: sadece logo, yazı ya da çok bilinen bir tasarımdan eminsen do
  if(T[r.type])it.type=r.type;if(CNAMES.includes(r.color))it.color=r.color;
  if(typeof r.brand==='string'&&r.brand.trim()&&!it.brand)it.brand=r.brand.trim().slice(0,40);
  if(typeof r.model==='string'&&r.model.trim()&&!it.model)it.model=r.model.trim().slice(0,50);
- it.suede=!!r.suede;it.wp=!!r.waterproof;it.needsAI=false;it.auto=false;delete it.aiErr;await Store.putItem(it);
+ it.suede=!!r.suede;it.wp=!!r.waterproof;it.needsAI=false;it.auto=false;delete it.aiErr;try{await Store.putItem(it)}catch(e){saveFail()}
 }
+const errText=e=>e.status===429?'Gemini kotası doldu':e.status===404?'Model bulunamadı':e instanceof SyntaxError?'Yanıt okunamadı':(e.raw||e.message||'Bilinmeyen hata').slice(0,90);
 async function analyzeAll(onStep){
  const q=items.filter(i=>i.needsAI);let done=0;
  for(const it of q){
-  try{await analyze(it)}catch(e){if(e.status===429){await sleep(6000);try{await analyze(it)}catch(e2){it.aiErr=1}}else if(e.keyBad){onStep&&onStep(done,q.length,e);return e}else it.aiErr=1}
-  done++;onStep&&onStep(done,q.length);await sleep(350);
+  try{await analyze(it)}catch(e){if(e.keyBad){onStep&&onStep(done,q.length,e);return e}it.aiErr=errText(e)}
+  done++;onStep&&onStep(done,q.length);await sleep(4200);
  }
 }
 
@@ -694,7 +713,7 @@ function openItem(it){
  $('#itT').textContent=title(it);
  const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(l)}</option>`).join('');
  $('#itBody').innerHTML=`<div class="photo"><img src="${esc(it.img)}" alt=""></div>
- ${it.needsAI?`<p class="fn l2 gft" style="text-align:center">${it.aiErr?'Gemini bu fotoğrafı tanıyamadı. Bilgileri sen düzenle.':'Gemini henüz incelemedi.'}</p>`:''}
+ ${it.needsAI?`<p class="fn l2 gft" style="text-align:center">${it.aiErr?'Gemini tanıyamadı: '+esc(typeof it.aiErr==='string'?it.aiErr:'')+'. Tekrar dene ya da sen düzenle.':'Gemini henüz incelemedi.'}</p>`:''}
  <div class="group" style="margin-top:14px">
   <label class="row"><span class="grow">Parça</span><select class="rin" id="iType">${Object.entries(CATS).map(([c,l])=>`<optgroup label="${l}">${opt(Object.entries(T).filter(([,t])=>t.c===c).map(([k,t])=>[k,t.l]),it.type)}</optgroup>`).join('')}</select></label>
   <label class="row"><span class="rl">Marka</span><input class="rin" id="iBrand" list="dlBrands" value="${esc(it.brand)}" placeholder="Nike" autocomplete="off"></label>
@@ -707,7 +726,7 @@ function openItem(it){
  <div class="group" style="margin-top:22px"><button class="row red center" id="iDel"><span class="grow">Parçayı sil</span></button></div>`;
  const setM=()=>{$('#dlModels').innerHTML=(MODELS[$('#iBrand').value.trim()]||[]).map(x=>`<option value="${esc(x)}">`).join('')};setM();$('#iBrand').oninput=setM;
  $('#iSave').onclick=async()=>{Object.assign(it,{type:$('#iType').value,brand:$('#iBrand').value.trim(),model:$('#iModel').value.trim(),color:$('#iColor').value,suede:$('#iSuede').checked,wp:$('#iWp').checked,needsAI:false,auto:false});delete it.aiErr;await Store.putItem(it);closeSheet('#shItem');renderTab();toast('Kaydedildi')};
- const ai=$('#iAI');if(ai)ai.onclick=async()=>{ai.disabled=true;ai.innerHTML='<div class="spin"></div>Tanınıyor…';try{it.brand='';it.model='';await analyze(it);openItem(it);renderTab();toast('Güncellendi')}catch(e){toast(e.message||'Tanınamadı');ai.disabled=false;ai.innerHTML=I.spark+'Gemini ile yeniden tanı'}};
+ const ai=$('#iAI');if(ai)ai.onclick=async()=>{ai.disabled=true;ai.innerHTML='<div class="spin"></div>Tanınıyor…';try{it.brand='';it.model='';await analyze(it);openItem(it);renderTab();toast('Güncellendi')}catch(e){toast(errText(e));ai.disabled=false;ai.innerHTML=I.spark+'Gemini ile yeniden tanı'}};
  let arm=0;$('#iDel').onclick=async()=>{if(!arm){arm=1;$('#iDel .grow').textContent='Silmek için tekrar dokun';return}items=items.filter(x=>x.id!==it.id);await Store.delItem(it.id);closeSheet('#shItem');renderTab();toast('Silindi')};
  openSheet('#shItem');
 }
@@ -767,9 +786,9 @@ function onbRender(){
   el.innerHTML=prog(8)+`<h1 class="lt">Dolabın tanınıyor</h1><p class="sub l2 lead" id="oStat">0/${q.length} parça</p><div class="group">${q.map(i=>`<div class="row" id="r${esc(i.id)}"><img src="${esc(i.img)}" alt="" style="width:44px;height:56px;border-radius:10px;object-fit:cover"><span class="grow l2">Bekliyor</span></div>`).join('')}</div>`;
   dock(`<button class="btn pri" id="oNext" disabled>Bekle…</button>`);
   (async()=>{let i=0;for(const it of q){const r=$('#r'+CSS.escape(it.id));if(r)r.querySelector('.grow').innerHTML='<div class="spin"></div>';
-    try{await analyze(it)}catch(e){if(e.status===429){await sleep(6000);try{await analyze(it)}catch(x){it.aiErr=1}}else it.aiErr=1}
-    i++;if(r)r.querySelector('.grow').innerHTML=it.needsAI?'<span class="red">Tanınamadı, sonra düzenleyebilirsin</span>':`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`;
-    const st=$('#oStat');if(st)st.textContent=`${i}/${q.length} parça`;await sleep(300)}
+    let ke=null;try{await analyze(it)}catch(e){it.aiErr=errText(e);if(e.keyBad)ke=e}
+    i++;if(r)r.querySelector('.grow').innerHTML=it.needsAI?`<span><span class="red" style="display:block">Tanınamadı</span><span class="fn l2">${esc(it.aiErr||'')}</span></span>`:`<span><b class="hl" style="display:block">${esc(title(it))}</b><span class="fn l2">${esc(metaOf(it))}</span></span>`;
+    const st=$('#oStat');if(st)st.textContent=`${i}/${q.length} parça`;if(ke){if(st)st.textContent='Anahtar geçersiz. Ayarlar\'dan düzelt.';break}if(i<q.length)await sleep(4200)}
    const b=$('#oNext');if(b){b.disabled=false;b.textContent='Dolabıma git';b.onclick=finishOnb}})();
  }
 }
